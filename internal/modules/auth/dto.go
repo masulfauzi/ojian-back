@@ -6,13 +6,20 @@ import (
 	"github.com/google/uuid"
 )
 
+// LoginRequest: bila `login` berisi '@' dianggap email; selain itu username. Username dicari
+// di sekolah `school_code`, atau di antara pengguna platform bila school_code kosong.
 type LoginRequest struct {
-	Email    string `json:"email" validate:"required,email,max=255" example:"admin@example.com"`
-	Password string `json:"password" validate:"required,max=72" example:"rahasia123"`
+	Login      string `json:"login" validate:"required,max=255" example:"admin@example.com"`
+	Password   string `json:"password" validate:"required,max=72" example:"rahasia123"`
+	SchoolCode string `json:"school_code" validate:"omitempty,max=30" example:"sman1-jkt"`
 }
 
 type RefreshRequest struct {
 	RefreshToken string `json:"refresh_token" validate:"required" example:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."`
+}
+
+type SwitchRoleRequest struct {
+	RoleID uuid.UUID `json:"role_id" validate:"required" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 }
 
 type ChangePasswordRequest struct {
@@ -20,30 +27,66 @@ type ChangePasswordRequest struct {
 	NewPassword string `json:"new_password" validate:"required,password" example:"rahasiaBaru456"`
 }
 
-type TokenResponse struct {
+type RoleResponse struct {
+	ID        uuid.UUID `json:"id" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Code      string    `json:"code" example:"teacher"`
+	Name      string    `json:"name" example:"Guru"`
+	IsDefault bool      `json:"is_default" example:"true"`
+}
+
+type SchoolBrief struct {
+	ID   uuid.UUID `json:"id" example:"5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Code string    `json:"code" example:"sman1-jkt"`
+	Name string    `json:"name" example:"SMA Negeri 1 Jakarta"`
+}
+
+type UserInfo struct {
+	ID                 uuid.UUID    `json:"id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	School             *SchoolBrief `json:"school"`
+	Name               string       `json:"name" example:"Budi Santoso"`
+	Username           string       `json:"username" example:"budi"`
+	Email              *string      `json:"email" example:"budi@example.com"`
+	MustChangePassword bool         `json:"must_change_password" example:"false"`
+	LastLoginAt        *time.Time   `json:"last_login_at" example:"2025-01-15T08:00:00Z"`
+	CreatedAt          time.Time    `json:"created_at" example:"2025-01-15T08:00:00Z"`
+}
+
+// SessionResponse berisi data user, role aktif, dan daftar role yang bisa dipilih.
+type SessionResponse struct {
+	User       UserInfo       `json:"user"`
+	ActiveRole RoleResponse   `json:"active_role"`
+	Roles      []RoleResponse `json:"roles"`
+}
+
+// AuthResponse dikembalikan oleh login, refresh, dan switch-role.
+type AuthResponse struct {
 	AccessToken           string    `json:"access_token" example:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."`
 	AccessTokenExpiresAt  time.Time `json:"access_token_expires_at" example:"2025-01-15T08:15:00Z"`
 	RefreshToken          string    `json:"refresh_token" example:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."`
 	RefreshTokenExpiresAt time.Time `json:"refresh_token_expires_at" example:"2025-01-22T08:00:00Z"`
 	TokenType             string    `json:"token_type" example:"Bearer"`
+	// RoleChanged bernilai true bila refresh jatuh ke role default karena role sebelumnya tidak valid.
+	RoleChanged bool `json:"role_changed" example:"false"`
+	SessionResponse
 }
 
-type MeResponse struct {
-	ID        uuid.UUID `json:"id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
-	Name      string    `json:"name" example:"Administrator"`
-	Email     string    `json:"email" example:"admin@example.com"`
-	Role      string    `json:"role" example:"admin"`
-	IsActive  bool      `json:"is_active" example:"true"`
-	CreatedAt time.Time `json:"created_at" example:"2025-01-15T08:00:00Z"`
+// Permission adalah hak role aktif pada satu menu.
+type Permission struct {
+	CanView   bool `json:"can_view" example:"true"`
+	CanCreate bool `json:"can_create" example:"true"`
+	CanUpdate bool `json:"can_update" example:"false"`
+	CanDelete bool `json:"can_delete" example:"false"`
 }
 
-func toMeResponse(a *Account) MeResponse {
-	return MeResponse{
-		ID:        a.ID,
-		Name:      a.Name,
-		Email:     a.Email,
-		Role:      a.Role,
-		IsActive:  a.IsActive,
-		CreatedAt: a.CreatedAt,
-	}
+// SidebarMenu adalah node pohon menu sidebar role aktif.
+type SidebarMenu struct {
+	ID        uuid.UUID     `json:"id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	ParentID  *uuid.UUID    `json:"parent_id" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Code      string        `json:"code" example:"users"`
+	Name      string        `json:"name" example:"Pengguna"`
+	Type      string        `json:"type" example:"page"`
+	Path      *string       `json:"path" example:"/users"`
+	Icon      *string       `json:"icon" example:"pi pi-users"`
+	SortOrder int           `json:"sort_order" example:"20"`
+	Children  []SidebarMenu `json:"children,omitempty"`
 }

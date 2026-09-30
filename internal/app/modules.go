@@ -1,15 +1,14 @@
 package app
 
 import (
-	"context"
-	"errors"
-
 	"github.com/gofiber/fiber/v2"
-	"github.com/google/uuid"
 	"gorm.io/gorm"
 
 	"github.com/USERNAME/exam-api/internal/config"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
+	"github.com/USERNAME/exam-api/internal/modules/menu"
+	"github.com/USERNAME/exam-api/internal/modules/role"
+	"github.com/USERNAME/exam-api/internal/modules/school"
 	"github.com/USERNAME/exam-api/internal/modules/user"
 	"github.com/USERNAME/exam-api/internal/shared/middleware"
 	"github.com/USERNAME/exam-api/internal/shared/validator"
@@ -21,65 +20,45 @@ type Module interface {
 }
 
 // registerModules merakit dependency setiap modul secara manual (tanpa DI framework)
-// lalu mendaftarkan route-nya di bawah /api/v1.
+// lalu mendaftarkan route-nya di bawah /api/v1. Kebutuhan lintas modul disambungkan
+// lewat adapter di adapters.go sehingga modul tidak saling import.
 func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB) {
 	validate := validator.New()
-	tokens := auth.NewTokenManager(cfg.JWT.Secret, cfg.JWT.AccessTTL, cfg.JWT.RefreshTTL)
-	authenticated := middleware.Authenticated(tokens)
 
-	// user
+	// Repository
+	schoolRepo := school.NewRepository(db)
+	roleRepo := role.NewRepository(db)
 	userRepo := user.NewRepository(db)
-	userService := user.NewService(userRepo, cfg.BcryptCost)
-	userModule := user.New(userService, validate, authenticated)
+	menuRepo := menu.NewRepository(db)
 
-	// auth (bergantung pada penyimpanan user lewat interface auth.UserFinder)
-	authService := auth.NewService(authUserFinder{repo: userRepo}, tokens, cfg.BcryptCost)
-	authModule := auth.New(authService, validate, authenticated)
+	// Service
+	access := role.NewAccessService(roleRepo)
+	schoolCheck := schoolChecker{repo: schoolRepo}
+	userService := user.NewService(userRepo, userRoleLookup{repo: roleRepo}, schoolCheck, cfg.BcryptCost)
+	schoolService := school.NewService(schoolRepo, userService)
+	roleService := role.NewService(roleRepo, access, schoolCheck)
+	menuService := menu.NewService(menuRepo, access)
 
-	modules := []Module{authModule, userModule}
+	tokens := auth.NewTokenManager(cfg.JWT.Secret, cfg.JWT.AccessTTL, cfg.JWT.RefreshTTL)
+	authService := auth.NewService(
+		authUserFinder{users: userRepo, roles: roleRepo},
+		authSchoolFinder{repo: schoolRepo},
+		authAccessProvider{access: access},
+		tokens,
+		cfg.BcryptCost,
+	)
+
+	// Autentikasi (validasi role aktif per request) + otorisasi berbasis menu.
+	guard := middleware.NewGuard(tokens, activeRoleChecker{users: userService, access: access}, access)
+
+	modules := []Module{
+		auth.New(authService, validate, guard),
+		school.New(schoolService, validate, guard),
+		user.New(userService, validate, guard),
+		role.New(roleService, validate, guard),
+		menu.New(menuService, validate, guard),
+	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)
 	}
-}
-
-// authUserFinder menyambungkan user.Repository ke interface auth.UserFinder,
-// sehingga modul auth dan user tidak saling import.
-type authUserFinder struct {
-	repo user.Repository
-}
-
-func (f authUserFinder) FindByEmail(ctx context.Context, email string) (*auth.Account, error) {
-	u, err := f.repo.FindByEmail(ctx, email)
-	return toAuthAccount(u, err)
-}
-
-func (f authUserFinder) FindByID(ctx context.Context, id uuid.UUID) (*auth.Account, error) {
-	u, err := f.repo.FindByID(ctx, id)
-	return toAuthAccount(u, err)
-}
-
-func (f authUserFinder) UpdatePassword(ctx context.Context, id uuid.UUID, passwordHash string) error {
-	err := f.repo.UpdatePassword(ctx, id, passwordHash)
-	if errors.Is(err, user.ErrNotFound) {
-		return auth.ErrUserNotFound
-	}
-	return err
-}
-
-func toAuthAccount(u *user.User, err error) (*auth.Account, error) {
-	if errors.Is(err, user.ErrNotFound) {
-		return nil, auth.ErrUserNotFound
-	}
-	if err != nil {
-		return nil, err
-	}
-	return &auth.Account{
-		ID:           u.ID,
-		Name:         u.Name,
-		Email:        u.Email,
-		PasswordHash: u.PasswordHash,
-		Role:         u.Role,
-		IsActive:     u.IsActive,
-		CreatedAt:    u.CreatedAt,
-	}, nil
 }

@@ -8,7 +8,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 
-	"github.com/USERNAME/exam-api/internal/shared/middleware"
+	"github.com/USERNAME/exam-api/internal/shared/identity"
 )
 
 type TokenType string
@@ -20,11 +20,26 @@ const (
 
 var ErrInvalidToken = errors.New("token tidak valid")
 
-// Claims: sub (user id), role, typ (access/refresh), exp, iat.
+// Claims: sub (user id), sid (school id, kosong untuk user platform), rid (role aktif),
+// typ (access/refresh), exp, iat.
 type Claims struct {
-	Role string    `json:"role"`
-	Type TokenType `json:"typ"`
+	SchoolID string    `json:"sid,omitempty"`
+	RoleID   string    `json:"rid"`
+	Type     TokenType `json:"typ"`
 	jwt.RegisteredClaims
+}
+
+// Identity mengubah claims menjadi identitas (tanpa RoleCode). Claims sudah divalidasi Parse.
+func (c *Claims) Identity() identity.Identity {
+	id := identity.Identity{
+		UserID: uuid.MustParse(c.Subject),
+		RoleID: uuid.MustParse(c.RoleID),
+	}
+	if c.SchoolID != "" {
+		sid := uuid.MustParse(c.SchoolID)
+		id.SchoolID = &sid
+	}
+	return id
 }
 
 // TokenManager membuat dan memverifikasi JWT HS256.
@@ -44,8 +59,8 @@ func NewTokenManager(secret string, accessTTL, refreshTTL time.Duration) *TokenM
 	}
 }
 
-// Generate membuat token bertipe typ dan mengembalikan token beserta waktu kedaluwarsanya.
-func (m *TokenManager) Generate(userID uuid.UUID, role string, typ TokenType) (string, time.Time, error) {
+// Generate membuat token bertipe typ untuk user dengan role aktif roleID.
+func (m *TokenManager) Generate(userID uuid.UUID, schoolID *uuid.UUID, roleID uuid.UUID, typ TokenType) (string, time.Time, error) {
 	ttl := m.accessTTL
 	if typ == TokenTypeRefresh {
 		ttl = m.refreshTTL
@@ -53,8 +68,8 @@ func (m *TokenManager) Generate(userID uuid.UUID, role string, typ TokenType) (s
 	now := m.now()
 	exp := now.Add(ttl)
 	claims := Claims{
-		Role: role,
-		Type: typ,
+		RoleID: roleID.String(),
+		Type:   typ,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   userID.String(),
 			IssuedAt:  jwt.NewNumericDate(now),
@@ -62,6 +77,9 @@ func (m *TokenManager) Generate(userID uuid.UUID, role string, typ TokenType) (s
 			// ID unik agar dua token yang dibuat pada detik yang sama tetap berbeda.
 			ID: uuid.NewString(),
 		},
+	}
+	if schoolID != nil {
+		claims.SchoolID = schoolID.String()
 	}
 	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(m.secret)
 	if err != nil {
@@ -71,7 +89,7 @@ func (m *TokenManager) Generate(userID uuid.UUID, role string, typ TokenType) (s
 }
 
 // Parse memverifikasi token dan memastikan tipenya sesuai expected.
-// Hanya HS256 yang diterima; exp dan iat wajib ada.
+// Hanya HS256 yang diterima; exp dan iat wajib ada; sub, rid (dan sid bila ada) harus UUID.
 func (m *TokenManager) Parse(tokenString string, expected TokenType) (*Claims, error) {
 	claims := &Claims{}
 	_, err := jwt.ParseWithClaims(tokenString, claims,
@@ -88,16 +106,24 @@ func (m *TokenManager) Parse(tokenString string, expected TokenType) (*Claims, e
 		return nil, fmt.Errorf("%w: tipe token %q, seharusnya %q", ErrInvalidToken, claims.Type, expected)
 	}
 	if _, err := uuid.Parse(claims.Subject); err != nil {
-		return nil, fmt.Errorf("%w: subject bukan UUID", ErrInvalidToken)
+		return nil, fmt.Errorf("%w: sub bukan UUID", ErrInvalidToken)
+	}
+	if _, err := uuid.Parse(claims.RoleID); err != nil {
+		return nil, fmt.Errorf("%w: rid bukan UUID", ErrInvalidToken)
+	}
+	if claims.SchoolID != "" {
+		if _, err := uuid.Parse(claims.SchoolID); err != nil {
+			return nil, fmt.Errorf("%w: sid bukan UUID", ErrInvalidToken)
+		}
 	}
 	return claims, nil
 }
 
 // VerifyAccessToken memenuhi middleware.AccessTokenVerifier. Refresh token ditolak.
-func (m *TokenManager) VerifyAccessToken(tokenString string) (middleware.Identity, error) {
+func (m *TokenManager) VerifyAccessToken(tokenString string) (identity.Identity, error) {
 	claims, err := m.Parse(tokenString, TokenTypeAccess)
 	if err != nil {
-		return middleware.Identity{}, err
+		return identity.Identity{}, err
 	}
-	return middleware.Identity{UserID: uuid.MustParse(claims.Subject), Role: claims.Role}, nil
+	return claims.Identity(), nil
 }

@@ -18,8 +18,13 @@ func (m *Module) RegisterRoutes(router fiber.Router) {
 	auth := router.Group("/auth")
 	auth.Post("/login", loginRateLimiter(), m.handler.Login)
 	auth.Post("/refresh", m.handler.Refresh)
-	auth.Get("/me", m.authenticated, m.handler.Me)
-	auth.Post("/change-password", m.authenticated, m.handler.ChangePassword)
+
+	authed := m.guard.Authenticated()
+	auth.Get("/me", authed, m.handler.Me)
+	auth.Get("/menus", authed, m.handler.Menus)
+	auth.Get("/permissions", authed, m.handler.Permissions)
+	auth.Post("/switch-role", authed, m.handler.SwitchRole)
+	auth.Post("/change-password", authed, m.handler.ChangePassword)
 }
 
 // loginRateLimiter membatasi percobaan login per IP (penyimpanan in-memory per instance).

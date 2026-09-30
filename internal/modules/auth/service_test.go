@@ -8,169 +8,280 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
-	"github.com/stretchr/testify/mock"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/USERNAME/exam-api/internal/shared/identity"
 )
 
 const testSecret = "test-secret-yang-panjangnya-lebih-dari-32-karakter"
 
-type mockUserFinder struct {
-	mock.Mock
+// ---- fakes (tanpa database) ----
+
+type fakeUsers struct {
+	accounts     map[uuid.UUID]*Account
+	roles        map[uuid.UUID][]AccountRole
+	passwordSets map[uuid.UUID]string
 }
 
-func (m *mockUserFinder) FindByEmail(ctx context.Context, email string) (*Account, error) {
-	args := m.Called(ctx, email)
-	acc, _ := args.Get(0).(*Account)
-	return acc, args.Error(1)
-}
-
-func (m *mockUserFinder) FindByID(ctx context.Context, id uuid.UUID) (*Account, error) {
-	args := m.Called(ctx, id)
-	acc, _ := args.Get(0).(*Account)
-	return acc, args.Error(1)
-}
-
-func (m *mockUserFinder) UpdatePassword(ctx context.Context, id uuid.UUID, hash string) error {
-	return m.Called(ctx, id, hash).Error(0)
-}
-
-func newAccount(t *testing.T, password string, active bool) *Account {
-	t.Helper()
-	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.MinCost)
-	require.NoError(t, err)
-	return &Account{
-		ID:           uuid.New(),
-		Name:         "Siswa",
-		Email:        "siswa@example.com",
-		PasswordHash: string(hash),
-		Role:         "student",
-		IsActive:     active,
-		CreatedAt:    time.Now(),
+func (f *fakeUsers) find(match func(*Account) bool) (*Account, error) {
+	for _, a := range f.accounts {
+		if match(a) {
+			cp := *a
+			return &cp, nil
+		}
 	}
+	return nil, ErrUserNotFound
 }
 
-func newTestService(users UserFinder) (*Service, *TokenManager) {
-	tokens := NewTokenManager(testSecret, 15*time.Minute, 24*time.Hour)
-	return NewService(users, tokens, bcrypt.MinCost), tokens
+func (f *fakeUsers) FindByEmail(_ context.Context, email string) (*Account, error) {
+	return f.find(func(a *Account) bool { return a.Email != nil && *a.Email == email })
 }
 
-func requireAppCode(t *testing.T, err error, code apperror.Code) *apperror.Error {
+func (f *fakeUsers) FindByUsername(_ context.Context, schoolID *uuid.UUID, username string) (*Account, error) {
+	return f.find(func(a *Account) bool {
+		same := (a.SchoolID == nil && schoolID == nil) || (a.SchoolID != nil && schoolID != nil && *a.SchoolID == *schoolID)
+		return same && a.Username == username
+	})
+}
+
+func (f *fakeUsers) FindByID(_ context.Context, id uuid.UUID) (*Account, error) {
+	return f.find(func(a *Account) bool { return a.ID == id })
+}
+
+func (f *fakeUsers) Roles(_ context.Context, id uuid.UUID) ([]AccountRole, error) {
+	return f.roles[id], nil
+}
+
+func (f *fakeUsers) UpdatePassword(_ context.Context, id uuid.UUID, hash string) error {
+	f.passwordSets[id] = hash
+	return nil
+}
+
+func (f *fakeUsers) TouchLastLogin(context.Context, uuid.UUID, time.Time) error { return nil }
+
+type fakeSchools map[uuid.UUID]*School
+
+func (f fakeSchools) FindByCode(_ context.Context, code string) (*School, error) {
+	for _, s := range f {
+		if s.Code == code {
+			return s, nil
+		}
+	}
+	return nil, ErrSchoolNotFound
+}
+
+func (f fakeSchools) FindByID(_ context.Context, id uuid.UUID) (*School, error) {
+	if s, ok := f[id]; ok {
+		return s, nil
+	}
+	return nil, ErrSchoolNotFound
+}
+
+type fakeAccess struct{}
+
+func (fakeAccess) MenuTree(context.Context, uuid.UUID) ([]SidebarMenu, error) { return nil, nil }
+
+func (fakeAccess) Permissions(context.Context, uuid.UUID) (map[string]Permission, error) {
+	return map[string]Permission{}, nil
+}
+
+// ---- fixture ----
+
+type fixture struct {
+	svc      *Service
+	tokens   *TokenManager
+	users    *fakeUsers
+	schools  fakeSchools
+	school   *School
+	teacher  *Account
+	roleT    AccountRole // teacher (default)
+	roleWK   AccountRole // wali_kelas
+	password string
+}
+
+func newFixture(t *testing.T) *fixture {
+	t.Helper()
+	f := &fixture{password: "rahasia123"}
+	hash, err := bcrypt.GenerateFromPassword([]byte(f.password), bcrypt.MinCost)
+	require.NoError(t, err)
+
+	f.school = &School{ID: uuid.New(), Code: "sman1", Name: "SMAN 1", IsActive: true}
+	f.schools = fakeSchools{f.school.ID: f.school}
+	email := "guru@example.com"
+	f.teacher = &Account{ID: uuid.New(), SchoolID: &f.school.ID, Name: "Guru", Username: "guru01",
+		Email: &email, PasswordHash: string(hash), IsActive: true, MustChangePassword: true}
+	f.roleT = AccountRole{ID: uuid.New(), Code: identity.RoleTeacher, Name: "Guru", IsDefault: true, IsActive: true}
+	f.roleWK = AccountRole{ID: uuid.New(), Code: "wali_kelas", Name: "Wali Kelas", IsActive: true}
+	f.users = &fakeUsers{
+		accounts:     map[uuid.UUID]*Account{f.teacher.ID: f.teacher},
+		roles:        map[uuid.UUID][]AccountRole{f.teacher.ID: {f.roleWK, f.roleT}},
+		passwordSets: map[uuid.UUID]string{},
+	}
+	f.tokens = NewTokenManager(testSecret, 15*time.Minute, 24*time.Hour)
+	f.svc = NewService(f.users, f.schools, fakeAccess{}, f.tokens, bcrypt.MinCost)
+	return f
+}
+
+func (f *fixture) actor(roleID uuid.UUID) identity.Identity {
+	return identity.Identity{UserID: f.teacher.ID, SchoolID: f.teacher.SchoolID, RoleID: roleID}
+}
+
+func requireCode(t *testing.T, err error, code apperror.Code) *apperror.Error {
 	t.Helper()
 	appErr, ok := apperror.As(err)
 	require.True(t, ok, "error harus *apperror.Error, didapat %T (%v)", err, err)
-	require.Equal(t, code, appErr.Code)
+	require.Equal(t, code, appErr.Code, appErr.Message)
 	return appErr
 }
 
-func TestLogin_Success(t *testing.T) {
-	acc := newAccount(t, "rahasia123", true)
-	users := &mockUserFinder{}
-	users.On("FindByEmail", mock.Anything, "siswa@example.com").Return(acc, nil)
-	svc, tokens := newTestService(users)
+// ---- login ----
 
-	res, err := svc.Login(context.Background(), LoginRequest{Email: " Siswa@Example.com ", Password: "rahasia123"})
+func TestLogin_ByEmailStartsFromDefaultRole(t *testing.T) {
+	f := newFixture(t)
+	res, err := f.svc.Login(context.Background(), LoginRequest{Login: " GURU@example.com ", Password: f.password})
 	require.NoError(t, err)
-	assert.Equal(t, "Bearer", res.TokenType)
+	assert.Equal(t, f.roleT.ID, res.ActiveRole.ID, "login selalu dimulai dari role default")
+	assert.Len(t, res.Roles, 2)
+	assert.True(t, res.User.MustChangePassword)
+	require.NotNil(t, res.User.School)
+	assert.Equal(t, "sman1", res.User.School.Code)
 
-	identity, err := tokens.VerifyAccessToken(res.AccessToken)
+	id, err := f.tokens.VerifyAccessToken(res.AccessToken)
 	require.NoError(t, err)
-	assert.Equal(t, acc.ID, identity.UserID)
-	assert.Equal(t, "student", identity.Role)
-
-	_, err = tokens.Parse(res.RefreshToken, TokenTypeRefresh)
-	require.NoError(t, err)
-	users.AssertExpectations(t)
+	assert.Equal(t, f.teacher.ID, id.UserID)
+	assert.Equal(t, f.roleT.ID, id.RoleID)
+	assert.Equal(t, f.school.ID, *id.SchoolID)
 }
 
-func TestLogin_WrongPassword(t *testing.T) {
-	acc := newAccount(t, "rahasia123", true)
-	users := &mockUserFinder{}
-	users.On("FindByEmail", mock.Anything, acc.Email).Return(acc, nil)
-	svc, _ := newTestService(users)
+func TestLogin_ByUsernameAndSchoolCode(t *testing.T) {
+	f := newFixture(t)
+	_, err := f.svc.Login(context.Background(), LoginRequest{Login: "guru01", SchoolCode: "SMAN1", Password: f.password})
+	require.NoError(t, err)
 
-	_, err := svc.Login(context.Background(), LoginRequest{Email: acc.Email, Password: "salah12345"})
-	appErr := requireAppCode(t, err, apperror.CodeUnauthorized)
+	// Tanpa school_code username dicari di antara user platform → tidak ditemukan.
+	_, err = f.svc.Login(context.Background(), LoginRequest{Login: "guru01", Password: f.password})
+	appErr := requireCode(t, err, apperror.CodeUnauthorized)
+	assert.Equal(t, msgInvalidCredentials, appErr.Message)
+
+	// Kode sekolah tidak dikenal → pesan tetap generik.
+	_, err = f.svc.Login(context.Background(), LoginRequest{Login: "guru01", SchoolCode: "entah", Password: f.password})
+	appErr = requireCode(t, err, apperror.CodeUnauthorized)
 	assert.Equal(t, msgInvalidCredentials, appErr.Message)
 }
 
-func TestLogin_UnknownEmailUsesSameMessage(t *testing.T) {
-	users := &mockUserFinder{}
-	users.On("FindByEmail", mock.Anything, "tidakada@example.com").Return(nil, ErrUserNotFound)
-	svc, _ := newTestService(users)
-
-	_, err := svc.Login(context.Background(), LoginRequest{Email: "tidakada@example.com", Password: "rahasia123"})
-	appErr := requireAppCode(t, err, apperror.CodeUnauthorized)
+func TestLogin_WrongPasswordIsGeneric(t *testing.T) {
+	f := newFixture(t)
+	_, err := f.svc.Login(context.Background(), LoginRequest{Login: "guru@example.com", Password: "salah12345"})
+	appErr := requireCode(t, err, apperror.CodeUnauthorized)
 	assert.Equal(t, msgInvalidCredentials, appErr.Message)
 }
 
-func TestLogin_InactiveUser(t *testing.T) {
-	acc := newAccount(t, "rahasia123", false)
-	users := &mockUserFinder{}
-	users.On("FindByEmail", mock.Anything, acc.Email).Return(acc, nil)
-	svc, _ := newTestService(users)
+func TestLogin_RejectedStates(t *testing.T) {
+	ctx := context.Background()
 
-	_, err := svc.Login(context.Background(), LoginRequest{Email: acc.Email, Password: "rahasia123"})
-	requireAppCode(t, err, apperror.CodeUnauthorized)
+	f := newFixture(t)
+	f.teacher.IsActive = false
+	_, err := f.svc.Login(ctx, LoginRequest{Login: "guru@example.com", Password: f.password})
+	requireCode(t, err, apperror.CodeUnauthorized)
+
+	f = newFixture(t)
+	f.school.IsActive = false
+	_, err = f.svc.Login(ctx, LoginRequest{Login: "guru@example.com", Password: f.password})
+	requireCode(t, err, apperror.CodeUnauthorized)
+
+	f = newFixture(t)
+	f.users.roles[f.teacher.ID] = nil
+	_, err = f.svc.Login(ctx, LoginRequest{Login: "guru@example.com", Password: f.password})
+	requireCode(t, err, apperror.CodeForbidden)
+
+	// Role default nonaktif → role aktif lain dipakai.
+	f = newFixture(t)
+	f.users.roles[f.teacher.ID] = []AccountRole{{ID: f.roleT.ID, IsDefault: true}, f.roleWK}
+	res, err := f.svc.Login(ctx, LoginRequest{Login: "guru@example.com", Password: f.password})
+	require.NoError(t, err)
+	assert.Equal(t, f.roleWK.ID, res.ActiveRole.ID)
 }
 
-func TestRefresh_Success(t *testing.T) {
-	acc := newAccount(t, "rahasia123", true)
-	users := &mockUserFinder{}
-	users.On("FindByID", mock.Anything, acc.ID).Return(acc, nil)
-	svc, tokens := newTestService(users)
+// ---- refresh & switch role ----
 
-	refresh, _, err := tokens.Generate(acc.ID, acc.Role, TokenTypeRefresh)
+func TestRefresh_KeepsActiveRoleWhileValid(t *testing.T) {
+	f := newFixture(t)
+	refresh, _, err := f.tokens.Generate(f.teacher.ID, f.teacher.SchoolID, f.roleWK.ID, TokenTypeRefresh)
 	require.NoError(t, err)
 
-	res, err := svc.Refresh(context.Background(), RefreshRequest{RefreshToken: refresh})
+	res, err := f.svc.Refresh(context.Background(), RefreshRequest{RefreshToken: refresh})
 	require.NoError(t, err)
-	assert.NotEmpty(t, res.AccessToken)
-	assert.NotEqual(t, refresh, res.RefreshToken)
+	assert.Equal(t, f.roleWK.ID, res.ActiveRole.ID)
+	assert.False(t, res.RoleChanged)
+}
+
+func TestRefresh_FallsBackToDefaultWhenRoleRevoked(t *testing.T) {
+	f := newFixture(t)
+	refresh, _, err := f.tokens.Generate(f.teacher.ID, f.teacher.SchoolID, f.roleWK.ID, TokenTypeRefresh)
+	require.NoError(t, err)
+	f.users.roles[f.teacher.ID] = []AccountRole{f.roleT} // wali_kelas dicabut
+
+	res, err := f.svc.Refresh(context.Background(), RefreshRequest{RefreshToken: refresh})
+	require.NoError(t, err)
+	assert.Equal(t, f.roleT.ID, res.ActiveRole.ID)
+	assert.True(t, res.RoleChanged)
 }
 
 func TestRefresh_WithAccessTokenRejected(t *testing.T) {
-	acc := newAccount(t, "rahasia123", true)
-	users := &mockUserFinder{}
-	svc, tokens := newTestService(users)
-
-	access, _, err := tokens.Generate(acc.ID, acc.Role, TokenTypeAccess)
+	f := newFixture(t)
+	access, _, err := f.tokens.Generate(f.teacher.ID, f.teacher.SchoolID, f.roleT.ID, TokenTypeAccess)
 	require.NoError(t, err)
-
-	_, err = svc.Refresh(context.Background(), RefreshRequest{RefreshToken: access})
-	requireAppCode(t, err, apperror.CodeUnauthorized)
-	users.AssertNotCalled(t, "FindByID", mock.Anything, mock.Anything)
+	_, err = f.svc.Refresh(context.Background(), RefreshRequest{RefreshToken: access})
+	requireCode(t, err, apperror.CodeUnauthorized)
 }
 
 func TestRefresh_InactiveUserRejected(t *testing.T) {
-	acc := newAccount(t, "rahasia123", false)
-	users := &mockUserFinder{}
-	users.On("FindByID", mock.Anything, acc.ID).Return(acc, nil)
-	svc, tokens := newTestService(users)
-
-	refresh, _, err := tokens.Generate(acc.ID, acc.Role, TokenTypeRefresh)
+	f := newFixture(t)
+	refresh, _, err := f.tokens.Generate(f.teacher.ID, f.teacher.SchoolID, f.roleT.ID, TokenTypeRefresh)
 	require.NoError(t, err)
-
-	_, err = svc.Refresh(context.Background(), RefreshRequest{RefreshToken: refresh})
-	requireAppCode(t, err, apperror.CodeUnauthorized)
+	f.teacher.IsActive = false
+	_, err = f.svc.Refresh(context.Background(), RefreshRequest{RefreshToken: refresh})
+	requireCode(t, err, apperror.CodeUnauthorized)
 }
+
+func TestSwitchRole(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+
+	res, err := f.svc.SwitchRole(ctx, f.actor(f.roleT.ID), SwitchRoleRequest{RoleID: f.roleWK.ID})
+	require.NoError(t, err)
+	assert.Equal(t, f.roleWK.ID, res.ActiveRole.ID)
+	id, err := f.tokens.VerifyAccessToken(res.AccessToken)
+	require.NoError(t, err)
+	assert.Equal(t, f.roleWK.ID, id.RoleID)
+
+	_, err = f.svc.SwitchRole(ctx, f.actor(f.roleT.ID), SwitchRoleRequest{RoleID: uuid.New()})
+	requireCode(t, err, apperror.CodeForbidden)
+}
+
+func TestMe_RevokedActiveRole(t *testing.T) {
+	f := newFixture(t)
+	_, err := f.svc.Me(context.Background(), f.actor(uuid.New()))
+	requireCode(t, err, apperror.CodeRoleNotActive)
+}
+
+// ---- token ----
 
 func TestVerifyAccessToken_RejectsRefreshToken(t *testing.T) {
 	tokens := NewTokenManager(testSecret, time.Minute, time.Hour)
-	refresh, _, err := tokens.Generate(uuid.New(), "admin", TokenTypeRefresh)
+	refresh, _, err := tokens.Generate(uuid.New(), nil, uuid.New(), TokenTypeRefresh)
 	require.NoError(t, err)
-
 	_, err = tokens.VerifyAccessToken(refresh)
 	assert.ErrorIs(t, err, ErrInvalidToken)
 }
 
-func TestParse_RejectsOtherAlgorithms(t *testing.T) {
+func TestParse_RejectsOtherAlgorithmsAndBadClaims(t *testing.T) {
 	tokens := NewTokenManager(testSecret, time.Minute, time.Hour)
 	claims := Claims{
-		Role: "admin",
-		Type: TokenTypeAccess,
+		RoleID: uuid.NewString(),
+		Type:   TokenTypeAccess,
 		RegisteredClaims: jwt.RegisteredClaims{
 			Subject:   uuid.NewString(),
 			IssuedAt:  jwt.NewNumericDate(time.Now()),
@@ -187,53 +298,43 @@ func TestParse_RejectsOtherAlgorithms(t *testing.T) {
 	require.NoError(t, err)
 	_, err = tokens.VerifyAccessToken(none)
 	assert.ErrorIs(t, err, ErrInvalidToken)
+
+	claims.RoleID = "bukan-uuid"
+	badRID, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString([]byte(testSecret))
+	require.NoError(t, err)
+	_, err = tokens.VerifyAccessToken(badRID)
+	assert.ErrorIs(t, err, ErrInvalidToken)
 }
 
 func TestParse_RejectsExpiredAndWrongSecret(t *testing.T) {
 	tokens := NewTokenManager(testSecret, time.Minute, time.Hour)
 	tokens.now = func() time.Time { return time.Now().Add(-2 * time.Minute) }
-	expired, _, err := tokens.Generate(uuid.New(), "admin", TokenTypeAccess)
+	expired, _, err := tokens.Generate(uuid.New(), nil, uuid.New(), TokenTypeAccess)
 	require.NoError(t, err)
 	tokens.now = time.Now
 	_, err = tokens.VerifyAccessToken(expired)
 	assert.ErrorIs(t, err, ErrInvalidToken)
 
 	other := NewTokenManager("secret-lain-yang-juga-panjangnya-lebih-dari-32", time.Minute, time.Hour)
-	foreign, _, err := other.Generate(uuid.New(), "admin", TokenTypeAccess)
+	foreign, _, err := other.Generate(uuid.New(), nil, uuid.New(), TokenTypeAccess)
 	require.NoError(t, err)
 	_, err = tokens.VerifyAccessToken(foreign)
 	assert.ErrorIs(t, err, ErrInvalidToken)
 }
 
+// ---- change password ----
+
 func TestChangePassword(t *testing.T) {
-	acc := newAccount(t, "rahasia123", true)
+	ctx := context.Background()
 
-	t.Run("password lama salah", func(t *testing.T) {
-		users := &mockUserFinder{}
-		users.On("FindByID", mock.Anything, acc.ID).Return(acc, nil)
-		svc, _ := newTestService(users)
+	f := newFixture(t)
+	err := f.svc.ChangePassword(ctx, f.actor(f.roleT.ID), ChangePasswordRequest{OldPassword: "salah12345", NewPassword: "baru123456"})
+	requireCode(t, err, apperror.CodeBadRequest)
+	assert.Empty(t, f.users.passwordSets)
 
-		err := svc.ChangePassword(context.Background(), acc.ID, ChangePasswordRequest{OldPassword: "salah12345", NewPassword: "baru123456"})
-		requireAppCode(t, err, apperror.CodeBadRequest)
-		users.AssertNotCalled(t, "UpdatePassword", mock.Anything, mock.Anything, mock.Anything)
-	})
+	err = f.svc.ChangePassword(ctx, f.actor(f.roleT.ID), ChangePasswordRequest{OldPassword: f.password, NewPassword: f.password})
+	requireCode(t, err, apperror.CodeValidation)
 
-	t.Run("password baru sama dengan lama", func(t *testing.T) {
-		svc, _ := newTestService(&mockUserFinder{})
-		err := svc.ChangePassword(context.Background(), acc.ID, ChangePasswordRequest{OldPassword: "rahasia123", NewPassword: "rahasia123"})
-		requireAppCode(t, err, apperror.CodeValidation)
-	})
-
-	t.Run("sukses", func(t *testing.T) {
-		users := &mockUserFinder{}
-		users.On("FindByID", mock.Anything, acc.ID).Return(acc, nil)
-		users.On("UpdatePassword", mock.Anything, acc.ID, mock.MatchedBy(func(hash string) bool {
-			return bcrypt.CompareHashAndPassword([]byte(hash), []byte("baru123456")) == nil
-		})).Return(nil)
-		svc, _ := newTestService(users)
-
-		err := svc.ChangePassword(context.Background(), acc.ID, ChangePasswordRequest{OldPassword: "rahasia123", NewPassword: "baru123456"})
-		require.NoError(t, err)
-		users.AssertExpectations(t)
-	})
+	require.NoError(t, f.svc.ChangePassword(ctx, f.actor(f.roleT.ID), ChangePasswordRequest{OldPassword: f.password, NewPassword: "baru123456"}))
+	assert.NoError(t, bcrypt.CompareHashAndPassword([]byte(f.users.passwordSets[f.teacher.ID]), []byte("baru123456")))
 }

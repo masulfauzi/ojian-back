@@ -63,6 +63,7 @@ type JWTConfig struct {
 // SeedConfig hanya dipakai oleh cmd/seed, sehingga tidak divalidasi di Load().
 type SeedConfig struct {
 	AdminName     string
+	AdminUsername string
 	AdminEmail    string
 	AdminPassword string
 }
@@ -101,6 +102,7 @@ func Load() (*Config, error) {
 		BcryptCost: l.int("BCRYPT_COST", 10),
 		Seed: SeedConfig{
 			AdminName:     l.str("SEED_ADMIN_NAME", "Administrator"),
+			AdminUsername: l.str("SEED_ADMIN_USERNAME", "admin"),
 			AdminEmail:    l.str("SEED_ADMIN_EMAIL", ""),
 			AdminPassword: l.str("SEED_ADMIN_PASSWORD", ""),
 		},

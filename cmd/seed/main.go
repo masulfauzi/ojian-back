@@ -1,5 +1,6 @@
-// Command seed membuat akun admin pertama dari variabel SEED_ADMIN_* di .env.
-// Aman dijalankan berulang kali: bila email sudah terdaftar, seed dilewati.
+// Command seed membuat akun super admin pertama (level platform, tanpa sekolah) dari variabel
+// SEED_ADMIN_* di .env. Aman dijalankan berulang kali: bila username atau email sudah terdaftar,
+// seed dilewati. Role sistem dan menu dibuat oleh migrasi 000008.
 package main
 
 import (
@@ -9,10 +10,15 @@ import (
 	"os"
 	"time"
 
+	"github.com/google/uuid"
+	"golang.org/x/crypto/bcrypt"
+
 	"github.com/USERNAME/exam-api/internal/config"
 	"github.com/USERNAME/exam-api/internal/database"
+	"github.com/USERNAME/exam-api/internal/modules/role"
 	"github.com/USERNAME/exam-api/internal/modules/user"
 	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/USERNAME/exam-api/internal/shared/identity"
 	"github.com/USERNAME/exam-api/internal/shared/validator"
 )
 
@@ -30,11 +36,13 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 
+	// Validasi memakai aturan yang sama dengan pembuatan user lewat API.
 	req := user.CreateUserRequest{
 		Name:     cfg.Seed.AdminName,
+		Username: cfg.Seed.AdminUsername,
 		Email:    cfg.Seed.AdminEmail,
 		Password: cfg.Seed.AdminPassword,
-		Role:     user.RoleAdmin,
+		RoleIDs:  []uuid.UUID{uuid.New()}, // placeholder; role super_admin diambil dari DB
 	}
 	if err := validator.New().Struct(req); err != nil {
 		if appErr, ok := apperror.As(err); ok {
@@ -42,7 +50,7 @@ func run(logger *slog.Logger) error {
 				logger.Error("SEED_ADMIN tidak valid", slog.String("field", f.Field), slog.String("message", f.Message))
 			}
 		}
-		return errors.New("periksa SEED_ADMIN_NAME, SEED_ADMIN_EMAIL, dan SEED_ADMIN_PASSWORD")
+		return errors.New("periksa SEED_ADMIN_NAME, SEED_ADMIN_USERNAME, SEED_ADMIN_EMAIL, dan SEED_ADMIN_PASSWORD")
 	}
 
 	db, err := database.Connect(cfg.DB, cfg.App.IsProduction())
@@ -54,15 +62,45 @@ func run(logger *slog.Logger) error {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	service := user.NewService(user.NewRepository(db), cfg.BcryptCost)
-	created, err := service.Create(ctx, req)
-	if apperror.HasCode(err, apperror.CodeConflict) {
-		logger.Info("admin sudah ada, seed dilewati", slog.String("email", user.NormalizeEmail(req.Email)))
-		return nil
+	users := user.NewRepository(db)
+	email := user.NormalizeEmail(req.Email)
+	if exists, err := users.UsernameExists(ctx, nil, req.Username, uuid.Nil); err != nil || exists {
+		if err == nil {
+			logger.Info("admin sudah ada, seed dilewati", slog.String("username", req.Username))
+		}
+		return err
 	}
+	if email != "" {
+		if exists, err := users.EmailExists(ctx, email, uuid.Nil); err != nil || exists {
+			if err == nil {
+				logger.Info("email admin sudah dipakai, seed dilewati", slog.String("email", email))
+			}
+			return err
+		}
+	}
+
+	superAdmin, err := role.NewRepository(db).FindSystemByCode(ctx, identity.RoleSuperAdmin)
+	if err != nil {
+		return errors.New("role super_admin tidak ditemukan, jalankan `make migrate-up` terlebih dahulu")
+	}
+
+	hash, err := bcrypt.GenerateFromPassword([]byte(req.Password), cfg.BcryptCost)
 	if err != nil {
 		return err
 	}
-	logger.Info("admin berhasil dibuat", slog.String("id", created.ID.String()), slog.String("email", created.Email))
+	admin := &user.User{
+		Name:         req.Name,
+		Username:     req.Username,
+		PasswordHash: string(hash),
+		IsActive:     true,
+	}
+	if email != "" {
+		admin.Email = &email
+	}
+	if err := users.CreateWithRoles(ctx, admin, []user.UserRole{{RoleID: superAdmin.ID, IsDefault: true}}); err != nil {
+		return err
+	}
+	logger.Info("super admin berhasil dibuat",
+		slog.String("id", admin.ID.String()), slog.String("username", admin.Username), slog.String("email", email))
 	return nil
 }

@@ -10,50 +10,103 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/USERNAME/exam-api/internal/shared/identity"
 )
 
-// ErrUserNotFound dikembalikan implementasi UserFinder bila user tidak ada.
-var ErrUserNotFound = errors.New("user tidak ditemukan")
+var (
+	// ErrUserNotFound dikembalikan implementasi UserFinder bila user tidak ada.
+	ErrUserNotFound = errors.New("user tidak ditemukan")
+	// ErrSchoolNotFound dikembalikan implementasi SchoolFinder bila sekolah tidak ada.
+	ErrSchoolNotFound = errors.New("sekolah tidak ditemukan")
+)
 
 // Account adalah data user yang dibutuhkan modul auth.
 type Account struct {
-	ID           uuid.UUID
-	Name         string
-	Email        string
-	PasswordHash string
-	Role         string
-	IsActive     bool
-	CreatedAt    time.Time
+	ID                 uuid.UUID
+	SchoolID           *uuid.UUID
+	Name               string
+	Username           string
+	Email              *string
+	PasswordHash       string
+	IsActive           bool
+	MustChangePassword bool
+	LastLoginAt        *time.Time
+	CreatedAt          time.Time
+}
+
+// AccountRole adalah role yang dimiliki user.
+type AccountRole struct {
+	ID        uuid.UUID
+	Code      string
+	Name      string
+	IsDefault bool
+	IsActive  bool
+}
+
+type School struct {
+	ID       uuid.UUID
+	Code     string
+	Name     string
+	IsActive bool
 }
 
 // UserFinder adalah kebutuhan modul auth terhadap penyimpanan user. Modul auth tidak
-// mengimpor modul user; implementasinya disambungkan di internal/app/modules.go.
+// mengimpor modul lain; implementasinya disambungkan di internal/app/modules.go.
 type UserFinder interface {
 	FindByEmail(ctx context.Context, email string) (*Account, error)
+	FindByUsername(ctx context.Context, schoolID *uuid.UUID, username string) (*Account, error)
 	FindByID(ctx context.Context, id uuid.UUID) (*Account, error)
+	Roles(ctx context.Context, userID uuid.UUID) ([]AccountRole, error)
+	// UpdatePassword juga mematikan flag must_change_password.
 	UpdatePassword(ctx context.Context, id uuid.UUID, passwordHash string) error
+	TouchLastLogin(ctx context.Context, id uuid.UUID, at time.Time) error
 }
 
-const msgInvalidCredentials = "Email atau password salah"
+// SchoolFinder adalah kebutuhan modul auth terhadap data sekolah.
+type SchoolFinder interface {
+	FindByCode(ctx context.Context, code string) (*School, error)
+	FindByID(ctx context.Context, id uuid.UUID) (*School, error)
+}
+
+// AccessProvider menyediakan menu sidebar dan hak akses per role.
+type AccessProvider interface {
+	MenuTree(ctx context.Context, roleID uuid.UUID) ([]SidebarMenu, error)
+	Permissions(ctx context.Context, roleID uuid.UUID) (map[string]Permission, error)
+}
+
+const msgInvalidCredentials = "Login atau password salah"
 
 // Service berisi logika autentikasi. Tidak mengenal Fiber maupun GORM.
 type Service struct {
 	users      UserFinder
+	schools    SchoolFinder
+	access     AccessProvider
 	tokens     *TokenManager
 	bcryptCost int
-	// dummyHash dipakai saat email tidak ditemukan agar waktu respons login setara.
+	now        func() time.Time
+	// dummyHash dipakai saat user tidak ditemukan agar waktu respons login setara.
 	dummyHash []byte
 }
 
-func NewService(users UserFinder, tokens *TokenManager, bcryptCost int) *Service {
+func NewService(users UserFinder, schools SchoolFinder, access AccessProvider, tokens *TokenManager, bcryptCost int) *Service {
 	dummy, _ := bcrypt.GenerateFromPassword([]byte("dummy-password-for-timing"), bcryptCost)
-	return &Service{users: users, tokens: tokens, bcryptCost: bcryptCost, dummyHash: dummy}
+	return &Service{
+		users: users, schools: schools, access: access, tokens: tokens,
+		bcryptCost: bcryptCost, now: time.Now, dummyHash: dummy,
+	}
 }
 
-func (s *Service) Login(ctx context.Context, req LoginRequest) (*TokenResponse, error) {
-	email := strings.ToLower(strings.TrimSpace(req.Email))
-	account, err := s.users.FindByEmail(ctx, email)
-	if errors.Is(err, ErrUserNotFound) {
+// session adalah hasil validasi akun: akun aktif, sekolah aktif, dan role aktifnya.
+type session struct {
+	account *Account
+	school  *School
+	roles   []AccountRole
+}
+
+// Login selalu dimulai dari role default.
+func (s *Service) Login(ctx context.Context, req LoginRequest) (*AuthResponse, error) {
+	account, err := s.findForLogin(ctx, req)
+	if errors.Is(err, ErrUserNotFound) || errors.Is(err, ErrSchoolNotFound) {
 		_ = bcrypt.CompareHashAndPassword(s.dummyHash, []byte(req.Password))
 		return nil, apperror.Unauthorized(msgInvalidCredentials)
 	}
@@ -63,51 +116,98 @@ func (s *Service) Login(ctx context.Context, req LoginRequest) (*TokenResponse, 
 	if bcrypt.CompareHashAndPassword([]byte(account.PasswordHash), []byte(req.Password)) != nil {
 		return nil, apperror.Unauthorized(msgInvalidCredentials)
 	}
-	if !account.IsActive {
-		return nil, apperror.Unauthorized("Akun tidak aktif")
+	sess, err := s.validate(ctx, account)
+	if err != nil {
+		return nil, err
 	}
-	return s.issueTokens(account)
+	role, _ := pickRole(sess.roles, nil)
+
+	now := s.now()
+	if err := s.users.TouchLastLogin(ctx, account.ID, now); err != nil {
+		return nil, apperror.Internal(err)
+	}
+	account.LastLoginAt = &now
+	return s.issue(sess, role, false)
 }
 
-func (s *Service) Refresh(ctx context.Context, req RefreshRequest) (*TokenResponse, error) {
+// Refresh mempertahankan role aktif selama masih valid, bila tidak jatuh ke role default.
+func (s *Service) Refresh(ctx context.Context, req RefreshRequest) (*AuthResponse, error) {
 	claims, err := s.tokens.Parse(req.RefreshToken, TokenTypeRefresh)
 	if err != nil {
 		return nil, apperror.Unauthorized("Refresh token tidak valid atau sudah kedaluwarsa")
 	}
-	account, err := s.activeAccount(ctx, uuid.MustParse(claims.Subject))
+	id := claims.Identity()
+	sess, err := s.load(ctx, id.UserID)
 	if err != nil {
 		return nil, err
 	}
-	return s.issueTokens(account)
+	role, found := pickRole(sess.roles, &id.RoleID)
+	return s.issue(sess, role, !found)
 }
 
-func (s *Service) Me(ctx context.Context, userID uuid.UUID) (*MeResponse, error) {
-	account, err := s.activeAccount(ctx, userID)
+// SwitchRole mengganti role aktif ke role lain milik user, lalu menerbitkan pasangan token baru.
+func (s *Service) SwitchRole(ctx context.Context, actor identity.Identity, req SwitchRoleRequest) (*AuthResponse, error) {
+	sess, err := s.load(ctx, actor.UserID)
 	if err != nil {
 		return nil, err
 	}
-	res := toMeResponse(account)
+	role, found := pickRole(sess.roles, &req.RoleID)
+	if !found {
+		return nil, apperror.Forbidden("Role tidak dimiliki atau tidak aktif")
+	}
+	return s.issue(sess, role, false)
+}
+
+func (s *Service) Me(ctx context.Context, actor identity.Identity) (*SessionResponse, error) {
+	sess, err := s.load(ctx, actor.UserID)
+	if err != nil {
+		return nil, err
+	}
+	role, found := pickRole(sess.roles, &actor.RoleID)
+	if !found {
+		return nil, apperror.RoleNotActive("Role aktif sudah tidak berlaku, silakan refresh token")
+	}
+	res := buildSession(sess, role)
 	return &res, nil
 }
 
-func (s *Service) ChangePassword(ctx context.Context, userID uuid.UUID, req ChangePasswordRequest) error {
+func (s *Service) Menus(ctx context.Context, actor identity.Identity) ([]SidebarMenu, error) {
+	menus, err := s.access.MenuTree(ctx, actor.RoleID)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	if menus == nil {
+		menus = []SidebarMenu{}
+	}
+	return menus, nil
+}
+
+func (s *Service) Permissions(ctx context.Context, actor identity.Identity) (map[string]Permission, error) {
+	perms, err := s.access.Permissions(ctx, actor.RoleID)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	return perms, nil
+}
+
+func (s *Service) ChangePassword(ctx context.Context, actor identity.Identity, req ChangePasswordRequest) error {
 	if req.NewPassword == req.OldPassword {
 		return apperror.Validation([]apperror.FieldError{
 			{Field: "new_password", Message: "tidak boleh sama dengan password lama"},
 		})
 	}
-	account, err := s.activeAccount(ctx, userID)
+	sess, err := s.load(ctx, actor.UserID)
 	if err != nil {
 		return err
 	}
-	if bcrypt.CompareHashAndPassword([]byte(account.PasswordHash), []byte(req.OldPassword)) != nil {
+	if bcrypt.CompareHashAndPassword([]byte(sess.account.PasswordHash), []byte(req.OldPassword)) != nil {
 		return apperror.BadRequest("Password lama salah")
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(req.NewPassword), s.bcryptCost)
 	if err != nil {
 		return apperror.Internal(err)
 	}
-	if err := s.users.UpdatePassword(ctx, userID, string(hash)); err != nil {
+	if err := s.users.UpdatePassword(ctx, actor.UserID, string(hash)); err != nil {
 		if errors.Is(err, ErrUserNotFound) {
 			return apperror.Unauthorized("User tidak ditemukan atau tidak aktif")
 		}
@@ -116,35 +216,129 @@ func (s *Service) ChangePassword(ctx context.Context, userID uuid.UUID, req Chan
 	return nil
 }
 
-// activeAccount memastikan user masih ada dan aktif.
-func (s *Service) activeAccount(ctx context.Context, id uuid.UUID) (*Account, error) {
-	account, err := s.users.FindByID(ctx, id)
+// findForLogin mencari akun dengan email (bila login berisi '@') atau username + kode sekolah.
+func (s *Service) findForLogin(ctx context.Context, req LoginRequest) (*Account, error) {
+	login := strings.TrimSpace(req.Login)
+	if strings.Contains(login, "@") {
+		return s.users.FindByEmail(ctx, strings.ToLower(login))
+	}
+	var schoolID *uuid.UUID
+	if code := strings.ToLower(strings.TrimSpace(req.SchoolCode)); code != "" {
+		school, err := s.schools.FindByCode(ctx, code)
+		if err != nil {
+			return nil, err
+		}
+		schoolID = &school.ID
+	}
+	return s.users.FindByUsername(ctx, schoolID, login)
+}
+
+// load mengambil akun berdasarkan ID lalu memvalidasinya (dipakai setelah login).
+func (s *Service) load(ctx context.Context, userID uuid.UUID) (*session, error) {
+	account, err := s.users.FindByID(ctx, userID)
 	if errors.Is(err, ErrUserNotFound) {
 		return nil, apperror.Unauthorized("User tidak ditemukan atau tidak aktif")
 	}
 	if err != nil {
 		return nil, apperror.Internal(err)
 	}
-	if !account.IsActive {
-		return nil, apperror.Unauthorized("User tidak ditemukan atau tidak aktif")
-	}
-	return account, nil
+	return s.validate(ctx, account)
 }
 
-func (s *Service) issueTokens(a *Account) (*TokenResponse, error) {
-	access, accessExp, err := s.tokens.Generate(a.ID, a.Role, TokenTypeAccess)
+// validate memastikan akun aktif, sekolahnya aktif, dan punya minimal satu role aktif.
+func (s *Service) validate(ctx context.Context, account *Account) (*session, error) {
+	if !account.IsActive {
+		return nil, apperror.Unauthorized("Akun tidak aktif")
+	}
+	sess := &session{account: account}
+	if account.SchoolID != nil {
+		school, err := s.schools.FindByID(ctx, *account.SchoolID)
+		if errors.Is(err, ErrSchoolNotFound) {
+			return nil, apperror.Unauthorized("Sekolah tidak ditemukan atau tidak aktif")
+		}
+		if err != nil {
+			return nil, apperror.Internal(err)
+		}
+		if !school.IsActive {
+			return nil, apperror.Unauthorized("Sekolah tidak ditemukan atau tidak aktif")
+		}
+		sess.school = school
+	}
+	roles, err := s.users.Roles(ctx, account.ID)
 	if err != nil {
 		return nil, apperror.Internal(err)
 	}
-	refresh, refreshExp, err := s.tokens.Generate(a.ID, a.Role, TokenTypeRefresh)
+	for _, r := range roles {
+		if r.IsActive {
+			sess.roles = append(sess.roles, r)
+		}
+	}
+	if len(sess.roles) == 0 {
+		return nil, apperror.Forbidden("Akun belum memiliki role aktif, hubungi administrator")
+	}
+	return sess, nil
+}
+
+// pickRole memilih role preferred bila dimiliki; bila tidak, role default (atau role pertama).
+// found bernilai true bila preferred ditemukan.
+func pickRole(roles []AccountRole, preferred *uuid.UUID) (AccountRole, bool) {
+	if preferred != nil {
+		for _, r := range roles {
+			if r.ID == *preferred {
+				return r, true
+			}
+		}
+	}
+	for _, r := range roles {
+		if r.IsDefault {
+			return r, false
+		}
+	}
+	return roles[0], false
+}
+
+func (s *Service) issue(sess *session, role AccountRole, roleChanged bool) (*AuthResponse, error) {
+	a := sess.account
+	access, accessExp, err := s.tokens.Generate(a.ID, a.SchoolID, role.ID, TokenTypeAccess)
 	if err != nil {
 		return nil, apperror.Internal(err)
 	}
-	return &TokenResponse{
+	refresh, refreshExp, err := s.tokens.Generate(a.ID, a.SchoolID, role.ID, TokenTypeRefresh)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	return &AuthResponse{
 		AccessToken:           access,
 		AccessTokenExpiresAt:  accessExp,
 		RefreshToken:          refresh,
 		RefreshTokenExpiresAt: refreshExp,
 		TokenType:             "Bearer",
+		RoleChanged:           roleChanged,
+		SessionResponse:       buildSession(sess, role),
 	}, nil
+}
+
+func buildSession(sess *session, active AccountRole) SessionResponse {
+	a := sess.account
+	info := UserInfo{
+		ID:                 a.ID,
+		Name:               a.Name,
+		Username:           a.Username,
+		Email:              a.Email,
+		MustChangePassword: a.MustChangePassword,
+		LastLoginAt:        a.LastLoginAt,
+		CreatedAt:          a.CreatedAt,
+	}
+	if sess.school != nil {
+		info.School = &SchoolBrief{ID: sess.school.ID, Code: sess.school.Code, Name: sess.school.Name}
+	}
+	roles := make([]RoleResponse, 0, len(sess.roles))
+	for _, r := range sess.roles {
+		roles = append(roles, toRoleResponse(r))
+	}
+	return SessionResponse{User: info, ActiveRole: toRoleResponse(active), Roles: roles}
+}
+
+func toRoleResponse(r AccountRole) RoleResponse {
+	return RoleResponse{ID: r.ID, Code: r.Code, Name: r.Name, IsDefault: r.IsDefault}
 }
