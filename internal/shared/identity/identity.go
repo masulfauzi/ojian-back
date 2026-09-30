@@ -1,0 +1,40 @@
+// Package identity mendefinisikan identitas user yang sedang login. Paket ini tidak bergantung
+// pada Fiber sehingga boleh dipakai di lapisan service.
+package identity
+
+import "github.com/google/uuid"
+
+// Kode role sistem (dibuat oleh migrasi 000008). Dipakai lintas modul untuk aturan hak akses.
+const (
+	RoleSuperAdmin  = "super_admin"
+	RoleSchoolAdmin = "school_admin"
+	RoleTeacher     = "teacher"
+	RoleStudent     = "student"
+)
+
+// SystemRoleCodes berisi semua kode role sistem.
+var SystemRoleCodes = []string{RoleSuperAdmin, RoleSchoolAdmin, RoleTeacher, RoleStudent}
+
+// Identity adalah user yang sudah terautentikasi beserta role aktifnya.
+type Identity struct {
+	UserID uuid.UUID
+	// SchoolID nil berarti user level platform.
+	SchoolID *uuid.UUID
+	RoleID   uuid.UUID
+	RoleCode string
+}
+
+// IsPlatform bernilai true untuk user tanpa sekolah (level platform).
+func (i Identity) IsPlatform() bool { return i.SchoolID == nil }
+
+// IsSuperAdmin bernilai true bila role aktif adalah super_admin.
+func (i Identity) IsSuperAdmin() bool { return i.RoleCode == RoleSuperAdmin }
+
+// CanAccessSchool memeriksa apakah user boleh mengakses data milik sekolah tertentu.
+// User platform boleh mengakses semua sekolah; user sekolah hanya sekolahnya sendiri.
+func (i Identity) CanAccessSchool(schoolID *uuid.UUID) bool {
+	if i.IsPlatform() {
+		return true
+	}
+	return schoolID != nil && *schoolID == *i.SchoolID
+}

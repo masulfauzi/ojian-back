@@ -56,7 +56,7 @@ func ErrorHandler(logger *slog.Logger) fiber.ErrorHandler {
 				logInternal(c, logger, err)
 				return response.Error(c, fiber.StatusInternalServerError, apperror.InternalMessage, nil)
 			}
-			return response.Error(c, appErr.HTTPStatus(), appErr.Message, appErr.Fields)
+			return response.AppError(c, appErr)
 		}
 
 		// Error bawaan Fiber (route tidak ada, method salah, body terlalu besar, dsb).

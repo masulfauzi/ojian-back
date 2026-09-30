@@ -3,6 +3,7 @@ package pagination
 
 import (
 	"strconv"
+	"strings"
 
 	"github.com/gofiber/fiber/v2"
 )
@@ -55,3 +56,11 @@ func NewMeta(p Params, total int64) Meta {
 	}
 	return Meta{Page: p.Page, Limit: p.Limit, Total: total, TotalPages: totalPages}
 }
+
+// ContainsPattern membuat pola ILIKE "%s%" dengan meloloskan wildcard (%, _, \) pada input
+// sehingga teks pencarian diperlakukan apa adanya.
+func ContainsPattern(s string) string {
+	return "%" + likeEscaper.Replace(s) + "%"
+}
+
+var likeEscaper = strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`)

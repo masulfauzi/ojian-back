@@ -1,55 +1,93 @@
 package middleware
 
 import (
-	"slices"
+	"context"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 
 	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/USERNAME/exam-api/internal/shared/identity"
 )
 
-// Identity adalah identitas user yang sudah terautentikasi.
-type Identity struct {
-	UserID uuid.UUID
-	Role   string
+// Action adalah jenis hak akses pada sebuah menu.
+type Action string
+
+const (
+	ActionView   Action = "view"
+	ActionCreate Action = "create"
+	ActionUpdate Action = "update"
+	ActionDelete Action = "delete"
+)
+
+// AccessTokenVerifier memverifikasi access token (bukan refresh token). Identity yang dikembalikan
+// belum berisi RoleCode; itu diisi setelah role aktif divalidasi.
+type AccessTokenVerifier interface {
+	VerifyAccessToken(token string) (identity.Identity, error)
 }
 
-// AccessTokenVerifier memverifikasi access token (bukan refresh token) dan mengembalikan identitasnya.
-// Diimplementasikan oleh modul auth; middleware tidak mengenal detail JWT.
-type AccessTokenVerifier interface {
-	VerifyAccessToken(token string) (Identity, error)
+// ActiveRoleChecker memastikan role aktif (rid) masih dimiliki user dan masih aktif,
+// lalu mengembalikan kode role tersebut. Bila tidak valid, kembalikan apperror.RoleNotActive.
+type ActiveRoleChecker interface {
+	ActiveRoleCode(ctx context.Context, userID, roleID uuid.UUID) (string, error)
+}
+
+// PermissionChecker memeriksa hak akses sebuah role pada menu tertentu.
+type PermissionChecker interface {
+	HasPermission(ctx context.Context, roleID uuid.UUID, menuCode string, action Action) (bool, error)
+}
+
+// Guard menggabungkan autentikasi dan otorisasi berbasis menu. Dirakit di internal/app/modules.go
+// lalu diberikan ke setiap modul.
+type Guard struct {
+	verifier AccessTokenVerifier
+	roles    ActiveRoleChecker
+	perms    PermissionChecker
+}
+
+func NewGuard(verifier AccessTokenVerifier, roles ActiveRoleChecker, perms PermissionChecker) *Guard {
+	return &Guard{verifier: verifier, roles: roles, perms: perms}
 }
 
 // identityKey adalah tipe privat agar key c.Locals tidak bertabrakan dengan paket lain.
 type identityKey struct{}
 
-// Authenticated mewajibkan header `Authorization: Bearer <access token>` yang valid.
-func Authenticated(verifier AccessTokenVerifier) fiber.Handler {
+// Authenticated mewajibkan header `Authorization: Bearer <access token>` yang valid, lalu
+// memvalidasi bahwa role aktif di token masih dimiliki user dan masih aktif.
+func (g *Guard) Authenticated() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		header := c.Get(fiber.HeaderAuthorization)
 		scheme, token, found := strings.Cut(header, " ")
 		if !found || !strings.EqualFold(scheme, "Bearer") || strings.TrimSpace(token) == "" {
 			return apperror.Unauthorized("Token tidak ditemukan")
 		}
-		identity, err := verifier.VerifyAccessToken(strings.TrimSpace(token))
+		id, err := g.verifier.VerifyAccessToken(strings.TrimSpace(token))
 		if err != nil {
 			return apperror.Unauthorized("Token tidak valid atau sudah kedaluwarsa")
 		}
-		c.Locals(identityKey{}, identity)
+		code, err := g.roles.ActiveRoleCode(c.UserContext(), id.UserID, id.RoleID)
+		if err != nil {
+			return err
+		}
+		id.RoleCode = code
+		c.Locals(identityKey{}, id)
 		return c.Next()
 	}
 }
 
-// RequireRole menolak (403) user yang role-nya tidak ada di daftar. Pasang setelah Authenticated.
-func RequireRole(roles ...string) fiber.Handler {
+// Can mewajibkan role aktif punya hak `action` pada menu `menuCode`. Pasang setelah Authenticated.
+func (g *Guard) Can(menuCode string, action Action) fiber.Handler {
 	return func(c *fiber.Ctx) error {
-		identity, ok := CurrentUser(c)
-		if !ok {
-			return apperror.Unauthorized("Tidak terautentikasi")
+		id, err := MustCurrentUser(c)
+		if err != nil {
+			return err
 		}
-		if !slices.Contains(roles, identity.Role) {
+		ok, err := g.perms.HasPermission(c.UserContext(), id.RoleID, menuCode, action)
+		if err != nil {
+			return apperror.Internal(err)
+		}
+		if !ok {
 			return apperror.Forbidden("Anda tidak memiliki akses ke resource ini")
 		}
 		return c.Next()
@@ -57,16 +95,16 @@ func RequireRole(roles ...string) fiber.Handler {
 }
 
 // CurrentUser mengambil identitas user yang disimpan oleh Authenticated.
-func CurrentUser(c *fiber.Ctx) (Identity, bool) {
-	identity, ok := c.Locals(identityKey{}).(Identity)
-	return identity, ok
+func CurrentUser(c *fiber.Ctx) (identity.Identity, bool) {
+	id, ok := c.Locals(identityKey{}).(identity.Identity)
+	return id, ok
 }
 
 // MustCurrentUser seperti CurrentUser tetapi mengembalikan error 401 bila identitas tidak ada.
-func MustCurrentUser(c *fiber.Ctx) (Identity, error) {
-	identity, ok := CurrentUser(c)
+func MustCurrentUser(c *fiber.Ctx) (identity.Identity, error) {
+	id, ok := CurrentUser(c)
 	if !ok {
-		return Identity{}, apperror.Unauthorized("Tidak terautentikasi")
+		return identity.Identity{}, apperror.Unauthorized("Tidak terautentikasi")
 	}
-	return identity, nil
+	return id, nil
 }

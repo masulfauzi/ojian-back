@@ -17,7 +17,9 @@ const (
 	CodeNotFound        Code = "NOT_FOUND"
 	CodeConflict        Code = "CONFLICT"
 	CodeTooManyRequests Code = "TOO_MANY_REQUESTS"
-	CodeInternal        Code = "INTERNAL_ERROR"
+	// CodeRoleNotActive: role aktif di token sudah dicabut/nonaktif. Frontend harus memanggil refresh.
+	CodeRoleNotActive Code = "ROLE_NOT_ACTIVE"
+	CodeInternal      Code = "INTERNAL_ERROR"
 )
 
 // InternalMessage adalah pesan generik untuk error 500; detail asli hanya dicatat di log.
@@ -51,7 +53,7 @@ func (e *Error) HTTPStatus() int {
 	switch e.Code {
 	case CodeBadRequest, CodeValidation:
 		return http.StatusBadRequest
-	case CodeUnauthorized:
+	case CodeUnauthorized, CodeRoleNotActive:
 		return http.StatusUnauthorized
 	case CodeForbidden:
 		return http.StatusForbidden
@@ -74,6 +76,7 @@ func Forbidden(message string) *Error       { return New(CodeForbidden, message)
 func NotFound(message string) *Error        { return New(CodeNotFound, message) }
 func Conflict(message string) *Error        { return New(CodeConflict, message) }
 func TooManyRequests(message string) *Error { return New(CodeTooManyRequests, message) }
+func RoleNotActive(message string) *Error   { return New(CodeRoleNotActive, message) }
 
 func Validation(fields []FieldError) *Error {
 	return &Error{Code: CodeValidation, Message: "Validasi gagal", Fields: fields}
@@ -82,6 +85,15 @@ func Validation(fields []FieldError) *Error {
 // Internal membungkus error tak terduga. Pesan ke klien selalu generik.
 func Internal(err error) *Error {
 	return &Error{Code: CodeInternal, Message: InternalMessage, Err: err}
+}
+
+// PublicCode mengembalikan kode yang perlu dikirim ke klien agar bisa ditangani khusus
+// (mis. ROLE_NOT_ACTIVE). Kode lain cukup diwakili HTTP status sehingga dikosongkan.
+func (e *Error) PublicCode() string {
+	if e.Code == CodeRoleNotActive {
+		return string(e.Code)
+	}
+	return ""
 }
 
 // As mengambil *Error dari rantai error, bila ada.

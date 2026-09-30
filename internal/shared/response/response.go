@@ -16,10 +16,12 @@ type SuccessBody struct {
 	Meta    *pagination.Meta `json:"meta,omitempty"`
 }
 
-// ErrorBody adalah bentuk response error. `errors` hanya diisi pada error validasi.
+// ErrorBody adalah bentuk response error. `errors` hanya diisi pada error validasi,
+// `code` hanya diisi untuk error yang perlu ditangani khusus oleh klien (mis. ROLE_NOT_ACTIVE).
 type ErrorBody struct {
 	Success bool                  `json:"success" example:"false"`
 	Message string                `json:"message" example:"Validasi gagal"`
+	Code    string                `json:"code,omitempty" example:""`
 	Errors  []apperror.FieldError `json:"errors,omitempty"`
 }
 
@@ -41,4 +43,14 @@ func Paginated(c *fiber.Ctx, message string, data any, meta pagination.Meta) err
 
 func Error(c *fiber.Ctx, status int, message string, fields []apperror.FieldError) error {
 	return c.Status(status).JSON(ErrorBody{Success: false, Message: message, Errors: fields})
+}
+
+// AppError menulis *apperror.Error (selain 500) ke response.
+func AppError(c *fiber.Ctx, err *apperror.Error) error {
+	return c.Status(err.HTTPStatus()).JSON(ErrorBody{
+		Success: false,
+		Message: err.Message,
+		Code:    err.PublicCode(),
+		Errors:  err.Fields,
+	})
 }
