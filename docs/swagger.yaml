@@ -1,0 +1,588 @@
+basePath: /api/v1
+definitions:
+  github_com_USERNAME_exam-api_internal_shared_apperror.FieldError:
+    properties:
+      field:
+        example: email
+        type: string
+      message:
+        example: format email tidak valid
+        type: string
+    type: object
+  github_com_USERNAME_exam-api_internal_shared_pagination.Meta:
+    properties:
+      limit:
+        example: 10
+        type: integer
+      page:
+        example: 1
+        type: integer
+      total:
+        example: 100
+        type: integer
+      total_pages:
+        example: 10
+        type: integer
+    type: object
+  github_com_USERNAME_exam-api_internal_shared_response.ErrorBody:
+    properties:
+      errors:
+        items:
+          $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_apperror.FieldError'
+        type: array
+      message:
+        example: Validasi gagal
+        type: string
+      success:
+        example: false
+        type: boolean
+    type: object
+  github_com_USERNAME_exam-api_internal_shared_response.SuccessBody:
+    properties:
+      data: {}
+      message:
+        example: OK
+        type: string
+      meta:
+        $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+      success:
+        example: true
+        type: boolean
+    type: object
+  internal_modules_auth.ChangePasswordRequest:
+    properties:
+      new_password:
+        example: rahasiaBaru456
+        type: string
+      old_password:
+        example: rahasia123
+        maxLength: 72
+        type: string
+    required:
+    - new_password
+    - old_password
+    type: object
+  internal_modules_auth.LoginRequest:
+    properties:
+      email:
+        example: admin@example.com
+        maxLength: 255
+        type: string
+      password:
+        example: rahasia123
+        maxLength: 72
+        type: string
+    required:
+    - email
+    - password
+    type: object
+  internal_modules_auth.MeResponse:
+    properties:
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      email:
+        example: admin@example.com
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      name:
+        example: Administrator
+        type: string
+      role:
+        example: admin
+        type: string
+    type: object
+  internal_modules_auth.RefreshRequest:
+    properties:
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+    required:
+    - refresh_token
+    type: object
+  internal_modules_auth.TokenResponse:
+    properties:
+      access_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      access_token_expires_at:
+        example: "2025-01-15T08:15:00Z"
+        type: string
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      refresh_token_expires_at:
+        example: "2025-01-22T08:00:00Z"
+        type: string
+      token_type:
+        example: Bearer
+        type: string
+    type: object
+  internal_modules_user.CreateUserRequest:
+    properties:
+      email:
+        example: budi@example.com
+        maxLength: 255
+        type: string
+      name:
+        example: Budi Santoso
+        maxLength: 150
+        minLength: 2
+        type: string
+      password:
+        example: rahasia123
+        type: string
+      role:
+        enum:
+        - admin
+        - teacher
+        - student
+        example: student
+        type: string
+    required:
+    - email
+    - name
+    - password
+    - role
+    type: object
+  internal_modules_user.UpdateUserRequest:
+    properties:
+      email:
+        example: budi@example.com
+        maxLength: 255
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      name:
+        example: Budi Santoso
+        maxLength: 150
+        minLength: 2
+        type: string
+      role:
+        enum:
+        - admin
+        - teacher
+        - student
+        example: student
+        type: string
+    required:
+    - email
+    - is_active
+    - name
+    - role
+    type: object
+  internal_modules_user.UserResponse:
+    properties:
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      email:
+        example: budi@example.com
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      name:
+        example: Budi Santoso
+        type: string
+      role:
+        example: student
+        type: string
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+    type: object
+info:
+  contact: {}
+  description: Backend aplikasi ujian online multi-sekolah.
+  title: Exam API
+  version: "1.0"
+paths:
+  /auth/change-password:
+    post:
+      consumes:
+      - application/json
+      description: Mengganti password user yang sedang login. Wajib menyertakan password
+        lama.
+      parameters:
+      - description: Password lama dan baru
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_auth.ChangePasswordRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ganti password
+      tags:
+      - Auth
+  /auth/login:
+    post:
+      consumes:
+      - application/json
+      description: Login dengan email dan password. Dibatasi 10 percobaan per menit
+        per IP.
+      parameters:
+      - description: Kredensial
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_auth.LoginRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_auth.TokenResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      summary: Login
+      tags:
+      - Auth
+  /auth/me:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_auth.MeResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Data user yang sedang login
+      tags:
+      - Auth
+  /auth/refresh:
+    post:
+      consumes:
+      - application/json
+      description: Menukar refresh token dengan pasangan access token dan refresh
+        token baru.
+      parameters:
+      - description: Refresh token
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_auth.RefreshRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_auth.TokenResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      summary: Refresh token
+      tags:
+      - Auth
+  /users:
+    get:
+      description: List user dengan paginasi, pencarian nama/email (case-insensitive),
+        dan filter role. Khusus admin.
+      parameters:
+      - default: 1
+        description: Nomor halaman
+        in: query
+        minimum: 1
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        maximum: 100
+        minimum: 1
+        name: limit
+        type: integer
+      - description: Cari berdasarkan nama atau email
+        in: query
+        name: search
+        type: string
+      - description: Filter role
+        enum:
+        - admin
+        - teacher
+        - student
+        in: query
+        name: role
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_user.UserResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar user
+      tags:
+      - Users
+    post:
+      consumes:
+      - application/json
+      description: Admin menentukan role dan password awal. Email dinormalisasi ke
+        huruf kecil.
+      parameters:
+      - description: Data user
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_user.CreateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_user.UserResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Buat user baru
+      tags:
+      - Users
+  /users/{id}:
+    delete:
+      description: Admin tidak dapat menghapus akunnya sendiri.
+      parameters:
+      - description: User ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus user (soft delete)
+      tags:
+      - Users
+    get:
+      parameters:
+      - description: User ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_user.UserResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail user
+      tags:
+      - Users
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: User ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Data user
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_user.UpdateUserRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_user.UserResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah user
+      tags:
+      - Users
+schemes:
+- http
+- https
+securityDefinitions:
+  BearerAuth:
+    description: Isi dengan "Bearer <access_token>".
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"

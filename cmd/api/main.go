@@ -1,3 +1,14 @@
+// Package main adalah entry point server Exam API.
+//
+//	@title						Exam API
+//	@version					1.0
+//	@description				Backend aplikasi ujian online multi-sekolah.
+//	@BasePath					/api/v1
+//	@schemes					http https
+//	@securityDefinitions.apikey	BearerAuth
+//	@in							header
+//	@name						Authorization
+//	@description				Isi dengan "Bearer <access_token>".
 package main
 
 import (
@@ -9,6 +20,7 @@ import (
 	"syscall"
 	"time"
 
+	_ "github.com/USERNAME/exam-api/docs"
 	"github.com/USERNAME/exam-api/internal/app"
 	"github.com/USERNAME/exam-api/internal/config"
 	"github.com/USERNAME/exam-api/internal/database"
