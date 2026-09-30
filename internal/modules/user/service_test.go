@@ -3,6 +3,7 @@ package user
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/assert"
@@ -10,27 +11,36 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/USERNAME/exam-api/internal/shared/identity"
 )
 
-// fakeRepo adalah Repository in-memory untuk unit test (tanpa database).
+// ---- fakes (tanpa database) ----
+
 type fakeRepo struct {
 	users map[uuid.UUID]*User
+	roles map[uuid.UUID][]UserRole
 }
 
-func newFakeRepo(users ...*User) *fakeRepo {
-	r := &fakeRepo{users: map[uuid.UUID]*User{}}
-	for _, u := range users {
-		r.users[u.ID] = u
-	}
-	return r
+func newFakeRepo() *fakeRepo {
+	return &fakeRepo{users: map[uuid.UUID]*User{}, roles: map[uuid.UUID][]UserRole{}}
 }
 
-func (r *fakeRepo) Create(_ context.Context, u *User) error {
+func (r *fakeRepo) add(u *User, roles ...UserRole) *User {
 	if u.ID == uuid.Nil {
 		u.ID = uuid.New()
 	}
+	r.users[u.ID] = u
+	for i := range roles {
+		roles[i].UserID = u.ID
+	}
+	r.roles[u.ID] = roles
+	return u
+}
+
+func (r *fakeRepo) CreateWithRoles(_ context.Context, u *User, roles []UserRole) error {
 	cp := *u
-	r.users[u.ID] = &cp
+	r.add(&cp, roles...)
+	u.ID = cp.ID
 	return nil
 }
 
@@ -43,184 +53,277 @@ func (r *fakeRepo) FindByID(_ context.Context, id uuid.UUID) (*User, error) {
 	return &cp, nil
 }
 
-func (r *fakeRepo) FindByEmail(_ context.Context, email string) (*User, error) {
-	for _, u := range r.users {
-		if u.Email == email {
-			cp := *u
-			return &cp, nil
-		}
-	}
+func (r *fakeRepo) FindByEmail(context.Context, string) (*User, error) { return nil, ErrNotFound }
+
+func (r *fakeRepo) FindByUsername(context.Context, *uuid.UUID, string) (*User, error) {
 	return nil, ErrNotFound
 }
 
 func (r *fakeRepo) EmailExists(_ context.Context, email string, excludeID uuid.UUID) (bool, error) {
 	for _, u := range r.users {
-		if u.Email == email && u.ID != excludeID {
+		if u.Email != nil && *u.Email == email && u.ID != excludeID {
 			return true, nil
 		}
 	}
 	return false, nil
 }
 
-func (r *fakeRepo) List(_ context.Context, f ListFilter) ([]User, int64, error) {
-	var out []User
+func (r *fakeRepo) UsernameExists(_ context.Context, schoolID *uuid.UUID, username string, excludeID uuid.UUID) (bool, error) {
 	for _, u := range r.users {
-		if f.Role == "" || u.Role == f.Role {
-			out = append(out, *u)
+		sameSchool := (u.SchoolID == nil && schoolID == nil) || (u.SchoolID != nil && schoolID != nil && *u.SchoolID == *schoolID)
+		if sameSchool && u.Username == username && u.ID != excludeID {
+			return true, nil
 		}
 	}
-	total := int64(len(out))
-	if f.Offset >= len(out) {
-		return []User{}, total, nil
-	}
-	end := min(f.Offset+f.Limit, len(out))
-	return out[f.Offset:end], total, nil
+	return false, nil
 }
 
-func (r *fakeRepo) Update(_ context.Context, u *User) error {
-	if _, ok := r.users[u.ID]; !ok {
-		return ErrNotFound
-	}
+func (r *fakeRepo) List(context.Context, ListFilter) ([]User, int64, error) { return nil, 0, nil }
+
+func (r *fakeRepo) UpdateWithRoles(_ context.Context, u *User, roles []UserRole) error {
 	cp := *u
-	r.users[u.ID] = &cp
+	r.add(&cp, roles...)
 	return nil
 }
 
-func (r *fakeRepo) UpdatePassword(_ context.Context, id uuid.UUID, hash string) error {
-	u, ok := r.users[id]
-	if !ok {
-		return ErrNotFound
-	}
-	u.PasswordHash = hash
-	return nil
-}
+func (r *fakeRepo) UpdatePassword(context.Context, uuid.UUID, string) error { return nil }
+
+func (r *fakeRepo) TouchLastLogin(context.Context, uuid.UUID, time.Time) error { return nil }
 
 func (r *fakeRepo) Delete(_ context.Context, id uuid.UUID) error {
-	if _, ok := r.users[id]; !ok {
-		return ErrNotFound
-	}
 	delete(r.users, id)
+	delete(r.roles, id)
 	return nil
 }
 
-func assertAppErrorCode(t *testing.T, err error, code apperror.Code) {
+func (r *fakeRepo) RolesOf(_ context.Context, ids []uuid.UUID) ([]UserRole, error) {
+	var out []UserRole
+	for _, id := range ids {
+		out = append(out, r.roles[id]...)
+	}
+	return out, nil
+}
+
+func (r *fakeRepo) CountBySchool(context.Context, uuid.UUID) (int64, error) { return 0, nil }
+
+func (r *fakeRepo) CountActiveUsersWithRole(_ context.Context, roleID uuid.UUID) (int64, error) {
+	var n int64
+	for id, u := range r.users {
+		for _, ur := range r.roles[id] {
+			if u.IsActive && ur.RoleID == roleID {
+				n++
+			}
+		}
+	}
+	return n, nil
+}
+
+type fakeRoles struct{ roles map[uuid.UUID]RoleRef }
+
+func (f fakeRoles) FindRoles(_ context.Context, ids []uuid.UUID) ([]RoleRef, error) {
+	var out []RoleRef
+	for _, id := range ids {
+		if r, ok := f.roles[id]; ok {
+			out = append(out, r)
+		}
+	}
+	return out, nil
+}
+
+func (f fakeRoles) FindSystemRole(_ context.Context, code string) (*RoleRef, error) {
+	for _, r := range f.roles {
+		if r.Code == code && r.SchoolID == nil {
+			return &r, nil
+		}
+	}
+	return nil, ErrNotFound
+}
+
+type fakeSchools struct{}
+
+func (fakeSchools) SchoolExists(context.Context, uuid.UUID) (bool, error) { return true, nil }
+
+// ---- fixture ----
+
+type fixture struct {
+	svc                           *Service
+	repo                          *fakeRepo
+	school, otherSchool           uuid.UUID
+	superAdmin, schoolAdmin       RoleRef
+	teacher, student, otherCustom RoleRef
+	customRole                    RoleRef
+}
+
+func newFixture() *fixture {
+	f := &fixture{repo: newFakeRepo(), school: uuid.New(), otherSchool: uuid.New()}
+	sys := func(code string) RoleRef { return RoleRef{ID: uuid.New(), Code: code, Name: code, IsActive: true} }
+	f.superAdmin = sys(identity.RoleSuperAdmin)
+	f.schoolAdmin = sys(identity.RoleSchoolAdmin)
+	f.teacher = sys(identity.RoleTeacher)
+	f.student = sys(identity.RoleStudent)
+	f.customRole = RoleRef{ID: uuid.New(), SchoolID: &f.school, Code: "wali_kelas", IsActive: true}
+	f.otherCustom = RoleRef{ID: uuid.New(), SchoolID: &f.otherSchool, Code: "piket", IsActive: true}
+	roles := map[uuid.UUID]RoleRef{}
+	for _, r := range []RoleRef{f.superAdmin, f.schoolAdmin, f.teacher, f.student, f.customRole, f.otherCustom} {
+		roles[r.ID] = r
+	}
+	f.svc = NewService(f.repo, fakeRoles{roles: roles}, fakeSchools{}, bcrypt.MinCost)
+	return f
+}
+
+func (f *fixture) superAdminActor() identity.Identity {
+	return identity.Identity{UserID: uuid.New(), RoleID: f.superAdmin.ID, RoleCode: identity.RoleSuperAdmin}
+}
+
+func (f *fixture) schoolAdminActor() identity.Identity {
+	return identity.Identity{UserID: uuid.New(), SchoolID: &f.school, RoleID: f.schoolAdmin.ID, RoleCode: identity.RoleSchoolAdmin}
+}
+
+func requireCode(t *testing.T, err error, code apperror.Code) {
 	t.Helper()
 	appErr, ok := apperror.As(err)
-	require.True(t, ok, "error harus bertipe *apperror.Error, didapat %T", err)
-	assert.Equal(t, code, appErr.Code)
+	require.True(t, ok, "error harus *apperror.Error, didapat %T (%v)", err, err)
+	assert.Equal(t, code, appErr.Code, appErr.Message)
 }
 
-func TestCreate_NormalizesEmailAndHashesPassword(t *testing.T) {
-	repo := newFakeRepo()
-	svc := NewService(repo, bcrypt.MinCost)
+// ---- tests ----
 
-	res, err := svc.Create(context.Background(), CreateUserRequest{
-		Name: "  Siti  ", Email: "  Siti@Example.COM ", Password: "rahasia123", Role: RoleStudent,
+func TestCreate_FirstRoleBecomesDefaultAndMustChangePassword(t *testing.T) {
+	f := newFixture()
+	res, err := f.svc.Create(context.Background(), f.schoolAdminActor(), CreateUserRequest{
+		Name: "Bu Guru", Username: "guru01", Email: " Guru@Example.COM ", Password: "rahasia123",
+		RoleIDs: []uuid.UUID{f.teacher.ID, f.customRole.ID},
 	})
 	require.NoError(t, err)
-	assert.Equal(t, "siti@example.com", res.Email)
-	assert.Equal(t, "Siti", res.Name)
-	assert.True(t, res.IsActive)
-
-	stored := repo.users[res.ID]
-	require.NotNil(t, stored)
-	assert.NotEqual(t, "rahasia123", stored.PasswordHash)
-	assert.NoError(t, bcrypt.CompareHashAndPassword([]byte(stored.PasswordHash), []byte("rahasia123")))
+	assert.Equal(t, f.school, *res.SchoolID, "admin sekolah selalu membuat user di sekolahnya")
+	assert.Equal(t, "guru@example.com", *res.Email)
+	assert.True(t, res.MustChangePassword)
+	require.Len(t, res.Roles, 2)
+	assert.True(t, res.Roles[0].IsDefault)
+	assert.False(t, res.Roles[1].IsDefault)
 }
 
-func TestCreate_DuplicateEmail(t *testing.T) {
-	existing := &User{ID: uuid.New(), Email: "budi@example.com", Role: RoleTeacher, IsActive: true}
-	svc := NewService(newFakeRepo(existing), bcrypt.MinCost)
+func TestCreate_RoleScopeRules(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+	base := func(school *uuid.UUID, roles ...uuid.UUID) CreateUserRequest {
+		return CreateUserRequest{SchoolID: school, Name: "User", Username: "user01", Password: "rahasia123", RoleIDs: roles}
+	}
 
-	_, err := svc.Create(context.Background(), CreateUserRequest{
-		Name: "Budi", Email: "BUDI@example.com", Password: "rahasia123", Role: RoleStudent,
+	_, err := f.svc.Create(ctx, f.schoolAdminActor(), base(nil, f.otherCustom.ID))
+	requireCode(t, err, apperror.CodeValidation) // role kustom sekolah lain
+
+	_, err = f.svc.Create(ctx, f.schoolAdminActor(), base(nil, f.superAdmin.ID))
+	requireCode(t, err, apperror.CodeForbidden) // super_admin hanya oleh super_admin
+
+	_, err = f.svc.Create(ctx, f.superAdminActor(), base(&f.school, f.superAdmin.ID))
+	requireCode(t, err, apperror.CodeValidation) // super_admin tidak boleh punya sekolah
+
+	_, err = f.svc.Create(ctx, f.superAdminActor(), base(nil, f.teacher.ID))
+	requireCode(t, err, apperror.CodeValidation) // user platform hanya super_admin
+
+	_, err = f.svc.Create(ctx, f.schoolAdminActor(), base(&f.otherSchool, f.teacher.ID))
+	requireCode(t, err, apperror.CodeForbidden) // admin sekolah tidak boleh ke sekolah lain
+
+	res, err := f.svc.Create(ctx, f.superAdminActor(), base(nil, f.superAdmin.ID))
+	require.NoError(t, err)
+	assert.Nil(t, res.SchoolID)
+}
+
+func TestCreate_DuplicateUsernameAndEmail(t *testing.T) {
+	f := newFixture()
+	email := "budi@example.com"
+	f.repo.add(&User{SchoolID: &f.school, Username: "budi", Email: &email, IsActive: true})
+
+	_, err := f.svc.Create(context.Background(), f.schoolAdminActor(), CreateUserRequest{
+		Name: "Budi", Username: "budi", Password: "rahasia123", RoleIDs: []uuid.UUID{f.student.ID},
 	})
-	assertAppErrorCode(t, err, apperror.CodeConflict)
-	assert.Equal(t, 409, mustAppErr(t, err).HTTPStatus())
+	requireCode(t, err, apperror.CodeConflict)
+
+	_, err = f.svc.Create(context.Background(), f.schoolAdminActor(), CreateUserRequest{
+		Name: "Budi", Username: "budi2", Email: "BUDI@example.com", Password: "rahasia123", RoleIDs: []uuid.UUID{f.student.ID},
+	})
+	requireCode(t, err, apperror.CodeConflict)
 }
 
-func TestUpdate_DuplicateEmail(t *testing.T) {
-	a := &User{ID: uuid.New(), Email: "a@example.com", Role: RoleStudent, IsActive: true}
-	b := &User{ID: uuid.New(), Email: "b@example.com", Role: RoleStudent, IsActive: true}
-	svc := NewService(newFakeRepo(a, b), bcrypt.MinCost)
-
+func TestUpdate_DefaultRoleKeptOrReassigned(t *testing.T) {
+	f := newFixture()
+	u := f.repo.add(&User{SchoolID: &f.school, Username: "guru01", IsActive: true},
+		UserRole{RoleID: f.teacher.ID}, UserRole{RoleID: f.customRole.ID, IsDefault: true})
 	active := true
-	_, err := svc.Update(context.Background(), b.ID, UpdateUserRequest{
-		Name: "B", Email: "A@example.com", Role: RoleStudent, IsActive: &active,
-	})
-	assertAppErrorCode(t, err, apperror.CodeConflict)
+	req := UpdateUserRequest{Name: "Guru", Username: "guru01", IsActive: &active,
+		RoleIDs: []uuid.UUID{f.teacher.ID, f.customRole.ID}}
+
+	res, err := f.svc.Update(context.Background(), f.schoolAdminActor(), u.ID, req)
+	require.NoError(t, err)
+	assert.True(t, res.Roles[1].IsDefault, "default lama dipertahankan bila masih ada")
+
+	// Role default dicabut → role tersisa menjadi default.
+	req.RoleIDs = []uuid.UUID{f.teacher.ID}
+	res, err = f.svc.Update(context.Background(), f.schoolAdminActor(), u.ID, req)
+	require.NoError(t, err)
+	require.Len(t, res.Roles, 1)
+	assert.True(t, res.Roles[0].IsDefault)
+
+	bad := uuid.New()
+	req.DefaultRoleID = &bad
+	_, err = f.svc.Update(context.Background(), f.schoolAdminActor(), u.ID, req)
+	requireCode(t, err, apperror.CodeValidation)
 }
 
-func TestUpdate_ChangesFields(t *testing.T) {
-	u := &User{ID: uuid.New(), Name: "Lama", Email: "lama@example.com", Role: RoleStudent, IsActive: true}
-	repo := newFakeRepo(u)
-	svc := NewService(repo, bcrypt.MinCost)
+func TestDelete_Self(t *testing.T) {
+	f := newFixture()
+	actor := f.schoolAdminActor()
+	f.repo.add(&User{ID: actor.UserID, SchoolID: &f.school, Username: "admin", IsActive: true})
+	err := f.svc.Delete(context.Background(), actor, actor.UserID)
+	requireCode(t, err, apperror.CodeBadRequest)
+}
+
+func TestLastSuperAdminProtected(t *testing.T) {
+	f := newFixture()
+	target := f.repo.add(&User{Username: "root", IsActive: true}, UserRole{RoleID: f.superAdmin.ID, IsDefault: true})
+	actor := f.superAdminActor() // aktor lain (mis. sesi lama) — target adalah super_admin aktif terakhir
+
+	err := f.svc.Delete(context.Background(), actor, target.ID)
+	requireCode(t, err, apperror.CodeBadRequest)
 
 	inactive := false
-	res, err := svc.Update(context.Background(), u.ID, UpdateUserRequest{
-		Name: "Baru", Email: "Baru@Example.com", Role: RoleTeacher, IsActive: &inactive,
+	_, err = f.svc.Update(context.Background(), actor, target.ID, UpdateUserRequest{
+		Name: "Root", Username: "root", IsActive: &inactive, RoleIDs: []uuid.UUID{f.superAdmin.ID},
 	})
+	requireCode(t, err, apperror.CodeBadRequest)
+
+	// Dengan super_admin aktif lain, penghapusan diizinkan.
+	f.repo.add(&User{Username: "root2", IsActive: true}, UserRole{RoleID: f.superAdmin.ID, IsDefault: true})
+	require.NoError(t, f.svc.Delete(context.Background(), actor, target.ID))
+}
+
+func TestSchoolIsolation(t *testing.T) {
+	f := newFixture()
+	other := f.repo.add(&User{SchoolID: &f.otherSchool, Username: "x", IsActive: true}, UserRole{RoleID: f.student.ID, IsDefault: true})
+	platform := f.repo.add(&User{Username: "root", IsActive: true}, UserRole{RoleID: f.superAdmin.ID, IsDefault: true})
+
+	_, err := f.svc.GetByID(context.Background(), f.schoolAdminActor(), other.ID)
+	requireCode(t, err, apperror.CodeNotFound)
+	_, err = f.svc.GetByID(context.Background(), f.schoolAdminActor(), platform.ID)
+	requireCode(t, err, apperror.CodeNotFound)
+}
+
+func TestHasRole_UsesCacheAndIgnoresInactiveUsers(t *testing.T) {
+	f := newFixture()
+	u := f.repo.add(&User{SchoolID: &f.school, Username: "siswa", IsActive: true}, UserRole{RoleID: f.student.ID, IsDefault: true})
+	ctx := context.Background()
+
+	ok, err := f.svc.HasRole(ctx, u.ID, f.student.ID)
 	require.NoError(t, err)
-	assert.Equal(t, "Baru", res.Name)
-	assert.Equal(t, "baru@example.com", res.Email)
-	assert.Equal(t, RoleTeacher, res.Role)
-	assert.False(t, res.IsActive)
-	assert.False(t, repo.users[u.ID].IsActive)
-}
+	assert.True(t, ok)
 
-func TestDelete_AdminCannotDeleteSelf(t *testing.T) {
-	admin := &User{ID: uuid.New(), Email: "admin@example.com", Role: RoleAdmin, IsActive: true}
-	repo := newFakeRepo(admin)
-	svc := NewService(repo, bcrypt.MinCost)
+	// Perubahan langsung di repo tidak terlihat sampai cache dihapus lewat service.
+	f.repo.users[u.ID].IsActive = false
+	ok, _ = f.svc.HasRole(ctx, u.ID, f.student.ID)
+	assert.True(t, ok, "masih dari cache")
 
-	err := svc.Delete(context.Background(), admin.ID, admin.ID)
-	assertAppErrorCode(t, err, apperror.CodeBadRequest)
-	assert.Contains(t, repo.users, admin.ID, "akun admin tidak boleh terhapus")
-}
-
-func TestDelete_OtherUser(t *testing.T) {
-	admin := &User{ID: uuid.New(), Role: RoleAdmin}
-	student := &User{ID: uuid.New(), Role: RoleStudent}
-	repo := newFakeRepo(admin, student)
-	svc := NewService(repo, bcrypt.MinCost)
-
-	require.NoError(t, svc.Delete(context.Background(), admin.ID, student.ID))
-	assert.NotContains(t, repo.users, student.ID)
-}
-
-func TestNotFound(t *testing.T) {
-	svc := NewService(newFakeRepo(), bcrypt.MinCost)
-	admin := uuid.New()
-
-	_, err := svc.GetByID(context.Background(), uuid.New())
-	assertAppErrorCode(t, err, apperror.CodeNotFound)
-
-	err = svc.Delete(context.Background(), admin, uuid.New())
-	assertAppErrorCode(t, err, apperror.CodeNotFound)
-}
-
-func TestList_PaginationMeta(t *testing.T) {
-	repo := newFakeRepo()
-	for range 25 {
-		_ = repo.Create(context.Background(), &User{Role: RoleStudent})
-	}
-	svc := NewService(repo, bcrypt.MinCost)
-
-	items, meta, err := svc.List(context.Background(), ListQuery{Page: 3, Limit: 10})
-	require.NoError(t, err)
-	assert.Len(t, items, 5)
-	assert.Equal(t, int64(25), meta.Total)
-	assert.Equal(t, 3, meta.TotalPages)
-
-	// limit melebihi batas dipotong menjadi 100
-	_, meta, err = svc.List(context.Background(), ListQuery{Page: 1, Limit: 1000})
-	require.NoError(t, err)
-	assert.Equal(t, 100, meta.Limit)
-}
-
-func mustAppErr(t *testing.T, err error) *apperror.Error {
-	t.Helper()
-	appErr, ok := apperror.As(err)
-	require.True(t, ok)
-	return appErr
+	f.svc.memberships.Delete(u.ID)
+	ok, _ = f.svc.HasRole(ctx, u.ID, f.student.ID)
+	assert.False(t, ok, "user nonaktif tidak punya role aktif")
 }

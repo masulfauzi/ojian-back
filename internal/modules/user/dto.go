@@ -7,46 +7,83 @@ import (
 )
 
 type CreateUserRequest struct {
-	Name     string `json:"name" validate:"required,min=2,max=150" example:"Budi Santoso"`
-	Email    string `json:"email" validate:"required,email,max=255" example:"budi@example.com"`
-	Password string `json:"password" validate:"required,password" example:"rahasia123"`
-	Role     string `json:"role" validate:"required,oneof=admin teacher student" example:"student"`
+	// SchoolID: nil = pengguna platform (hanya untuk super_admin). Admin sekolah selalu
+	// membuat user di sekolahnya sendiri.
+	SchoolID  *uuid.UUID  `json:"school_id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Name      string      `json:"name" validate:"required,min=2,max=150" example:"Budi Santoso"`
+	Username  string      `json:"username" validate:"required,min=3,max=50" example:"2024001"`
+	Email     string      `json:"email" validate:"omitempty,email,max=255" example:"budi@example.com"`
+	Password  string      `json:"password" validate:"required,password" example:"rahasia123"`
+	Phone     string      `json:"phone" validate:"omitempty,max=30" example:"081234567890"`
+	AvatarURL string      `json:"avatar_url" validate:"omitempty,url,max=2000" example:"https://example.com/avatar.png"`
+	RoleIDs   []uuid.UUID `json:"role_ids" validate:"required,min=1" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	// DefaultRoleID opsional; bila kosong role pertama menjadi default.
+	DefaultRoleID *uuid.UUID `json:"default_role_id" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 }
 
-// UpdateUserRequest dipakai oleh PUT sehingga semua field wajib dikirim.
+// UpdateUserRequest dipakai oleh PUT sehingga field wajib selalu dikirim.
 type UpdateUserRequest struct {
-	Name     string `json:"name" validate:"required,min=2,max=150" example:"Budi Santoso"`
-	Email    string `json:"email" validate:"required,email,max=255" example:"budi@example.com"`
-	Role     string `json:"role" validate:"required,oneof=admin teacher student" example:"student"`
-	IsActive *bool  `json:"is_active" validate:"required" example:"true"`
+	SchoolID      *uuid.UUID  `json:"school_id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Name          string      `json:"name" validate:"required,min=2,max=150" example:"Budi Santoso"`
+	Username      string      `json:"username" validate:"required,min=3,max=50" example:"2024001"`
+	Email         string      `json:"email" validate:"omitempty,email,max=255" example:"budi@example.com"`
+	Phone         string      `json:"phone" validate:"omitempty,max=30" example:"081234567890"`
+	AvatarURL     string      `json:"avatar_url" validate:"omitempty,url,max=2000" example:"https://example.com/avatar.png"`
+	IsActive      *bool       `json:"is_active" validate:"required" example:"true"`
+	RoleIDs       []uuid.UUID `json:"role_ids" validate:"required,min=1" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	DefaultRoleID *uuid.UUID  `json:"default_role_id" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 }
 
 // ListQuery adalah parameter list yang sudah dinormalisasi oleh handler.
 type ListQuery struct {
-	Page   int
-	Limit  int
-	Search string
-	Role   string
+	Page     int
+	Limit    int
+	Search   string
+	SchoolID *uuid.UUID
+	RoleID   *uuid.UUID
+	IsActive *bool
+}
+
+type UserRoleResponse struct {
+	ID        uuid.UUID `json:"id" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Code      string    `json:"code" example:"student"`
+	Name      string    `json:"name" example:"Siswa"`
+	IsDefault bool      `json:"is_default" example:"true"`
 }
 
 type UserResponse struct {
-	ID        uuid.UUID `json:"id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
-	Name      string    `json:"name" example:"Budi Santoso"`
-	Email     string    `json:"email" example:"budi@example.com"`
-	Role      string    `json:"role" example:"student"`
-	IsActive  bool      `json:"is_active" example:"true"`
-	CreatedAt time.Time `json:"created_at" example:"2025-01-15T08:00:00Z"`
-	UpdatedAt time.Time `json:"updated_at" example:"2025-01-15T08:00:00Z"`
+	ID                 uuid.UUID          `json:"id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	SchoolID           *uuid.UUID         `json:"school_id" example:"5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Name               string             `json:"name" example:"Budi Santoso"`
+	Username           string             `json:"username" example:"2024001"`
+	Email              *string            `json:"email" example:"budi@example.com"`
+	Phone              *string            `json:"phone" example:"081234567890"`
+	AvatarURL          *string            `json:"avatar_url" example:"https://example.com/avatar.png"`
+	IsActive           bool               `json:"is_active" example:"true"`
+	MustChangePassword bool               `json:"must_change_password" example:"true"`
+	LastLoginAt        *time.Time         `json:"last_login_at" example:"2025-01-15T08:00:00Z"`
+	CreatedAt          time.Time          `json:"created_at" example:"2025-01-15T08:00:00Z"`
+	UpdatedAt          time.Time          `json:"updated_at" example:"2025-01-15T08:00:00Z"`
+	Roles              []UserRoleResponse `json:"roles"`
 }
 
-func toResponse(u *User) UserResponse {
+func toResponse(u *User, roles []UserRoleResponse) UserResponse {
+	if roles == nil {
+		roles = []UserRoleResponse{}
+	}
 	return UserResponse{
-		ID:        u.ID,
-		Name:      u.Name,
-		Email:     u.Email,
-		Role:      u.Role,
-		IsActive:  u.IsActive,
-		CreatedAt: u.CreatedAt,
-		UpdatedAt: u.UpdatedAt,
+		ID:                 u.ID,
+		SchoolID:           u.SchoolID,
+		Name:               u.Name,
+		Username:           u.Username,
+		Email:              u.Email,
+		Phone:              u.Phone,
+		AvatarURL:          u.AvatarURL,
+		IsActive:           u.IsActive,
+		MustChangePassword: u.MustChangePassword,
+		LastLoginAt:        u.LastLoginAt,
+		CreatedAt:          u.CreatedAt,
+		UpdatedAt:          u.UpdatedAt,
+		Roles:              roles,
 	}
 }

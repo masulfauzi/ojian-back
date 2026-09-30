@@ -1,12 +1,13 @@
 package user
 
 import (
-	"strings"
+	"strconv"
 
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 
 	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/USERNAME/exam-api/internal/shared/identity"
 	"github.com/USERNAME/exam-api/internal/shared/middleware"
 	"github.com/USERNAME/exam-api/internal/shared/pagination"
 	"github.com/USERNAME/exam-api/internal/shared/response"
@@ -26,34 +27,44 @@ func NewHandler(service *Service, validate *validator.Validator) *Handler {
 // List godoc
 //
 //	@Summary		Daftar user
-//	@Description	List user dengan paginasi, pencarian nama/email (case-insensitive), dan filter role. Khusus admin.
+//	@Description	User platform melihat semua user (atau satu sekolah dengan school_id); user sekolah hanya user di sekolahnya. Izin: users.view.
 //	@Tags			Users
 //	@Produce		json
 //	@Security		BearerAuth
-//	@Param			page	query		int		false	"Nomor halaman"				default(1)	minimum(1)
-//	@Param			limit	query		int		false	"Jumlah per halaman (maks 100)"	default(10)	minimum(1)	maximum(100)
-//	@Param			search	query		string	false	"Cari berdasarkan nama atau email"
-//	@Param			role	query		string	false	"Filter role"	Enums(admin, teacher, student)
-//	@Success		200		{object}	response.SuccessBody{data=[]UserResponse,meta=pagination.Meta}
-//	@Failure		400		{object}	response.ErrorBody
-//	@Failure		401		{object}	response.ErrorBody
-//	@Failure		403		{object}	response.ErrorBody
+//	@Param			page		query		int		false	"Nomor halaman"					default(1)	minimum(1)
+//	@Param			limit		query		int		false	"Jumlah per halaman (maks 100)"	default(10)	minimum(1)	maximum(100)
+//	@Param			search		query		string	false	"Cari nama, username, atau email"
+//	@Param			school_id	query		string	false	"Filter sekolah (khusus pengguna platform)"
+//	@Param			role_id		query		string	false	"Filter role"
+//	@Param			is_active	query		bool	false	"Filter status aktif"
+//	@Success		200			{object}	response.SuccessBody{data=[]UserResponse,meta=pagination.Meta}
+//	@Failure		400			{object}	response.ErrorBody
+//	@Failure		401			{object}	response.ErrorBody
+//	@Failure		403			{object}	response.ErrorBody
 //	@Router			/users [get]
 func (h *Handler) List(c *fiber.Ctx) error {
-	role := strings.TrimSpace(c.Query("role"))
-	if role != "" && !IsValidRole(role) {
-		return apperror.Validation([]apperror.FieldError{
-			{Field: "role", Message: "harus salah satu dari: admin, teacher, student"},
-		})
+	actor, err := middleware.MustCurrentUser(c)
+	if err != nil {
+		return err
+	}
+	q := ListQuery{Search: c.Query("search")}
+	if q.SchoolID, err = queryUUID(c, "school_id"); err != nil {
+		return err
+	}
+	if q.RoleID, err = queryUUID(c, "role_id"); err != nil {
+		return err
+	}
+	if raw := c.Query("is_active"); raw != "" {
+		v, err := strconv.ParseBool(raw)
+		if err != nil {
+			return apperror.Validation([]apperror.FieldError{{Field: "is_active", Message: "harus true atau false"}})
+		}
+		q.IsActive = &v
 	}
 	p := pagination.FromQuery(c)
+	q.Page, q.Limit = p.Page, p.Limit
 
-	items, meta, err := h.service.List(c.UserContext(), ListQuery{
-		Page:   p.Page,
-		Limit:  p.Limit,
-		Search: c.Query("search"),
-		Role:   role,
-	})
+	items, meta, err := h.service.List(c.UserContext(), actor, q)
 	if err != nil {
 		return err
 	}
@@ -74,11 +85,11 @@ func (h *Handler) List(c *fiber.Ctx) error {
 //	@Failure	404	{object}	response.ErrorBody
 //	@Router		/users/{id} [get]
 func (h *Handler) Get(c *fiber.Ctx) error {
-	id, err := parseID(c)
+	actor, id, err := actorAndID(c)
 	if err != nil {
 		return err
 	}
-	res, err := h.service.GetByID(c.UserContext(), id)
+	res, err := h.service.GetByID(c.UserContext(), actor, id)
 	if err != nil {
 		return err
 	}
@@ -88,7 +99,7 @@ func (h *Handler) Get(c *fiber.Ctx) error {
 // Create godoc
 //
 //	@Summary		Buat user baru
-//	@Description	Admin menentukan role dan password awal. Email dinormalisasi ke huruf kecil.
+//	@Description	Admin menentukan sekolah, role, dan password awal. Akun baru wajib mengganti password saat login pertama. Role pertama menjadi default bila default_role_id kosong. Izin: users.create.
 //	@Tags			Users
 //	@Accept			json
 //	@Produce		json
@@ -101,11 +112,15 @@ func (h *Handler) Get(c *fiber.Ctx) error {
 //	@Failure		409		{object}	response.ErrorBody
 //	@Router			/users [post]
 func (h *Handler) Create(c *fiber.Ctx) error {
+	actor, err := middleware.MustCurrentUser(c)
+	if err != nil {
+		return err
+	}
 	var req CreateUserRequest
 	if err := h.validate.BindBody(c, &req); err != nil {
 		return err
 	}
-	res, err := h.service.Create(c.UserContext(), req)
+	res, err := h.service.Create(c.UserContext(), actor, req)
 	if err != nil {
 		return err
 	}
@@ -114,22 +129,23 @@ func (h *Handler) Create(c *fiber.Ctx) error {
 
 // Update godoc
 //
-//	@Summary	Ubah user
-//	@Tags		Users
-//	@Accept		json
-//	@Produce	json
-//	@Security	BearerAuth
-//	@Param		id		path		string				true	"User ID (UUID)"
-//	@Param		body	body		UpdateUserRequest	true	"Data user"
-//	@Success	200		{object}	response.SuccessBody{data=UserResponse}
-//	@Failure	400		{object}	response.ErrorBody
-//	@Failure	401		{object}	response.ErrorBody
-//	@Failure	403		{object}	response.ErrorBody
-//	@Failure	404		{object}	response.ErrorBody
-//	@Failure	409		{object}	response.ErrorBody
-//	@Router		/users/{id} [put]
+//	@Summary		Ubah user
+//	@Description	Mengganti data dan seluruh role user. Tidak dapat menonaktifkan diri sendiri atau super_admin aktif terakhir. Izin: users.update.
+//	@Tags			Users
+//	@Accept			json
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			id		path		string				true	"User ID (UUID)"
+//	@Param			body	body		UpdateUserRequest	true	"Data user"
+//	@Success		200		{object}	response.SuccessBody{data=UserResponse}
+//	@Failure		400		{object}	response.ErrorBody
+//	@Failure		401		{object}	response.ErrorBody
+//	@Failure		403		{object}	response.ErrorBody
+//	@Failure		404		{object}	response.ErrorBody
+//	@Failure		409		{object}	response.ErrorBody
+//	@Router			/users/{id} [put]
 func (h *Handler) Update(c *fiber.Ctx) error {
-	id, err := parseID(c)
+	actor, id, err := actorAndID(c)
 	if err != nil {
 		return err
 	}
@@ -137,7 +153,7 @@ func (h *Handler) Update(c *fiber.Ctx) error {
 	if err := h.validate.BindBody(c, &req); err != nil {
 		return err
 	}
-	res, err := h.service.Update(c.UserContext(), id, req)
+	res, err := h.service.Update(c.UserContext(), actor, id, req)
 	if err != nil {
 		return err
 	}
@@ -147,7 +163,7 @@ func (h *Handler) Update(c *fiber.Ctx) error {
 // Delete godoc
 //
 //	@Summary		Hapus user (soft delete)
-//	@Description	Admin tidak dapat menghapus akunnya sendiri.
+//	@Description	Tidak dapat menghapus akun sendiri atau super_admin aktif terakhir. Izin: users.delete.
 //	@Tags			Users
 //	@Produce		json
 //	@Security		BearerAuth
@@ -159,24 +175,36 @@ func (h *Handler) Update(c *fiber.Ctx) error {
 //	@Failure		404	{object}	response.ErrorBody
 //	@Router			/users/{id} [delete]
 func (h *Handler) Delete(c *fiber.Ctx) error {
-	id, err := parseID(c)
+	actor, id, err := actorAndID(c)
 	if err != nil {
 		return err
 	}
-	actor, err := middleware.MustCurrentUser(c)
-	if err != nil {
-		return err
-	}
-	if err := h.service.Delete(c.UserContext(), actor.UserID, id); err != nil {
+	if err := h.service.Delete(c.UserContext(), actor, id); err != nil {
 		return err
 	}
 	return response.OK(c, "User berhasil dihapus", nil)
 }
 
-func parseID(c *fiber.Ctx) (uuid.UUID, error) {
+func actorAndID(c *fiber.Ctx) (identity.Identity, uuid.UUID, error) {
+	actor, err := middleware.MustCurrentUser(c)
+	if err != nil {
+		return actor, uuid.Nil, err
+	}
 	id, err := uuid.Parse(c.Params("id"))
 	if err != nil {
-		return uuid.Nil, apperror.BadRequest("ID tidak valid")
+		return actor, uuid.Nil, apperror.BadRequest("ID tidak valid")
 	}
-	return id, nil
+	return actor, id, nil
+}
+
+func queryUUID(c *fiber.Ctx, key string) (*uuid.UUID, error) {
+	raw := c.Query(key)
+	if raw == "" {
+		return nil, nil
+	}
+	id, err := uuid.Parse(raw)
+	if err != nil {
+		return nil, apperror.Validation([]apperror.FieldError{{Field: key, Message: "harus berupa UUID yang valid"}})
+	}
+	return &id, nil
 }

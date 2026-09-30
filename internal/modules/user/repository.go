@@ -8,31 +8,48 @@ import (
 
 	"github.com/google/uuid"
 	"gorm.io/gorm"
+
+	"github.com/USERNAME/exam-api/internal/shared/pagination"
 )
 
 var (
-	ErrNotFound   = errors.New("user tidak ditemukan")
-	ErrEmailTaken = errors.New("email sudah dipakai")
+	ErrNotFound  = errors.New("user tidak ditemukan")
+	ErrDuplicate = errors.New("email atau username sudah dipakai")
 )
 
 // ListFilter adalah kriteria pencarian untuk Repository.List.
 type ListFilter struct {
-	Search string
-	Role   string
-	Offset int
-	Limit  int
+	// AllSchools: semua user (khusus user platform tanpa filter sekolah).
+	AllSchools bool
+	// SchoolID: hanya user sekolah ini (nil & !AllSchools = hanya user platform).
+	SchoolID *uuid.UUID
+	RoleID   *uuid.UUID
+	IsActive *bool
+	Search   string
+	Offset   int
+	Limit    int
 }
 
-// Repository adalah satu-satunya lapisan yang memakai GORM untuk tabel users.
+// Repository adalah satu-satunya lapisan yang memakai GORM untuk tabel users dan user_roles.
 type Repository interface {
-	Create(ctx context.Context, u *User) error
+	CreateWithRoles(ctx context.Context, u *User, roles []UserRole) error
 	FindByID(ctx context.Context, id uuid.UUID) (*User, error)
 	FindByEmail(ctx context.Context, email string) (*User, error)
+	FindByUsername(ctx context.Context, schoolID *uuid.UUID, username string) (*User, error)
 	EmailExists(ctx context.Context, email string, excludeID uuid.UUID) (bool, error)
+	UsernameExists(ctx context.Context, schoolID *uuid.UUID, username string, excludeID uuid.UUID) (bool, error)
 	List(ctx context.Context, f ListFilter) ([]User, int64, error)
-	Update(ctx context.Context, u *User) error
+	// UpdateWithRoles memperbarui data user dan mengganti seluruh role-nya dalam satu transaksi.
+	UpdateWithRoles(ctx context.Context, u *User, roles []UserRole) error
+	// UpdatePassword mengganti hash password dan mematikan flag must_change_password.
 	UpdatePassword(ctx context.Context, id uuid.UUID, passwordHash string) error
+	TouchLastLogin(ctx context.Context, id uuid.UUID, at time.Time) error
+	// Delete melakukan soft delete dan mencabut semua role user.
 	Delete(ctx context.Context, id uuid.UUID) error
+
+	RolesOf(ctx context.Context, userIDs []uuid.UUID) ([]UserRole, error)
+	CountBySchool(ctx context.Context, schoolID uuid.UUID) (int64, error)
+	CountActiveUsersWithRole(ctx context.Context, roleID uuid.UUID) (int64, error)
 }
 
 type gormRepository struct {
@@ -43,13 +60,18 @@ func NewRepository(db *gorm.DB) Repository {
 	return &gormRepository{db: db}
 }
 
-func (r *gormRepository) Create(ctx context.Context, u *User) error {
+func (r *gormRepository) CreateWithRoles(ctx context.Context, u *User, roles []UserRole) error {
 	if u.ID == uuid.Nil {
 		u.ID = uuid.New()
 	}
-	err := r.db.WithContext(ctx).Create(u).Error
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(u).Error; err != nil {
+			return err
+		}
+		return insertRoles(tx, u.ID, roles)
+	})
 	if errors.Is(err, gorm.ErrDuplicatedKey) {
-		return ErrEmailTaken
+		return ErrDuplicate
 	}
 	return err
 }
@@ -57,73 +79,89 @@ func (r *gormRepository) Create(ctx context.Context, u *User) error {
 func (r *gormRepository) FindByID(ctx context.Context, id uuid.UUID) (*User, error) {
 	var u User
 	err := r.db.WithContext(ctx).First(&u, "id = ?", id).Error
-	return r.one(&u, err)
+	return one(&u, err)
 }
 
 func (r *gormRepository) FindByEmail(ctx context.Context, email string) (*User, error) {
 	var u User
 	err := r.db.WithContext(ctx).First(&u, "email = ?", email).Error
-	return r.one(&u, err)
+	return one(&u, err)
+}
+
+func (r *gormRepository) FindByUsername(ctx context.Context, schoolID *uuid.UUID, username string) (*User, error) {
+	var u User
+	q := r.db.WithContext(ctx).Where("lower(username) = ?", strings.ToLower(username))
+	err := scopeSchool(q, schoolID).First(&u).Error
+	return one(&u, err)
 }
 
 func (r *gormRepository) EmailExists(ctx context.Context, email string, excludeID uuid.UUID) (bool, error) {
 	q := r.db.WithContext(ctx).Model(&User{}).Where("email = ?", email)
-	if excludeID != uuid.Nil {
-		q = q.Where("id <> ?", excludeID)
-	}
-	var count int64
-	if err := q.Count(&count).Error; err != nil {
-		return false, err
-	}
-	return count > 0, nil
+	return count(q, excludeID)
+}
+
+func (r *gormRepository) UsernameExists(ctx context.Context, schoolID *uuid.UUID, username string, excludeID uuid.UUID) (bool, error) {
+	q := r.db.WithContext(ctx).Model(&User{}).Where("lower(username) = ?", strings.ToLower(username))
+	return count(scopeSchool(q, schoolID), excludeID)
 }
 
 func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]User, int64, error) {
 	q := r.db.WithContext(ctx).Model(&User{})
-	if f.Search != "" {
-		pattern := "%" + escapeLike(f.Search) + "%"
-		q = q.Where("(name ILIKE ? OR email ILIKE ?)", pattern, pattern)
+	if !f.AllSchools {
+		q = scopeSchool(q, f.SchoolID)
 	}
-	if f.Role != "" {
-		q = q.Where("role = ?", f.Role)
+	if f.RoleID != nil {
+		q = q.Where("EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = users.id AND ur.role_id = ?)", *f.RoleID)
+	}
+	if f.IsActive != nil {
+		q = q.Where("is_active = ?", *f.IsActive)
+	}
+	if f.Search != "" {
+		pattern := pagination.ContainsPattern(f.Search)
+		q = q.Where("(name ILIKE ? OR username ILIKE ? OR email ILIKE ?)", pattern, pattern, pattern)
 	}
 
 	var total int64
 	if err := q.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
-
 	users := []User{}
 	if total == 0 {
 		return users, 0, nil
 	}
 	err := q.Order("created_at DESC").Order("id").Offset(f.Offset).Limit(f.Limit).Find(&users).Error
-	if err != nil {
-		return nil, 0, err
-	}
-	return users, total, nil
+	return users, total, err
 }
 
-func (r *gormRepository) Update(ctx context.Context, u *User) error {
-	u.UpdatedAt = time.Now()
-	res := r.db.WithContext(ctx).Model(u).
-		Select("name", "email", "role", "is_active", "updated_at").
-		Updates(u)
-	if errors.Is(res.Error, gorm.ErrDuplicatedKey) {
-		return ErrEmailTaken
+func (r *gormRepository) UpdateWithRoles(ctx context.Context, u *User, roles []UserRole) error {
+	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		u.UpdatedAt = time.Now()
+		res := tx.Model(u).
+			Select("school_id", "name", "username", "email", "phone", "avatar_url", "is_active", "updated_at").
+			Updates(u)
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return ErrNotFound
+		}
+		if err := tx.Where("user_id = ?", u.ID).Delete(&UserRole{}).Error; err != nil {
+			return err
+		}
+		return insertRoles(tx, u.ID, roles)
+	})
+	if errors.Is(err, gorm.ErrDuplicatedKey) {
+		return ErrDuplicate
 	}
-	if res.Error != nil {
-		return res.Error
-	}
-	if res.RowsAffected == 0 {
-		return ErrNotFound
-	}
-	return nil
+	return err
 }
 
 func (r *gormRepository) UpdatePassword(ctx context.Context, id uuid.UUID, passwordHash string) error {
-	res := r.db.WithContext(ctx).Model(&User{}).Where("id = ?", id).
-		Updates(map[string]any{"password_hash": passwordHash, "updated_at": time.Now()})
+	res := r.db.WithContext(ctx).Model(&User{}).Where("id = ?", id).Updates(map[string]any{
+		"password_hash":        passwordHash,
+		"must_change_password": false,
+		"updated_at":           time.Now(),
+	})
 	if res.Error != nil {
 		return res.Error
 	}
@@ -133,19 +171,82 @@ func (r *gormRepository) UpdatePassword(ctx context.Context, id uuid.UUID, passw
 	return nil
 }
 
-// Delete melakukan soft delete (mengisi deleted_at).
+func (r *gormRepository) TouchLastLogin(ctx context.Context, id uuid.UUID, at time.Time) error {
+	// UpdateColumn agar updated_at dari GORM tidak ikut berubah (trigger DB tetap berjalan).
+	return r.db.WithContext(ctx).Model(&User{}).Where("id = ?", id).UpdateColumn("last_login_at", at).Error
+}
+
 func (r *gormRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	res := r.db.WithContext(ctx).Delete(&User{}, "id = ?", id)
-	if res.Error != nil {
-		return res.Error
-	}
-	if res.RowsAffected == 0 {
-		return ErrNotFound
-	}
-	return nil
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		res := tx.Delete(&User{}, "id = ?", id)
+		if res.Error != nil {
+			return res.Error
+		}
+		if res.RowsAffected == 0 {
+			return ErrNotFound
+		}
+		// Role dicabut agar user yang sudah dihapus tidak menahan penghapusan role.
+		return tx.Where("user_id = ?", id).Delete(&UserRole{}).Error
+	})
 }
 
-func (r *gormRepository) one(u *User, err error) (*User, error) {
+func (r *gormRepository) RolesOf(ctx context.Context, userIDs []uuid.UUID) ([]UserRole, error) {
+	roles := []UserRole{}
+	if len(userIDs) == 0 {
+		return roles, nil
+	}
+	err := r.db.WithContext(ctx).Where("user_id IN ?", userIDs).
+		Order("is_default DESC").Order("created_at").Find(&roles).Error
+	return roles, err
+}
+
+func (r *gormRepository) CountBySchool(ctx context.Context, schoolID uuid.UUID) (int64, error) {
+	var n int64
+	err := r.db.WithContext(ctx).Model(&User{}).Where("school_id = ?", schoolID).Count(&n).Error
+	return n, err
+}
+
+func (r *gormRepository) CountActiveUsersWithRole(ctx context.Context, roleID uuid.UUID) (int64, error) {
+	var n int64
+	err := r.db.WithContext(ctx).Model(&User{}).
+		Where("is_active").
+		Where("EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = users.id AND ur.role_id = ?)", roleID).
+		Count(&n).Error
+	return n, err
+}
+
+func insertRoles(tx *gorm.DB, userID uuid.UUID, roles []UserRole) error {
+	if len(roles) == 0 {
+		return nil
+	}
+	now := time.Now()
+	for i := range roles {
+		roles[i].UserID = userID
+		roles[i].CreatedAt = now
+	}
+	return tx.Create(&roles).Error
+}
+
+// scopeSchool membatasi query ke sekolah tertentu, atau ke user platform bila schoolID nil.
+func scopeSchool(q *gorm.DB, schoolID *uuid.UUID) *gorm.DB {
+	if schoolID == nil {
+		return q.Where("school_id IS NULL")
+	}
+	return q.Where("school_id = ?", *schoolID)
+}
+
+func count(q *gorm.DB, excludeID uuid.UUID) (bool, error) {
+	if excludeID != uuid.Nil {
+		q = q.Where("id <> ?", excludeID)
+	}
+	var n int64
+	if err := q.Count(&n).Error; err != nil {
+		return false, err
+	}
+	return n > 0, nil
+}
+
+func one(u *User, err error) (*User, error) {
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, ErrNotFound
 	}
@@ -153,9 +254,4 @@ func (r *gormRepository) one(u *User, err error) (*User, error) {
 		return nil, err
 	}
 	return u, nil
-}
-
-// escapeLike meloloskan karakter wildcard agar input pencarian diperlakukan sebagai teks biasa.
-func escapeLike(s string) string {
-	return strings.NewReplacer(`\`, `\\`, `%`, `\%`, `_`, `\_`).Replace(s)
 }
