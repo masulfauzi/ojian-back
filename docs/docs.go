@@ -68,7 +68,7 @@ const docTemplate = `{
         },
         "/auth/login": {
             "post": {
-                "description": "Login dengan email, atau username + school_code (school_code kosong untuk pengguna platform). Token memakai role default. Dibatasi 10 percobaan per menit per IP.",
+                "description": "Kolom login berisi email (admin) atau username unik global: NISN untuk siswa, NIP/nama login untuk guru. Token memakai role default. Dibatasi 10 percobaan per menit per IP.",
                 "consumes": [
                     "application/json"
                 ],
@@ -2278,11 +2278,6 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 72,
                     "example": "rahasia123"
-                },
-                "school_code": {
-                    "type": "string",
-                    "maxLength": 30,
-                    "example": "sman1-jkt"
                 }
             }
         },
@@ -2948,6 +2943,7 @@ const docTemplate = `{
                     "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
                 },
                 "email": {
+                    "description": "Email unik global; wajib untuk admin (super_admin, school_admin) karena admin login dengan email.",
                     "type": "string",
                     "maxLength": 255,
                     "example": "budi@example.com"
@@ -2983,10 +2979,11 @@ const docTemplate = `{
                     "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
                 },
                 "username": {
+                    "description": "Username unik global. Siswa wajib memakai NISN 10 digit; guru boleh NIP atau nama login lain.",
                     "type": "string",
                     "maxLength": 50,
                     "minLength": 3,
-                    "example": "2024001"
+                    "example": "0012345678"
                 }
             }
         },
@@ -3046,7 +3043,7 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 50,
                     "minLength": 3,
-                    "example": "2024001"
+                    "example": "0012345678"
                 }
             }
         },
@@ -3105,7 +3102,7 @@ const docTemplate = `{
                 },
                 "username": {
                     "type": "string",
-                    "example": "2024001"
+                    "example": "0012345678"
                 }
             }
         },
