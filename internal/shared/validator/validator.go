@@ -96,8 +96,6 @@ func message(fe validator.FieldError) string {
 		return "harus berupa UUID yang valid"
 	case "password":
 		return fmt.Sprintf("harus %d sampai %d karakter", PasswordMinChars, PasswordMaxBytes)
-	case "nefield":
-		return "tidak boleh sama dengan " + fe.Param()
 	default:
 		return "tidak valid"
 	}
