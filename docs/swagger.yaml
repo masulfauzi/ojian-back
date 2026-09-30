@@ -26,6 +26,9 @@ definitions:
     type: object
   github_com_USERNAME_exam-api_internal_shared_response.ErrorBody:
     properties:
+      code:
+        example: ""
+        type: string
       errors:
         items:
           $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_apperror.FieldError'
@@ -49,6 +52,37 @@ definitions:
         example: true
         type: boolean
     type: object
+  internal_modules_auth.AuthResponse:
+    properties:
+      access_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      access_token_expires_at:
+        example: "2025-01-15T08:15:00Z"
+        type: string
+      active_role:
+        $ref: '#/definitions/internal_modules_auth.RoleResponse'
+      refresh_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      refresh_token_expires_at:
+        example: "2025-01-22T08:00:00Z"
+        type: string
+      role_changed:
+        description: RoleChanged bernilai true bila refresh jatuh ke role default
+          karena role sebelumnya tidak valid.
+        example: false
+        type: boolean
+      roles:
+        items:
+          $ref: '#/definitions/internal_modules_auth.RoleResponse'
+        type: array
+      token_type:
+        example: Bearer
+        type: string
+      user:
+        $ref: '#/definitions/internal_modules_auth.UserInfo'
+    type: object
   internal_modules_auth.ChangePasswordRequest:
     properties:
       new_password:
@@ -64,7 +98,7 @@ definitions:
     type: object
   internal_modules_auth.LoginRequest:
     properties:
-      email:
+      login:
         example: admin@example.com
         maxLength: 255
         type: string
@@ -72,30 +106,28 @@ definitions:
         example: rahasia123
         maxLength: 72
         type: string
+      school_code:
+        example: sman1-jkt
+        maxLength: 30
+        type: string
     required:
-    - email
+    - login
     - password
     type: object
-  internal_modules_auth.MeResponse:
+  internal_modules_auth.Permission:
     properties:
-      created_at:
-        example: "2025-01-15T08:00:00Z"
-        type: string
-      email:
-        example: admin@example.com
-        type: string
-      id:
-        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
-        type: string
-      is_active:
+      can_create:
         example: true
         type: boolean
-      name:
-        example: Administrator
-        type: string
-      role:
-        example: admin
-        type: string
+      can_delete:
+        example: false
+        type: boolean
+      can_update:
+        example: false
+        type: boolean
+      can_view:
+        example: true
+        type: boolean
     type: object
   internal_modules_auth.RefreshRequest:
     properties:
@@ -105,26 +137,468 @@ definitions:
     required:
     - refresh_token
     type: object
-  internal_modules_auth.TokenResponse:
+  internal_modules_auth.RoleResponse:
     properties:
-      access_token:
-        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      code:
+        example: teacher
         type: string
-      access_token_expires_at:
-        example: "2025-01-15T08:15:00Z"
+      id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
         type: string
-      refresh_token:
-        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+      is_default:
+        example: true
+        type: boolean
+      name:
+        example: Guru
         type: string
-      refresh_token_expires_at:
-        example: "2025-01-22T08:00:00Z"
+    type: object
+  internal_modules_auth.SchoolBrief:
+    properties:
+      code:
+        example: sman1-jkt
         type: string
-      token_type:
-        example: Bearer
+      id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: SMA Negeri 1 Jakarta
+        type: string
+    type: object
+  internal_modules_auth.SessionResponse:
+    properties:
+      active_role:
+        $ref: '#/definitions/internal_modules_auth.RoleResponse'
+      roles:
+        items:
+          $ref: '#/definitions/internal_modules_auth.RoleResponse'
+        type: array
+      user:
+        $ref: '#/definitions/internal_modules_auth.UserInfo'
+    type: object
+  internal_modules_auth.SidebarMenu:
+    properties:
+      children:
+        items:
+          $ref: '#/definitions/internal_modules_auth.SidebarMenu'
+        type: array
+      code:
+        example: users
+        type: string
+      icon:
+        example: pi pi-users
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Pengguna
+        type: string
+      parent_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      path:
+        example: /users
+        type: string
+      sort_order:
+        example: 20
+        type: integer
+      type:
+        example: page
+        type: string
+    type: object
+  internal_modules_auth.SwitchRoleRequest:
+    properties:
+      role_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - role_id
+    type: object
+  internal_modules_auth.UserInfo:
+    properties:
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      email:
+        example: budi@example.com
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      last_login_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      must_change_password:
+        example: false
+        type: boolean
+      name:
+        example: Budi Santoso
+        type: string
+      school:
+        $ref: '#/definitions/internal_modules_auth.SchoolBrief'
+      username:
+        example: budi
+        type: string
+    type: object
+  internal_modules_menu.MenuRequest:
+    properties:
+      code:
+        example: question_bank
+        maxLength: 50
+        minLength: 2
+        type: string
+      icon:
+        example: pi pi-book
+        maxLength: 50
+        type: string
+      is_active:
+        description: IsActive hanya dipakai saat update; saat create menu selalu aktif.
+        example: true
+        type: boolean
+      name:
+        example: Bank Soal
+        maxLength: 100
+        minLength: 2
+        type: string
+      parent_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      path:
+        example: /question-bank
+        maxLength: 255
+        type: string
+      sort_order:
+        example: 10
+        minimum: 0
+        type: integer
+      type:
+        enum:
+        - group
+        - page
+        example: page
+        type: string
+    required:
+    - code
+    - name
+    - type
+    type: object
+  internal_modules_menu.MenuResponse:
+    properties:
+      children:
+        items:
+          $ref: '#/definitions/internal_modules_menu.MenuResponse'
+        type: array
+      code:
+        example: users
+        type: string
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      icon:
+        example: pi pi-users
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      is_system:
+        example: true
+        type: boolean
+      name:
+        example: Pengguna
+        type: string
+      parent_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      path:
+        example: /users
+        type: string
+      sort_order:
+        example: 20
+        type: integer
+      type:
+        example: page
+        type: string
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+    type: object
+  internal_modules_menu.ReorderItem:
+    properties:
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      parent_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      sort_order:
+        example: 10
+        minimum: 0
+        type: integer
+    required:
+    - id
+    type: object
+  internal_modules_menu.ReorderRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_menu.ReorderItem'
+        minItems: 1
+        type: array
+    required:
+    - items
+    type: object
+  internal_modules_role.MatrixItem:
+    properties:
+      can_create:
+        example: true
+        type: boolean
+      can_delete:
+        example: false
+        type: boolean
+      can_update:
+        example: false
+        type: boolean
+      can_view:
+        example: true
+        type: boolean
+      code:
+        example: users
+        type: string
+      menu_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Pengguna
+        type: string
+      parent_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      sort_order:
+        example: 20
+        type: integer
+    type: object
+  internal_modules_role.MatrixItemRequest:
+    properties:
+      can_create:
+        example: true
+        type: boolean
+      can_delete:
+        example: false
+        type: boolean
+      can_update:
+        example: false
+        type: boolean
+      can_view:
+        example: true
+        type: boolean
+      menu_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - menu_id
+    type: object
+  internal_modules_role.RoleRequest:
+    properties:
+      code:
+        example: wali_kelas
+        maxLength: 50
+        minLength: 2
+        type: string
+      description:
+        example: Guru yang menjadi wali kelas
+        maxLength: 1000
+        type: string
+      is_active:
+        description: IsActive hanya dipakai saat update; saat create role selalu aktif.
+        example: true
+        type: boolean
+      name:
+        example: Wali Kelas
+        maxLength: 100
+        minLength: 2
+        type: string
+      school_id:
+        description: |-
+          SchoolID wajib untuk pengguna platform saat membuat role kustom; untuk admin sekolah
+          selalu diisi otomatis dengan sekolahnya. Diabaikan saat update.
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - code
+    - name
+    type: object
+  internal_modules_role.RoleResponse:
+    properties:
+      code:
+        example: wali_kelas
+        type: string
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      description:
+        example: Guru yang menjadi wali kelas
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      is_system:
+        example: false
+        type: boolean
+      name:
+        example: Wali Kelas
+        type: string
+      school_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+    type: object
+  internal_modules_role.UpdateMatrixRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_role.MatrixItemRequest'
+        type: array
+    type: object
+  internal_modules_school.SchoolRequest:
+    properties:
+      address:
+        example: Jl. Budi Utomo No. 7
+        maxLength: 1000
+        type: string
+      city:
+        example: Jakarta Pusat
+        maxLength: 100
+        type: string
+      code:
+        example: sman1-jkt
+        maxLength: 30
+        minLength: 3
+        type: string
+      education_level:
+        enum:
+        - SD
+        - SMP
+        - SMA
+        - SMK
+        - MI
+        - MTS
+        - MA
+        - LAINNYA
+        example: SMA
+        type: string
+      email:
+        example: info@sman1jkt.sch.id
+        maxLength: 255
+        type: string
+      is_active:
+        description: IsActive hanya dipakai saat update; saat create sekolah selalu
+          aktif.
+        example: true
+        type: boolean
+      logo_url:
+        example: https://example.com/logo.png
+        maxLength: 2000
+        type: string
+      name:
+        example: SMA Negeri 1 Jakarta
+        maxLength: 200
+        minLength: 3
+        type: string
+      npsn:
+        example: "20100001"
+        type: string
+      ownership:
+        enum:
+        - negeri
+        - swasta
+        example: negeri
+        type: string
+      phone:
+        example: 021-3456789
+        maxLength: 30
+        type: string
+      postal_code:
+        example: "10710"
+        maxLength: 10
+        type: string
+      province:
+        example: DKI Jakarta
+        maxLength: 100
+        type: string
+    required:
+    - code
+    - education_level
+    - name
+    type: object
+  internal_modules_school.SchoolResponse:
+    properties:
+      address:
+        example: Jl. Budi Utomo No. 7
+        type: string
+      city:
+        example: Jakarta Pusat
+        type: string
+      code:
+        example: sman1-jkt
+        type: string
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      education_level:
+        example: SMA
+        type: string
+      email:
+        example: info@sman1jkt.sch.id
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      logo_url:
+        example: https://example.com/logo.png
+        type: string
+      name:
+        example: SMA Negeri 1 Jakarta
+        type: string
+      npsn:
+        example: "20100001"
+        type: string
+      ownership:
+        example: negeri
+        type: string
+      phone:
+        example: 021-3456789
+        type: string
+      postal_code:
+        example: "10710"
+        type: string
+      province:
+        example: DKI Jakarta
+        type: string
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
         type: string
     type: object
   internal_modules_user.CreateUserRequest:
     properties:
+      avatar_url:
+        example: https://example.com/avatar.png
+        maxLength: 2000
+        type: string
+      default_role_id:
+        description: DefaultRoleID opsional; bila kosong role pertama menjadi default.
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
       email:
         example: budi@example.com
         maxLength: 255
@@ -137,21 +611,43 @@ definitions:
       password:
         example: rahasia123
         type: string
-      role:
-        enum:
-        - admin
-        - teacher
-        - student
-        example: student
+      phone:
+        example: "081234567890"
+        maxLength: 30
+        type: string
+      role_ids:
+        example:
+        - 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        items:
+          type: string
+        minItems: 1
+        type: array
+      school_id:
+        description: |-
+          SchoolID: nil = pengguna platform (hanya untuk super_admin). Admin sekolah selalu
+          membuat user di sekolahnya sendiri.
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      username:
+        example: "2024001"
+        maxLength: 50
+        minLength: 3
         type: string
     required:
-    - email
     - name
     - password
-    - role
+    - role_ids
+    - username
     type: object
   internal_modules_user.UpdateUserRequest:
     properties:
+      avatar_url:
+        example: https://example.com/avatar.png
+        maxLength: 2000
+        type: string
+      default_role_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
       email:
         example: budi@example.com
         maxLength: 255
@@ -164,21 +660,36 @@ definitions:
         maxLength: 150
         minLength: 2
         type: string
-      role:
-        enum:
-        - admin
-        - teacher
-        - student
-        example: student
+      phone:
+        example: "081234567890"
+        maxLength: 30
+        type: string
+      role_ids:
+        example:
+        - 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        items:
+          type: string
+        minItems: 1
+        type: array
+      school_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      username:
+        example: "2024001"
+        maxLength: 50
+        minLength: 3
         type: string
     required:
-    - email
     - is_active
     - name
-    - role
+    - role_ids
+    - username
     type: object
   internal_modules_user.UserResponse:
     properties:
+      avatar_url:
+        example: https://example.com/avatar.png
+        type: string
       created_at:
         example: "2025-01-15T08:00:00Z"
         type: string
@@ -191,14 +702,45 @@ definitions:
       is_active:
         example: true
         type: boolean
+      last_login_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      must_change_password:
+        example: true
+        type: boolean
       name:
         example: Budi Santoso
         type: string
-      role:
-        example: student
+      phone:
+        example: "081234567890"
+        type: string
+      roles:
+        items:
+          $ref: '#/definitions/internal_modules_user.UserRoleResponse'
+        type: array
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
         type: string
       updated_at:
         example: "2025-01-15T08:00:00Z"
+        type: string
+      username:
+        example: "2024001"
+        type: string
+    type: object
+  internal_modules_user.UserRoleResponse:
+    properties:
+      code:
+        example: student
+        type: string
+      id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_default:
+        example: true
+        type: boolean
+      name:
+        example: Siswa
         type: string
     type: object
 info:
@@ -211,8 +753,8 @@ paths:
     post:
       consumes:
       - application/json
-      description: Mengganti password user yang sedang login. Wajib menyertakan password
-        lama.
+      description: Mengganti password user yang sedang login (wajib password lama)
+        dan mematikan flag must_change_password.
       parameters:
       - description: Password lama dan baru
         in: body
@@ -244,8 +786,9 @@ paths:
     post:
       consumes:
       - application/json
-      description: Login dengan email dan password. Dibatasi 10 percobaan per menit
-        per IP.
+      description: Login dengan email, atau username + school_code (school_code kosong
+        untuk pengguna platform). Token memakai role default. Dibatasi 10 percobaan
+        per menit per IP.
       parameters:
       - description: Kredensial
         in: body
@@ -263,7 +806,7 @@ paths:
             - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
             - properties:
                 data:
-                  $ref: '#/definitions/internal_modules_auth.TokenResponse'
+                  $ref: '#/definitions/internal_modules_auth.AuthResponse'
               type: object
         "400":
           description: Bad Request
@@ -271,6 +814,10 @@ paths:
             $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
         "429":
@@ -292,7 +839,7 @@ paths:
             - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
             - properties:
                 data:
-                  $ref: '#/definitions/internal_modules_auth.MeResponse'
+                  $ref: '#/definitions/internal_modules_auth.SessionResponse'
               type: object
         "401":
           description: Unauthorized
@@ -303,12 +850,66 @@ paths:
       summary: Data user yang sedang login
       tags:
       - Auth
+  /auth/menus:
+    get:
+      description: Pohon menu yang boleh dilihat role aktif. Grup tampil bila ada
+        anak yang boleh dilihat.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_auth.SidebarMenu'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Menu sidebar role aktif
+      tags:
+      - Auth
+  /auth/permissions:
+    get:
+      description: Hak akses role aktif per kode menu (untuk menampilkan/menyembunyikan
+        tombol di frontend). Menu yang tidak ada berarti tidak punya akses.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  additionalProperties:
+                    $ref: '#/definitions/internal_modules_auth.Permission'
+                  type: object
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hak akses role aktif
+      tags:
+      - Auth
   /auth/refresh:
     post:
       consumes:
       - application/json
-      description: Menukar refresh token dengan pasangan access token dan refresh
-        token baru.
+      description: Menukar refresh token dengan pasangan token baru. Role aktif dipertahankan
+        selama masih valid; bila tidak, jatuh ke role default dan role_changed = true.
       parameters:
       - description: Refresh token
         in: body
@@ -326,7 +927,7 @@ paths:
             - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
             - properties:
                 data:
-                  $ref: '#/definitions/internal_modules_auth.TokenResponse'
+                  $ref: '#/definitions/internal_modules_auth.AuthResponse'
               type: object
         "400":
           description: Bad Request
@@ -336,13 +937,897 @@ paths:
           description: Unauthorized
           schema:
             $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
       summary: Refresh token
       tags:
       - Auth
+  /auth/switch-role:
+    post:
+      consumes:
+      - application/json
+      description: Mengganti role aktif ke role lain milik user dan mengembalikan
+        pasangan token baru.
+      parameters:
+      - description: Role tujuan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_auth.SwitchRoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_auth.AuthResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ganti role aktif
+      tags:
+      - Auth
+  /menus:
+    get:
+      description: 'Seluruh menu (termasuk nonaktif) dalam bentuk pohon, untuk halaman
+        manajemen menu. Izin: menus.view.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_menu.MenuResponse'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pohon menu
+      tags:
+      - Menus
+    post:
+      consumes:
+      - application/json
+      description: 'Hanya pengguna platform. Menu page wajib punya path; induk harus
+        bertipe group; kedalaman maksimal 2. Izin: menus.create.'
+      parameters:
+      - description: Data menu
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_menu.MenuRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_menu.MenuResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah menu
+      tags:
+      - Menus
+  /menus/{id}:
+    delete:
+      description: 'Menu sistem dan menu yang masih punya anak tidak dapat dihapus.
+        Izin: menus.delete.'
+      parameters:
+      - description: Menu ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus menu
+      tags:
+      - Menus
+    get:
+      parameters:
+      - description: Menu ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_menu.MenuResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail menu
+      tags:
+      - Menus
+    put:
+      consumes:
+      - application/json
+      description: 'Kode menu sistem tidak dapat diubah. Izin: menus.update.'
+      parameters:
+      - description: Menu ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Data menu
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_menu.MenuRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_menu.MenuResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah menu
+      tags:
+      - Menus
+  /menus/reorder:
+    patch:
+      consumes:
+      - application/json
+      description: 'Mengubah parent_id dan sort_order beberapa menu sekaligus dalam
+        satu transaksi. Izin: menus.update.'
+      parameters:
+      - description: Daftar perubahan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_menu.ReorderRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah urutan dan induk menu
+      tags:
+      - Menus
+  /roles:
+    get:
+      description: 'User platform melihat semua role (atau role sistem + sekolah tertentu
+        dengan school_id); user sekolah melihat role sistem dan role kustom sekolahnya.
+        Izin: roles.view.'
+      parameters:
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      - description: Cari nama atau kode
+        in: query
+        name: search
+        type: string
+      - description: Filter sekolah (khusus pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_role.RoleResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar role
+      tags:
+      - Roles
+    post:
+      consumes:
+      - application/json
+      description: 'Role kustom selalu milik satu sekolah. Kode tidak boleh sama dengan
+        kode role sistem. Izin: roles.create.'
+      parameters:
+      - description: Data role
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_role.RoleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_role.RoleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah role kustom
+      tags:
+      - Roles
+  /roles/{id}:
+    delete:
+      description: 'Role sistem dan role yang masih dipakai pengguna tidak dapat dihapus.
+        Izin: roles.delete.'
+      parameters:
+      - description: Role ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus role
+      tags:
+      - Roles
+    get:
+      parameters:
+      - description: Role ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_role.RoleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail role
+      tags:
+      - Roles
+    put:
+      consumes:
+      - application/json
+      description: 'Role sistem hanya dapat diubah pengguna platform dan kodenya tidak
+        dapat diubah. Izin: roles.update.'
+      parameters:
+      - description: Role ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Data role
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_role.RoleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_role.RoleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah role
+      tags:
+      - Roles
+  /roles/{id}/menus:
+    get:
+      description: 'Semua halaman aktif beserta hak role tersebut, termasuk yang belum
+        diberi akses. Izin: roles.view.'
+      parameters:
+      - description: Role ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_role.MatrixItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Matriks hak akses role
+      tags:
+      - Roles
+    put:
+      consumes:
+      - application/json
+      description: 'Replace all dalam satu transaksi: menu yang tidak dikirim atau
+        semua flag-nya false berarti tidak punya akses. Pemberi hanya dapat memberi
+        hak yang ia miliki. Izin: roles.update.'
+      parameters:
+      - description: Role ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Matriks hak akses
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_role.UpdateMatrixRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_role.MatrixItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Simpan matriks hak akses role
+      tags:
+      - Roles
+  /schools:
+    get:
+      description: 'User platform melihat semua sekolah; user sekolah hanya sekolahnya
+        sendiri. Izin: schools.view.'
+      parameters:
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      - description: Cari nama, kode, atau NPSN
+        in: query
+        name: search
+        type: string
+      - description: Filter jenjang
+        enum:
+        - SD
+        - SMP
+        - SMA
+        - SMK
+        - MI
+        - MTS
+        - MA
+        - LAINNYA
+        in: query
+        name: education_level
+        type: string
+      - description: Filter status aktif
+        in: query
+        name: is_active
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_school.SchoolResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar sekolah
+      tags:
+      - Schools
+    post:
+      consumes:
+      - application/json
+      description: 'Hanya pengguna platform. Kode dinormalisasi ke huruf kecil. Izin:
+        schools.create.'
+      parameters:
+      - description: Data sekolah
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_school.SchoolRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_school.SchoolResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah sekolah
+      tags:
+      - Schools
+  /schools/{id}:
+    delete:
+      description: 'Hanya pengguna platform; ditolak bila sekolah masih memiliki pengguna.
+        Izin: schools.delete.'
+      parameters:
+      - description: School ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus sekolah (soft delete)
+      tags:
+      - Schools
+    get:
+      parameters:
+      - description: School ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_school.SchoolResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail sekolah
+      tags:
+      - Schools
+    put:
+      consumes:
+      - application/json
+      description: 'Admin sekolah hanya dapat mengubah profil sekolahnya sendiri (tanpa
+        kode dan status). Izin: schools.update.'
+      parameters:
+      - description: School ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Data sekolah
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_school.SchoolRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_school.SchoolResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah sekolah
+      tags:
+      - Schools
   /users:
     get:
-      description: List user dengan paginasi, pencarian nama/email (case-insensitive),
-        dan filter role. Khusus admin.
+      description: 'User platform melihat semua user (atau satu sekolah dengan school_id);
+        user sekolah hanya user di sekolahnya. Izin: users.view.'
       parameters:
       - default: 1
         description: Nomor halaman
@@ -357,18 +1842,22 @@ paths:
         minimum: 1
         name: limit
         type: integer
-      - description: Cari berdasarkan nama atau email
+      - description: Cari nama, username, atau email
         in: query
         name: search
         type: string
-      - description: Filter role
-        enum:
-        - admin
-        - teacher
-        - student
+      - description: Filter sekolah (khusus pengguna platform)
         in: query
-        name: role
+        name: school_id
         type: string
+      - description: Filter role
+        in: query
+        name: role_id
+        type: string
+      - description: Filter status aktif
+        in: query
+        name: is_active
+        type: boolean
       produces:
       - application/json
       responses:
@@ -405,8 +1894,9 @@ paths:
     post:
       consumes:
       - application/json
-      description: Admin menentukan role dan password awal. Email dinormalisasi ke
-        huruf kecil.
+      description: 'Admin menentukan sekolah, role, dan password awal. Akun baru wajib
+        mengganti password saat login pertama. Role pertama menjadi default bila default_role_id
+        kosong. Izin: users.create.'
       parameters:
       - description: Data user
         in: body
@@ -449,7 +1939,8 @@ paths:
       - Users
   /users/{id}:
     delete:
-      description: Admin tidak dapat menghapus akunnya sendiri.
+      description: 'Tidak dapat menghapus akun sendiri atau super_admin aktif terakhir.
+        Izin: users.delete.'
       parameters:
       - description: User ID (UUID)
         in: path
@@ -527,6 +2018,8 @@ paths:
     put:
       consumes:
       - application/json
+      description: 'Mengganti data dan seluruh role user. Tidak dapat menonaktifkan
+        diri sendiri atau super_admin aktif terakhir. Izin: users.update.'
       parameters:
       - description: User ID (UUID)
         in: path
