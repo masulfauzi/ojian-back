@@ -9,9 +9,11 @@ import (
 type CreateUserRequest struct {
 	// SchoolID: nil = pengguna platform (hanya untuk super_admin). Admin sekolah selalu
 	// membuat user di sekolahnya sendiri.
-	SchoolID  *uuid.UUID  `json:"school_id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
-	Name      string      `json:"name" validate:"required,min=2,max=150" example:"Budi Santoso"`
-	Username  string      `json:"username" validate:"required,min=3,max=50" example:"2024001"`
+	SchoolID *uuid.UUID `json:"school_id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Name     string     `json:"name" validate:"required,min=2,max=150" example:"Budi Santoso"`
+	// Username unik global. Siswa wajib memakai NISN 10 digit; guru boleh NIP atau nama login lain.
+	Username string `json:"username" validate:"required,min=3,max=50" example:"0012345678"`
+	// Email unik global; wajib untuk admin (super_admin, school_admin) karena admin login dengan email.
 	Email     string      `json:"email" validate:"omitempty,email,max=255" example:"budi@example.com"`
 	Password  string      `json:"password" validate:"required,password" example:"rahasia123"`
 	Phone     string      `json:"phone" validate:"omitempty,max=30" example:"081234567890"`
@@ -25,7 +27,7 @@ type CreateUserRequest struct {
 type UpdateUserRequest struct {
 	SchoolID      *uuid.UUID  `json:"school_id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 	Name          string      `json:"name" validate:"required,min=2,max=150" example:"Budi Santoso"`
-	Username      string      `json:"username" validate:"required,min=3,max=50" example:"2024001"`
+	Username      string      `json:"username" validate:"required,min=3,max=50" example:"0012345678"`
 	Email         string      `json:"email" validate:"omitempty,email,max=255" example:"budi@example.com"`
 	Phone         string      `json:"phone" validate:"omitempty,max=30" example:"081234567890"`
 	AvatarURL     string      `json:"avatar_url" validate:"omitempty,url,max=2000" example:"https://example.com/avatar.png"`
@@ -55,7 +57,7 @@ type UserResponse struct {
 	ID                 uuid.UUID          `json:"id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 	SchoolID           *uuid.UUID         `json:"school_id" example:"5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 	Name               string             `json:"name" example:"Budi Santoso"`
-	Username           string             `json:"username" example:"2024001"`
+	Username           string             `json:"username" example:"0012345678"`
 	Email              *string            `json:"email" example:"budi@example.com"`
 	Phone              *string            `json:"phone" example:"081234567890"`
 	AvatarURL          *string            `json:"avatar_url" example:"https://example.com/avatar.png"`

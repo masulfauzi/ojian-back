@@ -17,7 +17,11 @@ import (
 	"github.com/USERNAME/exam-api/internal/shared/pagination"
 )
 
-var usernamePattern = regexp.MustCompile(`^[A-Za-z0-9._-]{3,50}$`)
+var (
+	usernamePattern = regexp.MustCompile(`^[A-Za-z0-9._-]{3,50}$`)
+	// nisnPattern: Nomor Induk Siswa Nasional, 10 digit. Dipakai sebagai username siswa.
+	nisnPattern = regexp.MustCompile(`^[0-9]{10}$`)
+)
 
 // MembershipTTL adalah umur cache keanggotaan role per user.
 const MembershipTTL = time.Minute
@@ -241,7 +245,7 @@ func (s *Service) apply(ctx context.Context, actor identity.Identity, u *User, i
 			{Field: "username", Message: "hanya boleh huruf, angka, titik, garis bawah, atau tanda hubung (3-50 karakter)"},
 		})
 	}
-	exists, err := s.repo.UsernameExists(ctx, schoolID, username, u.ID)
+	exists, err := s.repo.UsernameExists(ctx, username, u.ID)
 	if err != nil {
 		return nil, apperror.Internal(err)
 	}
@@ -260,8 +264,11 @@ func (s *Service) apply(ctx context.Context, actor identity.Identity, u *User, i
 		}
 	}
 
-	roles, err := s.buildRoles(ctx, actor, schoolID, in.RoleIDs, in.DefaultRoleID, current)
+	roles, codes, err := s.buildRoles(ctx, actor, schoolID, in.RoleIDs, in.DefaultRoleID, current)
 	if err != nil {
+		return nil, err
+	}
+	if err := checkLoginIdentity(codes, username, email); err != nil {
 		return nil, err
 	}
 
@@ -297,19 +304,34 @@ func (s *Service) resolveSchool(ctx context.Context, actor identity.Identity, u 
 	return requested, nil
 }
 
-// buildRoles menerapkan aturan pemberian role dan menentukan role default.
+// checkLoginIdentity menegakkan identitas login per role: siswa login dengan NISN (username
+// 10 digit), admin login dengan email sehingga email wajib diisi.
+func checkLoginIdentity(roleCodes []string, username string, email *string) error {
+	if slices.Contains(roleCodes, identity.RoleStudent) && !nisnPattern.MatchString(username) {
+		return apperror.Validation([]apperror.FieldError{{Field: "username", Message: "siswa wajib memakai NISN 10 digit"}})
+	}
+	isAdmin := slices.Contains(roleCodes, identity.RoleSuperAdmin) || slices.Contains(roleCodes, identity.RoleSchoolAdmin)
+	if isAdmin && email == nil {
+		return apperror.Validation([]apperror.FieldError{{Field: "email", Message: "wajib diisi untuk admin (admin login dengan email)"}})
+	}
+	return nil
+}
+
+// buildRoles menerapkan aturan pemberian role dan menentukan role default. Mengembalikan juga
+// kode role sistem yang diberikan (role kustom sekolah tidak ikut) untuk aturan identitas login.
 func (s *Service) buildRoles(ctx context.Context, actor identity.Identity, schoolID *uuid.UUID,
-	ids []uuid.UUID, defaultID *uuid.UUID, current []UserRole) ([]UserRole, error) {
+	ids []uuid.UUID, defaultID *uuid.UUID, current []UserRole) ([]UserRole, []string, error) {
 	ids = dedupe(ids)
 	refs, err := s.roles.FindRoles(ctx, ids)
 	if err != nil {
-		return nil, apperror.Internal(err)
+		return nil, nil, apperror.Internal(err)
 	}
 	byID := make(map[uuid.UUID]RoleRef, len(refs))
 	for _, r := range refs {
 		byID[r.ID] = r
 	}
 
+	var codes []string
 	had := map[uuid.UUID]bool{}
 	for _, cr := range current {
 		had[cr.RoleID] = true
@@ -317,25 +339,28 @@ func (s *Service) buildRoles(ctx context.Context, actor identity.Identity, schoo
 	for _, id := range ids {
 		ref, ok := byID[id]
 		if !ok {
-			return nil, apperror.Validation([]apperror.FieldError{{Field: "role_ids", Message: "role " + id.String() + " tidak ditemukan"}})
+			return nil, nil, apperror.Validation([]apperror.FieldError{{Field: "role_ids", Message: "role " + id.String() + " tidak ditemukan"}})
+		}
+		if ref.SchoolID == nil {
+			codes = append(codes, ref.Code)
 		}
 		if !ref.IsActive && !had[id] {
-			return nil, apperror.Validation([]apperror.FieldError{{Field: "role_ids", Message: "role " + ref.Code + " tidak aktif"}})
+			return nil, nil, apperror.Validation([]apperror.FieldError{{Field: "role_ids", Message: "role " + ref.Code + " tidak aktif"}})
 		}
 		if ref.Code == identity.RoleSuperAdmin && ref.SchoolID == nil {
 			if !actor.IsSuperAdmin() {
-				return nil, apperror.Forbidden("Role super_admin hanya dapat diberikan oleh super_admin")
+				return nil, nil, apperror.Forbidden("Role super_admin hanya dapat diberikan oleh super_admin")
 			}
 			if schoolID != nil {
-				return nil, apperror.Validation([]apperror.FieldError{{Field: "role_ids", Message: "role super_admin hanya untuk pengguna platform (tanpa sekolah)"}})
+				return nil, nil, apperror.Validation([]apperror.FieldError{{Field: "role_ids", Message: "role super_admin hanya untuk pengguna platform (tanpa sekolah)"}})
 			}
 			continue
 		}
 		if schoolID == nil {
-			return nil, apperror.Validation([]apperror.FieldError{{Field: "school_id", Message: "pengguna tanpa sekolah hanya boleh memiliki role super_admin"}})
+			return nil, nil, apperror.Validation([]apperror.FieldError{{Field: "school_id", Message: "pengguna tanpa sekolah hanya boleh memiliki role super_admin"}})
 		}
 		if ref.SchoolID != nil && *ref.SchoolID != *schoolID {
-			return nil, apperror.Validation([]apperror.FieldError{{Field: "role_ids", Message: "role " + ref.Code + " milik sekolah lain"}})
+			return nil, nil, apperror.Validation([]apperror.FieldError{{Field: "role_ids", Message: "role " + ref.Code + " milik sekolah lain"}})
 		}
 	}
 
@@ -348,7 +373,7 @@ func (s *Service) buildRoles(ctx context.Context, actor identity.Identity, schoo
 	}
 	if defaultID != nil {
 		if !slices.Contains(ids, *defaultID) {
-			return nil, apperror.Validation([]apperror.FieldError{{Field: "default_role_id", Message: "harus salah satu dari role_ids"}})
+			return nil, nil, apperror.Validation([]apperror.FieldError{{Field: "default_role_id", Message: "harus salah satu dari role_ids"}})
 		}
 		def = *defaultID
 	}
@@ -357,7 +382,7 @@ func (s *Service) buildRoles(ctx context.Context, actor identity.Identity, schoo
 	for _, id := range ids {
 		roles = append(roles, UserRole{RoleID: id, IsDefault: id == def})
 	}
-	return roles, nil
+	return roles, codes, nil
 }
 
 func (s *Service) hasSuperAdmin(ctx context.Context, ids []uuid.UUID) (bool, error) {

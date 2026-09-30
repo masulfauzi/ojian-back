@@ -35,9 +35,10 @@ type Repository interface {
 	CreateWithRoles(ctx context.Context, u *User, roles []UserRole) error
 	FindByID(ctx context.Context, id uuid.UUID) (*User, error)
 	FindByEmail(ctx context.Context, email string) (*User, error)
-	FindByUsername(ctx context.Context, schoolID *uuid.UUID, username string) (*User, error)
+	// FindByUsername mencari username (unik global, tidak peka huruf besar/kecil).
+	FindByUsername(ctx context.Context, username string) (*User, error)
 	EmailExists(ctx context.Context, email string, excludeID uuid.UUID) (bool, error)
-	UsernameExists(ctx context.Context, schoolID *uuid.UUID, username string, excludeID uuid.UUID) (bool, error)
+	UsernameExists(ctx context.Context, username string, excludeID uuid.UUID) (bool, error)
 	List(ctx context.Context, f ListFilter) ([]User, int64, error)
 	// UpdateWithRoles memperbarui data user dan mengganti seluruh role-nya dalam satu transaksi.
 	UpdateWithRoles(ctx context.Context, u *User, roles []UserRole) error
@@ -88,10 +89,9 @@ func (r *gormRepository) FindByEmail(ctx context.Context, email string) (*User, 
 	return one(&u, err)
 }
 
-func (r *gormRepository) FindByUsername(ctx context.Context, schoolID *uuid.UUID, username string) (*User, error) {
+func (r *gormRepository) FindByUsername(ctx context.Context, username string) (*User, error) {
 	var u User
-	q := r.db.WithContext(ctx).Where("lower(username) = ?", strings.ToLower(username))
-	err := scopeSchool(q, schoolID).First(&u).Error
+	err := r.db.WithContext(ctx).First(&u, "lower(username) = ?", strings.ToLower(username)).Error
 	return one(&u, err)
 }
 
@@ -100,9 +100,9 @@ func (r *gormRepository) EmailExists(ctx context.Context, email string, excludeI
 	return count(q, excludeID)
 }
 
-func (r *gormRepository) UsernameExists(ctx context.Context, schoolID *uuid.UUID, username string, excludeID uuid.UUID) (bool, error) {
+func (r *gormRepository) UsernameExists(ctx context.Context, username string, excludeID uuid.UUID) (bool, error) {
 	q := r.db.WithContext(ctx).Model(&User{}).Where("lower(username) = ?", strings.ToLower(username))
-	return count(scopeSchool(q, schoolID), excludeID)
+	return count(q, excludeID)
 }
 
 func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]User, int64, error) {

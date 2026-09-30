@@ -55,9 +55,7 @@ func (r *fakeRepo) FindByID(_ context.Context, id uuid.UUID) (*User, error) {
 
 func (r *fakeRepo) FindByEmail(context.Context, string) (*User, error) { return nil, ErrNotFound }
 
-func (r *fakeRepo) FindByUsername(context.Context, *uuid.UUID, string) (*User, error) {
-	return nil, ErrNotFound
-}
+func (r *fakeRepo) FindByUsername(context.Context, string) (*User, error) { return nil, ErrNotFound }
 
 func (r *fakeRepo) EmailExists(_ context.Context, email string, excludeID uuid.UUID) (bool, error) {
 	for _, u := range r.users {
@@ -68,10 +66,9 @@ func (r *fakeRepo) EmailExists(_ context.Context, email string, excludeID uuid.U
 	return false, nil
 }
 
-func (r *fakeRepo) UsernameExists(_ context.Context, schoolID *uuid.UUID, username string, excludeID uuid.UUID) (bool, error) {
+func (r *fakeRepo) UsernameExists(_ context.Context, username string, excludeID uuid.UUID) (bool, error) {
 	for _, u := range r.users {
-		sameSchool := (u.SchoolID == nil && schoolID == nil) || (u.SchoolID != nil && schoolID != nil && *u.SchoolID == *schoolID)
-		if sameSchool && u.Username == username && u.ID != excludeID {
+		if u.Username == username && u.ID != excludeID {
 			return true, nil
 		}
 	}
@@ -207,7 +204,7 @@ func TestCreate_RoleScopeRules(t *testing.T) {
 	f := newFixture()
 	ctx := context.Background()
 	base := func(school *uuid.UUID, roles ...uuid.UUID) CreateUserRequest {
-		return CreateUserRequest{SchoolID: school, Name: "User", Username: "user01", Password: "rahasia123", RoleIDs: roles}
+		return CreateUserRequest{SchoolID: school, Name: "User", Username: "user01", Email: "user01@example.com", Password: "rahasia123", RoleIDs: roles}
 	}
 
 	_, err := f.svc.Create(ctx, f.schoolAdminActor(), base(nil, f.otherCustom.ID))
@@ -230,20 +227,48 @@ func TestCreate_RoleScopeRules(t *testing.T) {
 	assert.Nil(t, res.SchoolID)
 }
 
-func TestCreate_DuplicateUsernameAndEmail(t *testing.T) {
+func TestCreate_UsernameAndEmailAreGloballyUnique(t *testing.T) {
 	f := newFixture()
 	email := "budi@example.com"
-	f.repo.add(&User{SchoolID: &f.school, Username: "budi", Email: &email, IsActive: true})
+	// Siswa di sekolah LAIN dengan NISN yang sama tetap bentrok karena username global.
+	f.repo.add(&User{SchoolID: &f.otherSchool, Username: "0012345678", Email: &email, IsActive: true})
 
 	_, err := f.svc.Create(context.Background(), f.schoolAdminActor(), CreateUserRequest{
-		Name: "Budi", Username: "budi", Password: "rahasia123", RoleIDs: []uuid.UUID{f.student.ID},
+		Name: "Budi", Username: "0012345678", Password: "rahasia123", RoleIDs: []uuid.UUID{f.student.ID},
 	})
 	requireCode(t, err, apperror.CodeConflict)
 
 	_, err = f.svc.Create(context.Background(), f.schoolAdminActor(), CreateUserRequest{
-		Name: "Budi", Username: "budi2", Email: "BUDI@example.com", Password: "rahasia123", RoleIDs: []uuid.UUID{f.student.ID},
+		Name: "Budi", Username: "0012345679", Email: "BUDI@example.com", Password: "rahasia123", RoleIDs: []uuid.UUID{f.student.ID},
 	})
 	requireCode(t, err, apperror.CodeConflict)
+}
+
+func TestCreate_LoginIdentityPerRole(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+	req := func(username, email string, role uuid.UUID) CreateUserRequest {
+		return CreateUserRequest{Name: "User", Username: username, Email: email, Password: "rahasia123", RoleIDs: []uuid.UUID{role}}
+	}
+
+	// Siswa wajib memakai NISN 10 digit sebagai username.
+	_, err := f.svc.Create(ctx, f.schoolAdminActor(), req("budi", "", f.student.ID))
+	requireCode(t, err, apperror.CodeValidation)
+	_, err = f.svc.Create(ctx, f.schoolAdminActor(), req("123456789", "", f.student.ID))
+	requireCode(t, err, apperror.CodeValidation)
+	res, err := f.svc.Create(ctx, f.schoolAdminActor(), req("0012345678", "", f.student.ID))
+	require.NoError(t, err)
+	assert.Nil(t, res.Email, "siswa boleh tanpa email")
+
+	// Admin wajib punya email.
+	_, err = f.svc.Create(ctx, f.schoolAdminActor(), req("admin.sekolah", "", f.schoolAdmin.ID))
+	requireCode(t, err, apperror.CodeValidation)
+	_, err = f.svc.Create(ctx, f.schoolAdminActor(), req("admin.sekolah", "admin@sekolah.id", f.schoolAdmin.ID))
+	require.NoError(t, err)
+
+	// Guru bebas: username (mis. NIP) tanpa email diterima.
+	_, err = f.svc.Create(ctx, f.schoolAdminActor(), req("198001012005011001", "", f.teacher.ID))
+	require.NoError(t, err)
 }
 
 func TestUpdate_DefaultRoleKeptOrReassigned(t *testing.T) {
@@ -281,7 +306,8 @@ func TestDelete_Self(t *testing.T) {
 
 func TestLastSuperAdminProtected(t *testing.T) {
 	f := newFixture()
-	target := f.repo.add(&User{Username: "root", IsActive: true}, UserRole{RoleID: f.superAdmin.ID, IsDefault: true})
+	rootEmail := "root@example.com"
+	target := f.repo.add(&User{Username: "root", Email: &rootEmail, IsActive: true}, UserRole{RoleID: f.superAdmin.ID, IsDefault: true})
 	actor := f.superAdminActor() // aktor lain (mis. sesi lama) — target adalah super_admin aktif terakhir
 
 	err := f.svc.Delete(context.Background(), actor, target.ID)
@@ -289,7 +315,7 @@ func TestLastSuperAdminProtected(t *testing.T) {
 
 	inactive := false
 	_, err = f.svc.Update(context.Background(), actor, target.ID, UpdateUserRequest{
-		Name: "Root", Username: "root", IsActive: &inactive, RoleIDs: []uuid.UUID{f.superAdmin.ID},
+		Name: "Root", Username: "root", Email: rootEmail, IsActive: &inactive, RoleIDs: []uuid.UUID{f.superAdmin.ID},
 	})
 	requireCode(t, err, apperror.CodeBadRequest)
 
