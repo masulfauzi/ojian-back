@@ -2,7 +2,7 @@ CREATE TABLE users (
     id                   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     school_id            uuid REFERENCES schools(id) ON DELETE RESTRICT,   -- NULL = pengguna level platform
     name                 varchar(150) NOT NULL,
-    username             varchar(50)  NOT NULL,          -- NIS, NIP, atau nama login lain
+    username             varchar(50)  NOT NULL,          -- unik global: NISN untuk siswa, NIP atau nama login lain
     email                varchar(255),                   -- opsional (siswa mungkin tidak punya)
     password_hash        varchar(255) NOT NULL,
     phone                varchar(30),
@@ -21,11 +21,9 @@ CREATE TABLE users (
 CREATE UNIQUE INDEX ux_users_email ON users (email)
     WHERE email IS NOT NULL AND deleted_at IS NULL;
 
--- username unik per sekolah, dan unik di antara pengguna level platform
-CREATE UNIQUE INDEX ux_users_username_school ON users (school_id, lower(username))
-    WHERE school_id IS NOT NULL AND deleted_at IS NULL;
-CREATE UNIQUE INDEX ux_users_username_platform ON users (lower(username))
-    WHERE school_id IS NULL AND deleted_at IS NULL;
+-- username unik global untuk semua sekolah (siswa memakai NISN)
+CREATE UNIQUE INDEX ux_users_username ON users (lower(username))
+    WHERE deleted_at IS NULL;
 
 CREATE INDEX ix_users_school ON users (school_id) WHERE deleted_at IS NULL;
 
