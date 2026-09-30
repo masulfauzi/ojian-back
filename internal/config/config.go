@@ -1,0 +1,159 @@
+// Package config memuat konfigurasi aplikasi dari environment (dan file .env bila ada).
+package config
+
+import (
+	"errors"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/joho/godotenv"
+)
+
+const (
+	EnvDevelopment = "development"
+	EnvProduction  = "production"
+
+	minJWTSecretLength = 32
+)
+
+type Config struct {
+	App        AppConfig
+	DB         DBConfig
+	JWT        JWTConfig
+	BcryptCost int
+	Seed       SeedConfig
+}
+
+type AppConfig struct {
+	Name               string
+	Env                string
+	Port               string
+	CORSAllowedOrigins string
+}
+
+func (a AppConfig) IsProduction() bool { return a.Env == EnvProduction }
+
+type DBConfig struct {
+	Host            string
+	Port            string
+	User            string
+	Password        string
+	Name            string
+	SSLMode         string
+	MaxOpenConns    int
+	MaxIdleConns    int
+	ConnMaxLifetime time.Duration
+}
+
+// DSN mengembalikan connection string dalam format key=value untuk driver PostgreSQL.
+func (d DBConfig) DSN() string {
+	return fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=%s",
+		d.Host, d.Port, d.User, d.Password, d.Name, d.SSLMode)
+}
+
+type JWTConfig struct {
+	Secret     string
+	AccessTTL  time.Duration
+	RefreshTTL time.Duration
+}
+
+// SeedConfig hanya dipakai oleh cmd/seed, sehingga tidak divalidasi di Load().
+type SeedConfig struct {
+	AdminName     string
+	AdminEmail    string
+	AdminPassword string
+}
+
+// Load membaca .env (bila ada) lalu environment. Gagal cepat bila variabel wajib kosong atau tidak valid.
+func Load() (*Config, error) {
+	// .env bersifat opsional: di production variabel biasanya diset langsung di environment.
+	if err := godotenv.Load(); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return nil, fmt.Errorf("membaca .env: %w", err)
+	}
+
+	l := &loader{}
+	cfg := &Config{
+		App: AppConfig{
+			Name:               l.str("APP_NAME", "exam-api"),
+			Env:                l.str("APP_ENV", EnvDevelopment),
+			Port:               l.str("APP_PORT", "8080"),
+			CORSAllowedOrigins: l.str("CORS_ALLOWED_ORIGINS", "http://localhost:5173"),
+		},
+		DB: DBConfig{
+			Host:            l.required("DB_HOST"),
+			Port:            l.str("DB_PORT", "5432"),
+			User:            l.required("DB_USER"),
+			Password:        l.required("DB_PASSWORD"),
+			Name:            l.required("DB_NAME"),
+			SSLMode:         l.str("DB_SSLMODE", "disable"),
+			MaxOpenConns:    l.int("DB_MAX_OPEN_CONNS", 25),
+			MaxIdleConns:    l.int("DB_MAX_IDLE_CONNS", 10),
+			ConnMaxLifetime: time.Duration(l.int("DB_CONN_MAX_LIFETIME_MINUTES", 30)) * time.Minute,
+		},
+		JWT: JWTConfig{
+			Secret:     l.required("JWT_SECRET"),
+			AccessTTL:  time.Duration(l.int("JWT_ACCESS_TTL_MINUTES", 15)) * time.Minute,
+			RefreshTTL: time.Duration(l.int("JWT_REFRESH_TTL_HOURS", 168)) * time.Hour,
+		},
+		BcryptCost: l.int("BCRYPT_COST", 10),
+		Seed: SeedConfig{
+			AdminName:     l.str("SEED_ADMIN_NAME", "Administrator"),
+			AdminEmail:    l.str("SEED_ADMIN_EMAIL", ""),
+			AdminPassword: l.str("SEED_ADMIN_PASSWORD", ""),
+		},
+	}
+
+	if cfg.App.Env != EnvDevelopment && cfg.App.Env != EnvProduction {
+		l.errs = append(l.errs, fmt.Sprintf("APP_ENV harus %q atau %q", EnvDevelopment, EnvProduction))
+	}
+	if cfg.JWT.Secret != "" && len(cfg.JWT.Secret) < minJWTSecretLength {
+		l.errs = append(l.errs, fmt.Sprintf("JWT_SECRET minimal %d karakter", minJWTSecretLength))
+	}
+	if cfg.JWT.AccessTTL <= 0 || cfg.JWT.RefreshTTL <= 0 {
+		l.errs = append(l.errs, "JWT_ACCESS_TTL_MINUTES dan JWT_REFRESH_TTL_HOURS harus lebih dari 0")
+	}
+	if cfg.BcryptCost < 4 || cfg.BcryptCost > 31 {
+		l.errs = append(l.errs, "BCRYPT_COST harus di antara 4 dan 31")
+	}
+
+	if len(l.errs) > 0 {
+		return nil, fmt.Errorf("konfigurasi tidak valid: %s", strings.Join(l.errs, "; "))
+	}
+	return cfg, nil
+}
+
+// loader mengumpulkan semua kesalahan konfigurasi agar dilaporkan sekaligus.
+type loader struct {
+	errs []string
+}
+
+func (l *loader) str(key, def string) string {
+	if v := strings.TrimSpace(os.Getenv(key)); v != "" {
+		return v
+	}
+	return def
+}
+
+func (l *loader) required(key string) string {
+	v := strings.TrimSpace(os.Getenv(key))
+	if v == "" {
+		l.errs = append(l.errs, key+" wajib diisi")
+	}
+	return v
+}
+
+func (l *loader) int(key string, def int) int {
+	raw := strings.TrimSpace(os.Getenv(key))
+	if raw == "" {
+		return def
+	}
+	v, err := strconv.Atoi(raw)
+	if err != nil {
+		l.errs = append(l.errs, key+" harus berupa angka")
+		return def
+	}
+	return v
+}

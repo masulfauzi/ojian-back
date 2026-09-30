@@ -1,0 +1,67 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"log/slog"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"github.com/USERNAME/exam-api/internal/app"
+	"github.com/USERNAME/exam-api/internal/config"
+	"github.com/USERNAME/exam-api/internal/database"
+)
+
+func main() {
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, nil))
+	slog.SetDefault(logger)
+
+	if err := run(logger); err != nil {
+		logger.Error("aplikasi berhenti", slog.String("error", err.Error()))
+		os.Exit(1)
+	}
+}
+
+func run(logger *slog.Logger) error {
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+
+	db, err := database.Connect(cfg.DB, cfg.App.IsProduction())
+	if err != nil {
+		return err
+	}
+	defer func() {
+		if err := database.Close(db); err != nil {
+			logger.Error("menutup database", slog.String("error", err.Error()))
+		}
+	}()
+
+	server := app.New(cfg, db, logger)
+
+	errCh := make(chan error, 1)
+	go func() {
+		logger.Info("server berjalan", slog.String("port", cfg.App.Port), slog.String("env", cfg.App.Env))
+		errCh <- server.Listen(":" + cfg.App.Port)
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, os.Interrupt, syscall.SIGTERM)
+
+	select {
+	case err := <-errCh:
+		return err
+	case sig := <-quit:
+		logger.Info("mematikan server", slog.String("signal", sig.String()))
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	if err := server.ShutdownWithContext(ctx); err != nil && !errors.Is(err, context.Canceled) {
+		return err
+	}
+	return nil
+}
