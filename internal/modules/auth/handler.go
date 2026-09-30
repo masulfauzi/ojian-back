@@ -21,7 +21,7 @@ func NewHandler(service *Service, validate *validator.Validator) *Handler {
 // Login godoc
 //
 //	@Summary		Login
-//	@Description	Login dengan email, atau username + school_code (school_code kosong untuk pengguna platform). Token memakai role default. Dibatasi 10 percobaan per menit per IP.
+//	@Description	Kolom login berisi email (admin) atau username unik global: NISN untuk siswa, NIP/nama login untuk guru. Token memakai role default. Dibatasi 10 percobaan per menit per IP.
 //	@Tags			Auth
 //	@Accept			json
 //	@Produce		json

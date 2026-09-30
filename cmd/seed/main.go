@@ -44,7 +44,12 @@ func run(logger *slog.Logger) error {
 		Password: cfg.Seed.AdminPassword,
 		RoleIDs:  []uuid.UUID{uuid.New()}, // placeholder; role super_admin diambil dari DB
 	}
-	if err := validator.New().Struct(req); err != nil {
+	err = validator.New().Struct(req)
+	if err == nil && user.NormalizeEmail(req.Email) == "" {
+		// Admin login dengan email, jadi SEED_ADMIN_EMAIL wajib diisi.
+		err = apperror.Validation([]apperror.FieldError{{Field: "email", Message: "wajib diisi untuk admin"}})
+	}
+	if err != nil {
 		if appErr, ok := apperror.As(err); ok {
 			for _, f := range appErr.Fields {
 				logger.Error("SEED_ADMIN tidak valid", slog.String("field", f.Field), slog.String("message", f.Message))
@@ -64,19 +69,17 @@ func run(logger *slog.Logger) error {
 
 	users := user.NewRepository(db)
 	email := user.NormalizeEmail(req.Email)
-	if exists, err := users.UsernameExists(ctx, nil, req.Username, uuid.Nil); err != nil || exists {
+	if exists, err := users.UsernameExists(ctx, req.Username, uuid.Nil); err != nil || exists {
 		if err == nil {
 			logger.Info("admin sudah ada, seed dilewati", slog.String("username", req.Username))
 		}
 		return err
 	}
-	if email != "" {
-		if exists, err := users.EmailExists(ctx, email, uuid.Nil); err != nil || exists {
-			if err == nil {
-				logger.Info("email admin sudah dipakai, seed dilewati", slog.String("email", email))
-			}
-			return err
+	if exists, err := users.EmailExists(ctx, email, uuid.Nil); err != nil || exists {
+		if err == nil {
+			logger.Info("email admin sudah dipakai, seed dilewati", slog.String("email", email))
 		}
+		return err
 	}
 
 	superAdmin, err := role.NewRepository(db).FindSystemByCode(ctx, identity.RoleSuperAdmin)
@@ -91,11 +94,9 @@ func run(logger *slog.Logger) error {
 	admin := &user.User{
 		Name:         req.Name,
 		Username:     req.Username,
+		Email:        &email,
 		PasswordHash: string(hash),
 		IsActive:     true,
-	}
-	if email != "" {
-		admin.Email = &email
 	}
 	if err := users.CreateWithRoles(ctx, admin, []user.UserRole{{RoleID: superAdmin.ID, IsDefault: true}}); err != nil {
 		return err

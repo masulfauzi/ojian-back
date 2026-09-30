@@ -54,7 +54,8 @@ type School struct {
 // mengimpor modul lain; implementasinya disambungkan di internal/app/modules.go.
 type UserFinder interface {
 	FindByEmail(ctx context.Context, email string) (*Account, error)
-	FindByUsername(ctx context.Context, schoolID *uuid.UUID, username string) (*Account, error)
+	// FindByUsername mencari username unik global (tidak peka huruf besar/kecil).
+	FindByUsername(ctx context.Context, username string) (*Account, error)
 	FindByID(ctx context.Context, id uuid.UUID) (*Account, error)
 	Roles(ctx context.Context, userID uuid.UUID) ([]AccountRole, error)
 	// UpdatePassword juga mematikan flag must_change_password.
@@ -62,9 +63,8 @@ type UserFinder interface {
 	TouchLastLogin(ctx context.Context, id uuid.UUID, at time.Time) error
 }
 
-// SchoolFinder adalah kebutuhan modul auth terhadap data sekolah.
+// SchoolFinder adalah kebutuhan modul auth terhadap data sekolah (cek sekolah masih aktif).
 type SchoolFinder interface {
-	FindByCode(ctx context.Context, code string) (*School, error)
 	FindByID(ctx context.Context, id uuid.UUID) (*School, error)
 }
 
@@ -105,8 +105,8 @@ type session struct {
 
 // Login selalu dimulai dari role default.
 func (s *Service) Login(ctx context.Context, req LoginRequest) (*AuthResponse, error) {
-	account, err := s.findForLogin(ctx, req)
-	if errors.Is(err, ErrUserNotFound) || errors.Is(err, ErrSchoolNotFound) {
+	account, err := s.findForLogin(ctx, req.Login)
+	if errors.Is(err, ErrUserNotFound) {
 		_ = bcrypt.CompareHashAndPassword(s.dummyHash, []byte(req.Password))
 		return nil, apperror.Unauthorized(msgInvalidCredentials)
 	}
@@ -216,21 +216,14 @@ func (s *Service) ChangePassword(ctx context.Context, actor identity.Identity, r
 	return nil
 }
 
-// findForLogin mencari akun dengan email (bila login berisi '@') atau username + kode sekolah.
-func (s *Service) findForLogin(ctx context.Context, req LoginRequest) (*Account, error) {
-	login := strings.TrimSpace(req.Login)
+// findForLogin mencari akun dengan email (bila login berisi '@') atau username global
+// (NISN untuk siswa).
+func (s *Service) findForLogin(ctx context.Context, login string) (*Account, error) {
+	login = strings.TrimSpace(login)
 	if strings.Contains(login, "@") {
 		return s.users.FindByEmail(ctx, strings.ToLower(login))
 	}
-	var schoolID *uuid.UUID
-	if code := strings.ToLower(strings.TrimSpace(req.SchoolCode)); code != "" {
-		school, err := s.schools.FindByCode(ctx, code)
-		if err != nil {
-			return nil, err
-		}
-		schoolID = &school.ID
-	}
-	return s.users.FindByUsername(ctx, schoolID, login)
+	return s.users.FindByUsername(ctx, login)
 }
 
 // load mengambil akun berdasarkan ID lalu memvalidasinya (dipakai setelah login).

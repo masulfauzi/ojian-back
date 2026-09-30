@@ -94,8 +94,8 @@ func (a authUserFinder) FindByEmail(ctx context.Context, email string) (*auth.Ac
 	return toAccount(a.users.FindByEmail(ctx, email))
 }
 
-func (a authUserFinder) FindByUsername(ctx context.Context, schoolID *uuid.UUID, username string) (*auth.Account, error) {
-	return toAccount(a.users.FindByUsername(ctx, schoolID, username))
+func (a authUserFinder) FindByUsername(ctx context.Context, username string) (*auth.Account, error) {
+	return toAccount(a.users.FindByUsername(ctx, username))
 }
 
 func (a authUserFinder) FindByID(ctx context.Context, id uuid.UUID) (*auth.Account, error) {
@@ -166,10 +166,6 @@ func toAccount(u *user.User, err error) (*auth.Account, error) {
 // authSchoolFinder memenuhi auth.SchoolFinder.
 type authSchoolFinder struct {
 	repo school.Repository
-}
-
-func (a authSchoolFinder) FindByCode(ctx context.Context, code string) (*auth.School, error) {
-	return toAuthSchool(a.repo.FindByCode(ctx, code))
 }
 
 func (a authSchoolFinder) FindByID(ctx context.Context, id uuid.UUID) (*auth.School, error) {

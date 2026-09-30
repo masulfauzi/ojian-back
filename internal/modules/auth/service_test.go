@@ -39,11 +39,8 @@ func (f *fakeUsers) FindByEmail(_ context.Context, email string) (*Account, erro
 	return f.find(func(a *Account) bool { return a.Email != nil && *a.Email == email })
 }
 
-func (f *fakeUsers) FindByUsername(_ context.Context, schoolID *uuid.UUID, username string) (*Account, error) {
-	return f.find(func(a *Account) bool {
-		same := (a.SchoolID == nil && schoolID == nil) || (a.SchoolID != nil && schoolID != nil && *a.SchoolID == *schoolID)
-		return same && a.Username == username
-	})
+func (f *fakeUsers) FindByUsername(_ context.Context, username string) (*Account, error) {
+	return f.find(func(a *Account) bool { return a.Username == username })
 }
 
 func (f *fakeUsers) FindByID(_ context.Context, id uuid.UUID) (*Account, error) {
@@ -62,15 +59,6 @@ func (f *fakeUsers) UpdatePassword(_ context.Context, id uuid.UUID, hash string)
 func (f *fakeUsers) TouchLastLogin(context.Context, uuid.UUID, time.Time) error { return nil }
 
 type fakeSchools map[uuid.UUID]*School
-
-func (f fakeSchools) FindByCode(_ context.Context, code string) (*School, error) {
-	for _, s := range f {
-		if s.Code == code {
-			return s, nil
-		}
-	}
-	return nil, ErrSchoolNotFound
-}
 
 func (f fakeSchools) FindByID(_ context.Context, id uuid.UUID) (*School, error) {
 	if s, ok := f[id]; ok {
@@ -155,19 +143,24 @@ func TestLogin_ByEmailStartsFromDefaultRole(t *testing.T) {
 	assert.Equal(t, f.school.ID, *id.SchoolID)
 }
 
-func TestLogin_ByUsernameAndSchoolCode(t *testing.T) {
+func TestLogin_ByGlobalUsernameWithoutSchoolCode(t *testing.T) {
 	f := newFixture(t)
-	_, err := f.svc.Login(context.Background(), LoginRequest{Login: "guru01", SchoolCode: "SMAN1", Password: f.password})
+	res, err := f.svc.Login(context.Background(), LoginRequest{Login: " guru01 ", Password: f.password})
 	require.NoError(t, err)
+	assert.Equal(t, f.teacher.ID, res.User.ID)
 
-	// Tanpa school_code username dicari di antara user platform → tidak ditemukan.
-	_, err = f.svc.Login(context.Background(), LoginRequest{Login: "guru01", Password: f.password})
+	// Siswa login dengan NISN (username global).
+	hash, _ := bcrypt.GenerateFromPassword([]byte(f.password), bcrypt.MinCost)
+	student := &Account{ID: uuid.New(), SchoolID: &f.school.ID, Username: "0012345678", PasswordHash: string(hash), IsActive: true}
+	studentRole := AccountRole{ID: uuid.New(), Code: identity.RoleStudent, IsDefault: true, IsActive: true}
+	f.users.accounts[student.ID] = student
+	f.users.roles[student.ID] = []AccountRole{studentRole}
+	res, err = f.svc.Login(context.Background(), LoginRequest{Login: "0012345678", Password: f.password})
+	require.NoError(t, err)
+	assert.Equal(t, identity.RoleStudent, res.ActiveRole.Code)
+
+	_, err = f.svc.Login(context.Background(), LoginRequest{Login: "9999999999", Password: f.password})
 	appErr := requireCode(t, err, apperror.CodeUnauthorized)
-	assert.Equal(t, msgInvalidCredentials, appErr.Message)
-
-	// Kode sekolah tidak dikenal → pesan tetap generik.
-	_, err = f.svc.Login(context.Background(), LoginRequest{Login: "guru01", SchoolCode: "entah", Password: f.password})
-	appErr = requireCode(t, err, apperror.CodeUnauthorized)
 	assert.Equal(t, msgInvalidCredentials, appErr.Message)
 }
 

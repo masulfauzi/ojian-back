@@ -6,12 +6,11 @@ import (
 	"github.com/google/uuid"
 )
 
-// LoginRequest: bila `login` berisi '@' dianggap email; selain itu username. Username dicari
-// di sekolah `school_code`, atau di antara pengguna platform bila school_code kosong.
+// LoginRequest: bila `login` berisi '@' dianggap email (admin); selain itu username yang unik
+// global (NISN untuk siswa, NIP atau nama login lain untuk guru).
 type LoginRequest struct {
-	Login      string `json:"login" validate:"required,max=255" example:"admin@example.com"`
-	Password   string `json:"password" validate:"required,max=72" example:"rahasia123"`
-	SchoolCode string `json:"school_code" validate:"omitempty,max=30" example:"sman1-jkt"`
+	Login    string `json:"login" validate:"required,max=255" example:"admin@example.com"`
+	Password string `json:"password" validate:"required,max=72" example:"rahasia123"`
 }
 
 type RefreshRequest struct {
