@@ -59,7 +59,7 @@ func Logger(logger *slog.Logger) fiber.Handler {
 			slog.String("method", c.Method()),
 			slog.String("path", c.Path()),
 			slog.Int("status", status),
-			slog.Duration("duration", time.Since(start)),
+			slog.Float64("duration_ms", float64(time.Since(start).Microseconds())/1000),
 			slog.String("request_id", RequestID(c)),
 			slog.String("ip", c.IP()),
 		)
