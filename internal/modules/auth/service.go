@@ -3,6 +3,7 @@ package auth
 import (
 	"context"
 	"errors"
+	"regexp"
 	"strings"
 	"time"
 
@@ -68,6 +69,15 @@ type SchoolFinder interface {
 	FindByID(ctx context.Context, id uuid.UUID) (*School, error)
 }
 
+// SchoolRegistrar adalah kebutuhan modul auth untuk pendaftaran mandiri sekolah. Implementasinya
+// (di internal/app) membuat sekolah dan admin sekolahnya dalam satu transaksi, dengan validasi
+// milik modul school dan user. Error yang dikembalikan sudah berupa *apperror.Error.
+type SchoolRegistrar interface {
+	NPSNRegistered(ctx context.Context, npsn string) (bool, error)
+	// RegisterSchool mengembalikan ID user admin sekolah yang dibuat.
+	RegisterSchool(ctx context.Context, req RegisterSchoolRequest) (uuid.UUID, error)
+}
+
 // AccessProvider menyediakan menu sidebar dan hak akses per role.
 type AccessProvider interface {
 	MenuTree(ctx context.Context, roleID uuid.UUID) ([]SidebarMenu, error)
@@ -76,11 +86,15 @@ type AccessProvider interface {
 
 const msgInvalidCredentials = "Login atau password salah"
 
+// npsnPattern: Nomor Pokok Sekolah Nasional, 8 digit.
+var npsnPattern = regexp.MustCompile(`^[0-9]{8}$`)
+
 // Service berisi logika autentikasi. Tidak mengenal Fiber maupun GORM.
 type Service struct {
 	users      UserFinder
 	schools    SchoolFinder
 	access     AccessProvider
+	registrar  SchoolRegistrar
 	tokens     *TokenManager
 	bcryptCost int
 	now        func() time.Time
@@ -88,10 +102,11 @@ type Service struct {
 	dummyHash []byte
 }
 
-func NewService(users UserFinder, schools SchoolFinder, access AccessProvider, tokens *TokenManager, bcryptCost int) *Service {
+func NewService(users UserFinder, schools SchoolFinder, access AccessProvider, registrar SchoolRegistrar,
+	tokens *TokenManager, bcryptCost int) *Service {
 	dummy, _ := bcrypt.GenerateFromPassword([]byte("dummy-password-for-timing"), bcryptCost)
 	return &Service{
-		users: users, schools: schools, access: access, tokens: tokens,
+		users: users, schools: schools, access: access, registrar: registrar, tokens: tokens,
 		bcryptCost: bcryptCost, now: time.Now, dummyHash: dummy,
 	}
 }
@@ -127,6 +142,52 @@ func (s *Service) Login(ctx context.Context, req LoginRequest) (*AuthResponse, e
 		return nil, apperror.Internal(err)
 	}
 	account.LastLoginAt = &now
+	return s.issue(sess, role, false)
+}
+
+// CheckNPSN memeriksa apakah NPSN sudah terdaftar (dipakai form registrasi sebelum submit).
+func (s *Service) CheckNPSN(ctx context.Context, npsn string) (*NPSNCheckResponse, error) {
+	npsn = strings.TrimSpace(npsn)
+	if !npsnPattern.MatchString(npsn) {
+		return nil, apperror.Validation([]apperror.FieldError{{Field: "npsn", Message: "harus 8 digit angka"}})
+	}
+	registered, err := s.registrar.NPSNRegistered(ctx, npsn)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	return &NPSNCheckResponse{NPSN: npsn, Registered: registered}, nil
+}
+
+// RegisterSchool mendaftarkan sekolah baru beserta admin sekolahnya (satu NPSN hanya sekali),
+// lalu langsung login sebagai admin sekolah tersebut.
+func (s *Service) RegisterSchool(ctx context.Context, req RegisterSchoolRequest) (*AuthResponse, error) {
+	req.NPSN = strings.TrimSpace(req.NPSN)
+	registered, err := s.registrar.NPSNRegistered(ctx, req.NPSN)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	if registered {
+		return nil, apperror.Conflict("NPSN sudah terdaftar. Hubungi admin sekolah Anda atau administrator platform")
+	}
+
+	userID, err := s.registrar.RegisterSchool(ctx, req)
+	if err != nil {
+		if _, ok := apperror.As(err); ok {
+			return nil, err
+		}
+		return nil, apperror.Internal(err)
+	}
+
+	sess, err := s.load(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	now := s.now()
+	if err := s.users.TouchLastLogin(ctx, userID, now); err != nil {
+		return nil, apperror.Internal(err)
+	}
+	sess.account.LastLoginAt = &now
+	role, _ := pickRole(sess.roles, nil)
 	return s.issue(sess, role, false)
 }
 

@@ -12,12 +12,26 @@ import (
 const (
 	loginRateLimitMax    = 10
 	loginRateLimitWindow = time.Minute
+
+	registerRateLimitMax    = 5
+	registerRateLimitWindow = time.Hour
+
+	npsnCheckRateLimitMax    = 30
+	npsnCheckRateLimitWindow = time.Minute
 )
 
 func (m *Module) RegisterRoutes(router fiber.Router) {
 	auth := router.Group("/auth")
-	auth.Post("/login", loginRateLimiter(), m.handler.Login)
+	auth.Post("/login", rateLimiter(loginRateLimitMax, loginRateLimitWindow, "Terlalu banyak percobaan login, coba lagi nanti"), m.handler.Login)
 	auth.Post("/refresh", m.handler.Refresh)
+
+	// Registrasi mandiri sekolah (publik).
+	auth.Get("/register-school/npsn/:npsn",
+		rateLimiter(npsnCheckRateLimitMax, npsnCheckRateLimitWindow, "Terlalu banyak permintaan, coba lagi nanti"),
+		m.handler.CheckNPSN)
+	auth.Post("/register-school",
+		rateLimiter(registerRateLimitMax, registerRateLimitWindow, "Terlalu banyak percobaan registrasi, coba lagi nanti"),
+		m.handler.RegisterSchool)
 
 	authed := m.guard.Authenticated()
 	auth.Get("/me", authed, m.handler.Me)
@@ -27,14 +41,15 @@ func (m *Module) RegisterRoutes(router fiber.Router) {
 	auth.Post("/change-password", authed, m.handler.ChangePassword)
 }
 
-// loginRateLimiter membatasi percobaan login per IP (penyimpanan in-memory per instance).
-func loginRateLimiter() fiber.Handler {
+// rateLimiter membatasi jumlah permintaan per IP dalam satu jendela waktu
+// (penyimpanan in-memory per instance).
+func rateLimiter(max int, window time.Duration, message string) fiber.Handler {
 	return limiter.New(limiter.Config{
-		Max:          loginRateLimitMax,
-		Expiration:   loginRateLimitWindow,
+		Max:          max,
+		Expiration:   window,
 		KeyGenerator: func(c *fiber.Ctx) string { return c.IP() },
 		LimitReached: func(c *fiber.Ctx) error {
-			return apperror.TooManyRequests("Terlalu banyak percobaan login, coba lagi nanti")
+			return apperror.TooManyRequests(message)
 		},
 	})
 }

@@ -7,6 +7,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/USERNAME/exam-api/internal/database"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
 	"github.com/USERNAME/exam-api/internal/modules/role"
 	"github.com/USERNAME/exam-api/internal/modules/school"
@@ -220,4 +221,52 @@ func toSidebar(menus []role.SidebarMenu) []auth.SidebarMenu {
 		out = append(out, node)
 	}
 	return out
+}
+
+// schoolRegistrar memenuhi auth.SchoolRegistrar: membuat sekolah (modul school) dan admin
+// sekolahnya (modul user) dalam satu transaksi, sehingga tidak ada sekolah tanpa admin.
+type schoolRegistrar struct {
+	tx      database.Transactor
+	schools *school.Service
+	users   *user.Service
+}
+
+func (a schoolRegistrar) NPSNRegistered(ctx context.Context, npsn string) (bool, error) {
+	return a.schools.NPSNRegistered(ctx, npsn)
+}
+
+func (a schoolRegistrar) RegisterSchool(ctx context.Context, req auth.RegisterSchoolRequest) (uuid.UUID, error) {
+	var adminID uuid.UUID
+	err := a.tx.Do(ctx, func(ctx context.Context) error {
+		sc, err := a.schools.Register(ctx, school.SchoolRequest{
+			// Kode sekolah memakai NPSN (unik); bisa diubah super admin kemudian.
+			Code:           req.NPSN,
+			NPSN:           req.NPSN,
+			Name:           req.SchoolName,
+			EducationLevel: req.EducationLevel,
+			Ownership:      req.Ownership,
+			Address:        req.Address,
+			City:           req.City,
+			Province:       req.Province,
+			PostalCode:     req.PostalCode,
+			Phone:          req.SchoolPhone,
+			Email:          req.SchoolEmail,
+		})
+		if err != nil {
+			return err
+		}
+		admin, err := a.users.RegisterSchoolAdmin(ctx, sc.ID, user.RegisterAdminInput{
+			Name:     req.AdminName,
+			Username: req.AdminUsername,
+			Email:    req.AdminEmail,
+			Phone:    req.AdminPhone,
+			Password: req.Password,
+		})
+		if err != nil {
+			return err
+		}
+		adminID = admin.ID
+		return nil
+	})
+	return adminID, err
 }

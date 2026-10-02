@@ -89,3 +89,30 @@ type SidebarMenu struct {
 	SortOrder int           `json:"sort_order" example:"20"`
 	Children  []SidebarMenu `json:"children,omitempty"`
 }
+
+// RegisterSchoolRequest adalah form pendaftaran mandiri sekolah beserta akun admin sekolahnya.
+// Satu NPSN hanya dapat didaftarkan satu kali.
+type RegisterSchoolRequest struct {
+	NPSN           string `json:"npsn" validate:"required,len=8,numeric" example:"20100001"`
+	SchoolName     string `json:"school_name" validate:"required,min=3,max=200" example:"SMA Negeri 1 Jakarta"`
+	EducationLevel string `json:"education_level" validate:"required,oneof=SD SMP SMA SMK MI MTS MA LAINNYA" example:"SMA"`
+	Ownership      string `json:"ownership" validate:"omitempty,oneof=negeri swasta" example:"negeri"`
+	Address        string `json:"address" validate:"omitempty,max=1000" example:"Jl. Budi Utomo No. 7"`
+	City           string `json:"city" validate:"omitempty,max=100" example:"Jakarta Pusat"`
+	Province       string `json:"province" validate:"omitempty,max=100" example:"DKI Jakarta"`
+	PostalCode     string `json:"postal_code" validate:"omitempty,max=10" example:"10710"`
+	SchoolPhone    string `json:"school_phone" validate:"omitempty,max=30" example:"021-3456789"`
+	SchoolEmail    string `json:"school_email" validate:"omitempty,email,max=255" example:"info@sman1jkt.sch.id"`
+
+	AdminName     string `json:"admin_name" validate:"required,min=2,max=150" example:"Budi Santoso"`
+	AdminUsername string `json:"admin_username" validate:"required,min=3,max=50" example:"admin.sman1jkt"`
+	AdminEmail    string `json:"admin_email" validate:"required,email,max=255" example:"admin@sman1jkt.sch.id"`
+	AdminPhone    string `json:"admin_phone" validate:"omitempty,max=30" example:"081234567890"`
+	Password      string `json:"password" validate:"required,password" example:"rahasia123"`
+}
+
+// NPSNCheckResponse adalah hasil pengecekan apakah NPSN sudah terdaftar.
+type NPSNCheckResponse struct {
+	NPSN       string `json:"npsn" example:"20100001"`
+	Registered bool   `json:"registered" example:"false"`
+}

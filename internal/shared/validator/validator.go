@@ -90,6 +90,15 @@ func message(fe validator.FieldError) string {
 			return fmt.Sprintf("maksimal %s karakter", fe.Param())
 		}
 		return "maksimal " + fe.Param()
+	case "len":
+		if fe.Kind() == reflect.String {
+			return fmt.Sprintf("harus %s karakter", fe.Param())
+		}
+		return "panjang harus " + fe.Param()
+	case "numeric":
+		return "harus berupa angka"
+	case "url":
+		return "harus berupa URL yang valid"
 	case "oneof":
 		return "harus salah satu dari: " + strings.ReplaceAll(fe.Param(), " ", ", ")
 	case "uuid", "uuid4":

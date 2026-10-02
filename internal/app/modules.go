@@ -5,6 +5,7 @@ import (
 	"gorm.io/gorm"
 
 	"github.com/USERNAME/exam-api/internal/config"
+	"github.com/USERNAME/exam-api/internal/database"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
 	"github.com/USERNAME/exam-api/internal/modules/menu"
 	"github.com/USERNAME/exam-api/internal/modules/role"
@@ -44,6 +45,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB) {
 		authUserFinder{users: userRepo, roles: roleRepo},
 		authSchoolFinder{repo: schoolRepo},
 		authAccessProvider{access: access},
+		schoolRegistrar{tx: database.NewTransactor(db), schools: schoolService, users: userService},
 		tokens,
 		cfg.BcryptCost,
 	)

@@ -75,18 +75,48 @@ func (fakeAccess) Permissions(context.Context, uuid.UUID) (map[string]Permission
 	return map[string]Permission{}, nil
 }
 
+// fakeRegistrar mensimulasikan pembuatan sekolah + admin; admin baru ditambahkan ke fakeUsers.
+type fakeRegistrar struct {
+	users      *fakeUsers
+	schools    fakeSchools
+	registered map[string]bool
+	err        error
+	adminRole  AccountRole
+}
+
+func (r *fakeRegistrar) NPSNRegistered(_ context.Context, npsn string) (bool, error) {
+	return r.registered[npsn], nil
+}
+
+func (r *fakeRegistrar) RegisterSchool(_ context.Context, req RegisterSchoolRequest) (uuid.UUID, error) {
+	if r.err != nil {
+		return uuid.Nil, r.err
+	}
+	sc := &School{ID: uuid.New(), Code: req.NPSN, Name: req.SchoolName, IsActive: true}
+	r.schools[sc.ID] = sc
+	hash, _ := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.MinCost)
+	email := req.AdminEmail
+	acc := &Account{ID: uuid.New(), SchoolID: &sc.ID, Name: req.AdminName, Username: req.AdminUsername,
+		Email: &email, PasswordHash: string(hash), IsActive: true}
+	r.users.accounts[acc.ID] = acc
+	r.users.roles[acc.ID] = []AccountRole{r.adminRole}
+	r.registered[req.NPSN] = true
+	return acc.ID, nil
+}
+
 // ---- fixture ----
 
 type fixture struct {
-	svc      *Service
-	tokens   *TokenManager
-	users    *fakeUsers
-	schools  fakeSchools
-	school   *School
-	teacher  *Account
-	roleT    AccountRole // teacher (default)
-	roleWK   AccountRole // wali_kelas
-	password string
+	svc       *Service
+	tokens    *TokenManager
+	users     *fakeUsers
+	registrar *fakeRegistrar
+	schools   fakeSchools
+	school    *School
+	teacher   *Account
+	roleT     AccountRole // teacher (default)
+	roleWK    AccountRole // wali_kelas
+	password  string
 }
 
 func newFixture(t *testing.T) *fixture {
@@ -108,7 +138,9 @@ func newFixture(t *testing.T) *fixture {
 		passwordSets: map[uuid.UUID]string{},
 	}
 	f.tokens = NewTokenManager(testSecret, 15*time.Minute, 24*time.Hour)
-	f.svc = NewService(f.users, f.schools, fakeAccess{}, f.tokens, bcrypt.MinCost)
+	f.registrar = &fakeRegistrar{users: f.users, schools: f.schools, registered: map[string]bool{"20100001": true},
+		adminRole: AccountRole{ID: uuid.New(), Code: identity.RoleSchoolAdmin, Name: "Admin Sekolah", IsDefault: true, IsActive: true}}
+	f.svc = NewService(f.users, f.schools, fakeAccess{}, f.registrar, f.tokens, bcrypt.MinCost)
 	return f
 }
 
@@ -330,4 +362,68 @@ func TestChangePassword(t *testing.T) {
 
 	require.NoError(t, f.svc.ChangePassword(ctx, f.actor(f.roleT.ID), ChangePasswordRequest{OldPassword: f.password, NewPassword: "baru123456"}))
 	assert.NoError(t, bcrypt.CompareHashAndPassword([]byte(f.users.passwordSets[f.teacher.ID]), []byte("baru123456")))
+}
+
+// ---- registrasi sekolah ----
+
+func validRegistration() RegisterSchoolRequest {
+	return RegisterSchoolRequest{
+		NPSN: "20100002", SchoolName: "SMA Negeri 2", EducationLevel: "SMA",
+		AdminName: "Admin SMAN 2", AdminUsername: "admin.sman2", AdminEmail: "admin@sman2.sch.id", Password: "rahasia123",
+	}
+}
+
+func TestCheckNPSN(t *testing.T) {
+	f := newFixture(t)
+	ctx := context.Background()
+
+	res, err := f.svc.CheckNPSN(ctx, "20100001")
+	require.NoError(t, err)
+	assert.True(t, res.Registered)
+
+	res, err = f.svc.CheckNPSN(ctx, " 20100002 ")
+	require.NoError(t, err)
+	assert.False(t, res.Registered)
+	assert.Equal(t, "20100002", res.NPSN)
+
+	_, err = f.svc.CheckNPSN(ctx, "123")
+	requireCode(t, err, apperror.CodeValidation)
+}
+
+func TestRegisterSchool_LogsInAsSchoolAdmin(t *testing.T) {
+	f := newFixture(t)
+	res, err := f.svc.RegisterSchool(context.Background(), validRegistration())
+	require.NoError(t, err)
+	assert.Equal(t, identity.RoleSchoolAdmin, res.ActiveRole.Code)
+	require.NotNil(t, res.User.School)
+	assert.Equal(t, "20100002", res.User.School.Code)
+	assert.NotNil(t, res.User.LastLoginAt)
+
+	id, err := f.tokens.VerifyAccessToken(res.AccessToken)
+	require.NoError(t, err)
+	assert.Equal(t, res.User.ID, id.UserID)
+	assert.Equal(t, res.User.School.ID, *id.SchoolID)
+}
+
+func TestRegisterSchool_NPSNOnlyOnce(t *testing.T) {
+	f := newFixture(t)
+	req := validRegistration()
+	req.NPSN = "20100001" // sudah terdaftar
+	_, err := f.svc.RegisterSchool(context.Background(), req)
+	requireCode(t, err, apperror.CodeConflict)
+
+	// Pendaftaran kedua untuk NPSN yang sama juga ditolak.
+	f = newFixture(t)
+	_, err = f.svc.RegisterSchool(context.Background(), validRegistration())
+	require.NoError(t, err)
+	_, err = f.svc.RegisterSchool(context.Background(), validRegistration())
+	requireCode(t, err, apperror.CodeConflict)
+}
+
+func TestRegisterSchool_PropagatesValidationFromRegistrar(t *testing.T) {
+	f := newFixture(t)
+	f.registrar.err = apperror.Conflict("Username sudah digunakan")
+	_, err := f.svc.RegisterSchool(context.Background(), validRegistration())
+	appErr := requireCode(t, err, apperror.CodeConflict)
+	assert.Equal(t, "Username sudah digunakan", appErr.Message)
 }

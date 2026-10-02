@@ -44,6 +44,50 @@ func (h *Handler) Login(c *fiber.Ctx) error {
 	return response.OK(c, "Login berhasil", res)
 }
 
+// CheckNPSN godoc
+//
+//	@Summary		Cek NPSN
+//	@Description	Memeriksa apakah NPSN sudah didaftarkan. Dipakai form registrasi sekolah sebelum submit. Dibatasi 30 permintaan per menit per IP.
+//	@Tags			Registrasi Sekolah
+//	@Produce		json
+//	@Param			npsn	path		string	true	"NPSN (8 digit)"
+//	@Success		200		{object}	response.SuccessBody{data=NPSNCheckResponse}
+//	@Failure		400		{object}	response.ErrorBody
+//	@Failure		429		{object}	response.ErrorBody
+//	@Router			/auth/register-school/npsn/{npsn} [get]
+func (h *Handler) CheckNPSN(c *fiber.Ctx) error {
+	res, err := h.service.CheckNPSN(c.UserContext(), c.Params("npsn"))
+	if err != nil {
+		return err
+	}
+	return response.OK(c, "OK", res)
+}
+
+// RegisterSchool godoc
+//
+//	@Summary		Registrasi sekolah
+//	@Description	Mendaftarkan sekolah baru beserta akun admin sekolahnya. Satu NPSN hanya dapat didaftarkan sekali. Sekolah langsung aktif dan response berisi token login admin sekolah. Dibatasi 5 permintaan per jam per IP.
+//	@Tags			Registrasi Sekolah
+//	@Accept			json
+//	@Produce		json
+//	@Param			body	body		RegisterSchoolRequest	true	"Data sekolah dan admin"
+//	@Success		201		{object}	response.SuccessBody{data=AuthResponse}
+//	@Failure		400		{object}	response.ErrorBody
+//	@Failure		409		{object}	response.ErrorBody
+//	@Failure		429		{object}	response.ErrorBody
+//	@Router			/auth/register-school [post]
+func (h *Handler) RegisterSchool(c *fiber.Ctx) error {
+	var req RegisterSchoolRequest
+	if err := h.validate.BindBody(c, &req); err != nil {
+		return err
+	}
+	res, err := h.service.RegisterSchool(c.UserContext(), req)
+	if err != nil {
+		return err
+	}
+	return response.Created(c, "Registrasi sekolah berhasil", res)
+}
+
 // Refresh godoc
 //
 //	@Summary		Refresh token
