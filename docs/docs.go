@@ -334,6 +334,123 @@ const docTemplate = `{
                 }
             }
         },
+        "/auth/register-school": {
+            "post": {
+                "description": "Mendaftarkan sekolah baru beserta akun admin sekolahnya. Satu NPSN hanya dapat didaftarkan sekali. Sekolah langsung aktif dan response berisi token login admin sekolah. Dibatasi 5 permintaan per jam per IP.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Registrasi Sekolah"
+                ],
+                "summary": "Registrasi sekolah",
+                "parameters": [
+                    {
+                        "description": "Data sekolah dan admin",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_auth.RegisterSchoolRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_auth.AuthResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/auth/register-school/npsn/{npsn}": {
+            "get": {
+                "description": "Memeriksa apakah NPSN sudah didaftarkan. Dipakai form registrasi sekolah sebelum submit. Dibatasi 30 permintaan per menit per IP.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Registrasi Sekolah"
+                ],
+                "summary": "Cek NPSN",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "NPSN (8 digit)",
+                        "name": "npsn",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_auth.NPSNCheckResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/auth/switch-role": {
             "post": {
                 "security": [
@@ -2281,6 +2398,19 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_modules_auth.NPSNCheckResponse": {
+            "type": "object",
+            "properties": {
+                "npsn": {
+                    "type": "string",
+                    "example": "20100001"
+                },
+                "registered": {
+                    "type": "boolean",
+                    "example": false
+                }
+            }
+        },
         "internal_modules_auth.Permission": {
             "type": "object",
             "properties": {
@@ -2311,6 +2441,108 @@ const docTemplate = `{
                 "refresh_token": {
                     "type": "string",
                     "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                }
+            }
+        },
+        "internal_modules_auth.RegisterSchoolRequest": {
+            "type": "object",
+            "required": [
+                "admin_email",
+                "admin_name",
+                "admin_username",
+                "education_level",
+                "npsn",
+                "password",
+                "school_name"
+            ],
+            "properties": {
+                "address": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Jl. Budi Utomo No. 7"
+                },
+                "admin_email": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "admin@sman1jkt.sch.id"
+                },
+                "admin_name": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2,
+                    "example": "Budi Santoso"
+                },
+                "admin_phone": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "example": "081234567890"
+                },
+                "admin_username": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 3,
+                    "example": "admin.sman1jkt"
+                },
+                "city": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Jakarta Pusat"
+                },
+                "education_level": {
+                    "type": "string",
+                    "enum": [
+                        "SD",
+                        "SMP",
+                        "SMA",
+                        "SMK",
+                        "MI",
+                        "MTS",
+                        "MA",
+                        "LAINNYA"
+                    ],
+                    "example": "SMA"
+                },
+                "npsn": {
+                    "type": "string",
+                    "example": "20100001"
+                },
+                "ownership": {
+                    "type": "string",
+                    "enum": [
+                        "negeri",
+                        "swasta"
+                    ],
+                    "example": "negeri"
+                },
+                "password": {
+                    "type": "string",
+                    "example": "rahasia123"
+                },
+                "postal_code": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "example": "10710"
+                },
+                "province": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "DKI Jakarta"
+                },
+                "school_email": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "info@sman1jkt.sch.id"
+                },
+                "school_name": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3,
+                    "example": "SMA Negeri 1 Jakarta"
+                },
+                "school_phone": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "example": "021-3456789"
                 }
             }
         },

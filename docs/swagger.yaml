@@ -110,6 +110,15 @@ definitions:
     - login
     - password
     type: object
+  internal_modules_auth.NPSNCheckResponse:
+    properties:
+      npsn:
+        example: "20100001"
+        type: string
+      registered:
+        example: false
+        type: boolean
+    type: object
   internal_modules_auth.Permission:
     properties:
       can_create:
@@ -132,6 +141,88 @@ definitions:
         type: string
     required:
     - refresh_token
+    type: object
+  internal_modules_auth.RegisterSchoolRequest:
+    properties:
+      address:
+        example: Jl. Budi Utomo No. 7
+        maxLength: 1000
+        type: string
+      admin_email:
+        example: admin@sman1jkt.sch.id
+        maxLength: 255
+        type: string
+      admin_name:
+        example: Budi Santoso
+        maxLength: 150
+        minLength: 2
+        type: string
+      admin_phone:
+        example: "081234567890"
+        maxLength: 30
+        type: string
+      admin_username:
+        example: admin.sman1jkt
+        maxLength: 50
+        minLength: 3
+        type: string
+      city:
+        example: Jakarta Pusat
+        maxLength: 100
+        type: string
+      education_level:
+        enum:
+        - SD
+        - SMP
+        - SMA
+        - SMK
+        - MI
+        - MTS
+        - MA
+        - LAINNYA
+        example: SMA
+        type: string
+      npsn:
+        example: "20100001"
+        type: string
+      ownership:
+        enum:
+        - negeri
+        - swasta
+        example: negeri
+        type: string
+      password:
+        example: rahasia123
+        type: string
+      postal_code:
+        example: "10710"
+        maxLength: 10
+        type: string
+      province:
+        example: DKI Jakarta
+        maxLength: 100
+        type: string
+      school_email:
+        example: info@sman1jkt.sch.id
+        maxLength: 255
+        type: string
+      school_name:
+        example: SMA Negeri 1 Jakarta
+        maxLength: 200
+        minLength: 3
+        type: string
+      school_phone:
+        example: 021-3456789
+        maxLength: 30
+        type: string
+    required:
+    - admin_email
+    - admin_name
+    - admin_username
+    - education_level
+    - npsn
+    - password
+    - school_name
     type: object
   internal_modules_auth.RoleResponse:
     properties:
@@ -944,6 +1035,80 @@ paths:
       summary: Refresh token
       tags:
       - Auth
+  /auth/register-school:
+    post:
+      consumes:
+      - application/json
+      description: Mendaftarkan sekolah baru beserta akun admin sekolahnya. Satu NPSN
+        hanya dapat didaftarkan sekali. Sekolah langsung aktif dan response berisi
+        token login admin sekolah. Dibatasi 5 permintaan per jam per IP.
+      parameters:
+      - description: Data sekolah dan admin
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_auth.RegisterSchoolRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_auth.AuthResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      summary: Registrasi sekolah
+      tags:
+      - Registrasi Sekolah
+  /auth/register-school/npsn/{npsn}:
+    get:
+      description: Memeriksa apakah NPSN sudah didaftarkan. Dipakai form registrasi
+        sekolah sebelum submit. Dibatasi 30 permintaan per menit per IP.
+      parameters:
+      - description: NPSN (8 digit)
+        in: path
+        name: npsn
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_auth.NPSNCheckResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      summary: Cek NPSN
+      tags:
+      - Registrasi Sekolah
   /auth/switch-role:
     post:
       consumes:
