@@ -23,6 +23,15 @@ type CreateUserRequest struct {
 	DefaultRoleID *uuid.UUID `json:"default_role_id" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 }
 
+// RegisterAdminInput adalah data admin sekolah dari pendaftaran mandiri sekolah.
+type RegisterAdminInput struct {
+	Name     string
+	Username string
+	Email    string
+	Phone    string
+	Password string
+}
+
 // UpdateUserRequest dipakai oleh PUT sehingga field wajib selalu dikirim.
 type UpdateUserRequest struct {
 	SchoolID      *uuid.UUID  `json:"school_id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`

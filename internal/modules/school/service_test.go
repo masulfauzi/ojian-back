@@ -161,3 +161,23 @@ func TestDelete_RejectedWhenSchoolHasUsers(t *testing.T) {
 	users[s.ID] = 0
 	require.NoError(t, svc.Delete(context.Background(), platform, s.ID))
 }
+
+func TestRegisterAndNPSNRegistered(t *testing.T) {
+	svc, _, _ := newService()
+	ctx := context.Background()
+
+	registered, err := svc.NPSNRegistered(ctx, "20100001")
+	require.NoError(t, err)
+	assert.False(t, registered)
+
+	res, err := svc.Register(ctx, SchoolRequest{Code: "20100001", NPSN: "20100001", Name: "SMAN 1", EducationLevel: "SMA"})
+	require.NoError(t, err)
+	assert.True(t, res.IsActive, "sekolah hasil registrasi langsung aktif")
+
+	registered, err = svc.NPSNRegistered(ctx, " 20100001 ")
+	require.NoError(t, err)
+	assert.True(t, registered)
+
+	_, err = svc.Register(ctx, SchoolRequest{Code: "lain-kode", NPSN: "20100001", Name: "Duplikat", EducationLevel: "SMA"})
+	requireCode(t, err, apperror.CodeConflict)
+}

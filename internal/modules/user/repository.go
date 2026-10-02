@@ -9,6 +9,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
+	"github.com/USERNAME/exam-api/internal/database"
 	"github.com/USERNAME/exam-api/internal/shared/pagination"
 )
 
@@ -61,11 +62,16 @@ func NewRepository(db *gorm.DB) Repository {
 	return &gormRepository{db: db}
 }
 
+// conn memakai transaksi dari context bila ada (lihat database.Transactor).
+func (r *gormRepository) conn(ctx context.Context) *gorm.DB {
+	return database.Conn(ctx, r.db)
+}
+
 func (r *gormRepository) CreateWithRoles(ctx context.Context, u *User, roles []UserRole) error {
 	if u.ID == uuid.Nil {
 		u.ID = uuid.New()
 	}
-	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := r.conn(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Create(u).Error; err != nil {
 			return err
 		}
@@ -79,34 +85,34 @@ func (r *gormRepository) CreateWithRoles(ctx context.Context, u *User, roles []U
 
 func (r *gormRepository) FindByID(ctx context.Context, id uuid.UUID) (*User, error) {
 	var u User
-	err := r.db.WithContext(ctx).First(&u, "id = ?", id).Error
+	err := r.conn(ctx).First(&u, "id = ?", id).Error
 	return one(&u, err)
 }
 
 func (r *gormRepository) FindByEmail(ctx context.Context, email string) (*User, error) {
 	var u User
-	err := r.db.WithContext(ctx).First(&u, "email = ?", email).Error
+	err := r.conn(ctx).First(&u, "email = ?", email).Error
 	return one(&u, err)
 }
 
 func (r *gormRepository) FindByUsername(ctx context.Context, username string) (*User, error) {
 	var u User
-	err := r.db.WithContext(ctx).First(&u, "lower(username) = ?", strings.ToLower(username)).Error
+	err := r.conn(ctx).First(&u, "lower(username) = ?", strings.ToLower(username)).Error
 	return one(&u, err)
 }
 
 func (r *gormRepository) EmailExists(ctx context.Context, email string, excludeID uuid.UUID) (bool, error) {
-	q := r.db.WithContext(ctx).Model(&User{}).Where("email = ?", email)
+	q := r.conn(ctx).Model(&User{}).Where("email = ?", email)
 	return count(q, excludeID)
 }
 
 func (r *gormRepository) UsernameExists(ctx context.Context, username string, excludeID uuid.UUID) (bool, error) {
-	q := r.db.WithContext(ctx).Model(&User{}).Where("lower(username) = ?", strings.ToLower(username))
+	q := r.conn(ctx).Model(&User{}).Where("lower(username) = ?", strings.ToLower(username))
 	return count(q, excludeID)
 }
 
 func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]User, int64, error) {
-	q := r.db.WithContext(ctx).Model(&User{})
+	q := r.conn(ctx).Model(&User{})
 	if !f.AllSchools {
 		q = scopeSchool(q, f.SchoolID)
 	}
@@ -134,7 +140,7 @@ func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]User, int64,
 }
 
 func (r *gormRepository) UpdateWithRoles(ctx context.Context, u *User, roles []UserRole) error {
-	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err := r.conn(ctx).Transaction(func(tx *gorm.DB) error {
 		u.UpdatedAt = time.Now()
 		res := tx.Model(u).
 			Select("school_id", "name", "username", "email", "phone", "avatar_url", "is_active", "updated_at").
@@ -157,7 +163,7 @@ func (r *gormRepository) UpdateWithRoles(ctx context.Context, u *User, roles []U
 }
 
 func (r *gormRepository) UpdatePassword(ctx context.Context, id uuid.UUID, passwordHash string) error {
-	res := r.db.WithContext(ctx).Model(&User{}).Where("id = ?", id).Updates(map[string]any{
+	res := r.conn(ctx).Model(&User{}).Where("id = ?", id).Updates(map[string]any{
 		"password_hash":        passwordHash,
 		"must_change_password": false,
 		"updated_at":           time.Now(),
@@ -173,11 +179,11 @@ func (r *gormRepository) UpdatePassword(ctx context.Context, id uuid.UUID, passw
 
 func (r *gormRepository) TouchLastLogin(ctx context.Context, id uuid.UUID, at time.Time) error {
 	// UpdateColumn agar updated_at dari GORM tidak ikut berubah (trigger DB tetap berjalan).
-	return r.db.WithContext(ctx).Model(&User{}).Where("id = ?", id).UpdateColumn("last_login_at", at).Error
+	return r.conn(ctx).Model(&User{}).Where("id = ?", id).UpdateColumn("last_login_at", at).Error
 }
 
 func (r *gormRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	return r.conn(ctx).Transaction(func(tx *gorm.DB) error {
 		res := tx.Delete(&User{}, "id = ?", id)
 		if res.Error != nil {
 			return res.Error
@@ -195,20 +201,20 @@ func (r *gormRepository) RolesOf(ctx context.Context, userIDs []uuid.UUID) ([]Us
 	if len(userIDs) == 0 {
 		return roles, nil
 	}
-	err := r.db.WithContext(ctx).Where("user_id IN ?", userIDs).
+	err := r.conn(ctx).Where("user_id IN ?", userIDs).
 		Order("is_default DESC").Order("created_at").Find(&roles).Error
 	return roles, err
 }
 
 func (r *gormRepository) CountBySchool(ctx context.Context, schoolID uuid.UUID) (int64, error) {
 	var n int64
-	err := r.db.WithContext(ctx).Model(&User{}).Where("school_id = ?", schoolID).Count(&n).Error
+	err := r.conn(ctx).Model(&User{}).Where("school_id = ?", schoolID).Count(&n).Error
 	return n, err
 }
 
 func (r *gormRepository) CountActiveUsersWithRole(ctx context.Context, roleID uuid.UUID) (int64, error) {
 	var n int64
-	err := r.db.WithContext(ctx).Model(&User{}).
+	err := r.conn(ctx).Model(&User{}).
 		Where("is_active").
 		Where("EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = users.id AND ur.role_id = ?)", roleID).
 		Count(&n).Error

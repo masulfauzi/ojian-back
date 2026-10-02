@@ -353,3 +353,32 @@ func TestHasRole_UsesCacheAndIgnoresInactiveUsers(t *testing.T) {
 	ok, _ = f.svc.HasRole(ctx, u.ID, f.student.ID)
 	assert.False(t, ok, "user nonaktif tidak punya role aktif")
 }
+
+func TestRegisterSchoolAdmin(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+	newSchool := uuid.New()
+
+	res, err := f.svc.RegisterSchoolAdmin(ctx, newSchool, RegisterAdminInput{
+		Name: "Admin Baru", Username: "admin.baru", Email: "Admin@Baru.sch.id", Password: "rahasia123",
+	})
+	require.NoError(t, err)
+	assert.Equal(t, newSchool, *res.SchoolID)
+	assert.Equal(t, "admin@baru.sch.id", *res.Email)
+	assert.False(t, res.MustChangePassword, "password dipilih sendiri saat registrasi")
+	require.Len(t, res.Roles, 1)
+	assert.Equal(t, f.schoolAdmin.ID, res.Roles[0].ID)
+	assert.True(t, res.Roles[0].IsDefault)
+
+	// Username dan email tetap unik global.
+	_, err = f.svc.RegisterSchoolAdmin(ctx, uuid.New(), RegisterAdminInput{
+		Name: "Admin Lain", Username: "admin.baru", Email: "lain@sekolah.id", Password: "rahasia123",
+	})
+	requireCode(t, err, apperror.CodeConflict)
+
+	// Admin wajib punya email.
+	_, err = f.svc.RegisterSchoolAdmin(ctx, uuid.New(), RegisterAdminInput{
+		Name: "Admin Tanpa Email", Username: "admin.tanpa", Password: "rahasia123",
+	})
+	requireCode(t, err, apperror.CodeValidation)
+}

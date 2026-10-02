@@ -7,6 +7,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
+	"github.com/USERNAME/exam-api/internal/database"
 	"github.com/USERNAME/exam-api/internal/shared/pagination"
 )
 
@@ -45,11 +46,16 @@ func NewRepository(db *gorm.DB) Repository {
 	return &gormRepository{db: db}
 }
 
+// conn memakai transaksi dari context bila ada (lihat database.Transactor).
+func (r *gormRepository) conn(ctx context.Context) *gorm.DB {
+	return database.Conn(ctx, r.db)
+}
+
 func (r *gormRepository) Create(ctx context.Context, s *School) error {
 	if s.ID == uuid.Nil {
 		s.ID = uuid.New()
 	}
-	err := r.db.WithContext(ctx).Create(s).Error
+	err := r.conn(ctx).Create(s).Error
 	if errors.Is(err, gorm.ErrDuplicatedKey) {
 		return ErrDuplicate
 	}
@@ -58,13 +64,13 @@ func (r *gormRepository) Create(ctx context.Context, s *School) error {
 
 func (r *gormRepository) FindByID(ctx context.Context, id uuid.UUID) (*School, error) {
 	var s School
-	err := r.db.WithContext(ctx).First(&s, "id = ?", id).Error
+	err := r.conn(ctx).First(&s, "id = ?", id).Error
 	return one(&s, err)
 }
 
 func (r *gormRepository) FindByCode(ctx context.Context, code string) (*School, error) {
 	var s School
-	err := r.db.WithContext(ctx).First(&s, "code = ?", code).Error
+	err := r.conn(ctx).First(&s, "code = ?", code).Error
 	return one(&s, err)
 }
 
@@ -77,7 +83,7 @@ func (r *gormRepository) NPSNExists(ctx context.Context, npsn string, excludeID 
 }
 
 func (r *gormRepository) exists(ctx context.Context, cond string, value any, excludeID uuid.UUID) (bool, error) {
-	q := r.db.WithContext(ctx).Model(&School{}).Where(cond, value)
+	q := r.conn(ctx).Model(&School{}).Where(cond, value)
 	if excludeID != uuid.Nil {
 		q = q.Where("id <> ?", excludeID)
 	}
@@ -89,7 +95,7 @@ func (r *gormRepository) exists(ctx context.Context, cond string, value any, exc
 }
 
 func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]School, int64, error) {
-	q := r.db.WithContext(ctx).Model(&School{})
+	q := r.conn(ctx).Model(&School{})
 	if f.OnlyID != nil {
 		q = q.Where("id = ?", *f.OnlyID)
 	}
@@ -117,7 +123,7 @@ func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]School, int6
 }
 
 func (r *gormRepository) Update(ctx context.Context, s *School) error {
-	res := r.db.WithContext(ctx).Model(s).
+	res := r.conn(ctx).Model(s).
 		Select("code", "npsn", "name", "education_level", "ownership", "address", "city",
 			"province", "postal_code", "phone", "email", "logo_url", "is_active", "updated_at").
 		Updates(s)
@@ -135,7 +141,7 @@ func (r *gormRepository) Update(ctx context.Context, s *School) error {
 
 // Delete melakukan soft delete.
 func (r *gormRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	res := r.db.WithContext(ctx).Delete(&School{}, "id = ?", id)
+	res := r.conn(ctx).Delete(&School{}, "id = ?", id)
 	if res.Error != nil {
 		return res.Error
 	}

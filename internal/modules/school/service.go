@@ -76,6 +76,29 @@ func (s *Service) Create(ctx context.Context, actor identity.Identity, req Schoo
 	return &res, nil
 }
 
+// Register membuat sekolah dari pendaftaran mandiri (tanpa aktor login). Sekolah langsung aktif.
+// Validasi dan cek keunikan sama dengan Create. Dipanggil di dalam transaksi registrasi.
+func (s *Service) Register(ctx context.Context, req SchoolRequest) (*SchoolResponse, error) {
+	sc := &School{IsActive: true}
+	if err := s.apply(ctx, sc, req); err != nil {
+		return nil, err
+	}
+	if err := s.repo.Create(ctx, sc); err != nil {
+		return nil, mapRepoError(err)
+	}
+	res := toResponse(sc)
+	return &res, nil
+}
+
+// NPSNRegistered memeriksa apakah NPSN sudah dipakai sekolah lain (yang belum dihapus).
+func (s *Service) NPSNRegistered(ctx context.Context, npsn string) (bool, error) {
+	exists, err := s.repo.NPSNExists(ctx, strings.TrimSpace(npsn), uuid.Nil)
+	if err != nil {
+		return false, apperror.Internal(err)
+	}
+	return exists, nil
+}
+
 // Update: user platform boleh mengubah semua sekolah, admin sekolah hanya sekolahnya sendiri
 // dan tidak boleh mengubah kode maupun status aktif sekolahnya.
 func (s *Service) Update(ctx context.Context, actor identity.Identity, id uuid.UUID, req SchoolRequest) (*SchoolResponse, error) {

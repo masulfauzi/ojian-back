@@ -114,11 +114,36 @@ func (s *Service) GetByID(ctx context.Context, actor identity.Identity, id uuid.
 
 // Create membuat user beserta role-nya. Akun buatan admin wajib mengganti password saat login.
 func (s *Service) Create(ctx context.Context, actor identity.Identity, req CreateUserRequest) (*UserResponse, error) {
+	return s.create(ctx, actor, req, true)
+}
+
+// RegisterSchoolAdmin membuat admin sekolah dari pendaftaran mandiri sekolah. Aturan validasi
+// sama dengan Create (username/email unik, admin wajib email). Password dipilih sendiri sehingga
+// tidak wajib diganti. Dipanggil di dalam transaksi registrasi.
+func (s *Service) RegisterSchoolAdmin(ctx context.Context, schoolID uuid.UUID, in RegisterAdminInput) (*UserResponse, error) {
+	role, err := s.roles.FindSystemRole(ctx, identity.RoleSchoolAdmin)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	// Aktor sistem: admin sekolah dari sekolah yang baru dibuat.
+	actor := identity.Identity{SchoolID: &schoolID, RoleID: role.ID, RoleCode: identity.RoleSchoolAdmin}
+	return s.create(ctx, actor, CreateUserRequest{
+		SchoolID: &schoolID,
+		Name:     in.Name,
+		Username: in.Username,
+		Email:    in.Email,
+		Password: in.Password,
+		Phone:    in.Phone,
+		RoleIDs:  []uuid.UUID{role.ID},
+	}, false)
+}
+
+func (s *Service) create(ctx context.Context, actor identity.Identity, req CreateUserRequest, mustChangePassword bool) (*UserResponse, error) {
 	in := userInput{
 		SchoolID: req.SchoolID, Name: req.Name, Username: req.Username, Email: req.Email,
 		Phone: req.Phone, AvatarURL: req.AvatarURL, RoleIDs: req.RoleIDs, DefaultRoleID: req.DefaultRoleID,
 	}
-	u := &User{IsActive: true, MustChangePassword: true}
+	u := &User{IsActive: true, MustChangePassword: mustChangePassword}
 	roles, err := s.apply(ctx, actor, u, in, nil)
 	if err != nil {
 		return nil, err
