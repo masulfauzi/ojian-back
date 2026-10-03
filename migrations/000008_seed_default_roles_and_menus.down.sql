@@ -9,6 +9,11 @@ DELETE FROM role_menus
 WHERE role_id IN (SELECT id FROM roles WHERE school_id IS NULL
                   AND code IN ('super_admin', 'school_admin', 'teacher', 'student'));
 
+-- Menu buatan pengguna di bawah grup sistem dilepas ke akar agar grup bisa dihapus (FK RESTRICT).
+UPDATE menus SET parent_id = NULL
+WHERE parent_id IN (SELECT id FROM menus WHERE code IN ('dashboard', 'master'))
+  AND code NOT IN ('schools', 'users', 'roles', 'menus');
+
 DELETE FROM menus WHERE code IN ('schools', 'users', 'roles', 'menus');
 DELETE FROM menus WHERE code IN ('dashboard', 'master');
 

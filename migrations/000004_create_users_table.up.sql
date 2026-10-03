@@ -14,7 +14,9 @@ CREATE TABLE users (
     updated_at           timestamptz  NOT NULL DEFAULT now(),
     deleted_at           timestamptz,
     CONSTRAINT users_username_format CHECK (username ~ '^[A-Za-z0-9._-]{3,50}$'),
-    CONSTRAINT users_email_lowercase CHECK (email IS NULL OR email = lower(email))
+    CONSTRAINT users_email_lowercase CHECK (email IS NULL OR email = lower(email)),
+    -- target foreign key gabungan (students, classes) agar data tetap dalam satu sekolah
+    CONSTRAINT ux_users_id_school UNIQUE (id, school_id)
 );
 
 -- email unik secara global (untuk yang terisi dan belum dihapus)
