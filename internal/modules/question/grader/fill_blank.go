@@ -113,6 +113,9 @@ func (fillBlank) ValidateQuestion(content, key, scoring json.RawMessage, _ float
 // PrepareForStudent mengacak opsi setiap rumpang pilihan.
 func (fillBlank) PrepareForStudent(content json.RawMessage, seed int32) (json.RawMessage, error) {
 	return prepare(content, seed, func(obj map[string]any, rng *rand.Rand) {
+		if !shuffleEnabled(obj) {
+			return
+		}
 		blanks, _ := obj["blanks"].([]any)
 		for _, b := range blanks {
 			if m, ok := b.(map[string]any); ok {

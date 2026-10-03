@@ -22,10 +22,12 @@ type School struct {
 	Phone          *string
 	Email          *string
 	LogoURL        *string `gorm:"column:logo_url"`
-	IsActive       bool
-	CreatedAt      time.Time
-	UpdatedAt      time.Time
-	DeletedAt      gorm.DeletedAt
+	// Timezone menentukan tampilan waktu (Asia/Jakarta, Asia/Makassar, Asia/Jayapura).
+	Timezone  string
+	IsActive  bool
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	DeletedAt gorm.DeletedAt
 }
 
 func (School) TableName() string { return "schools" }

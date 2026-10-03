@@ -195,6 +195,14 @@ func boolField(obj map[string]any, key string) bool {
 	return v
 }
 
+// shuffleEnabled: opsi diacak kecuali content.shuffle_options bernilai false. Modul ujian mengisi
+// false bila jadwal mematikan pengacakan opsi, sehingga aturan efektifnya
+// "jadwal.shuffle_options AND content.shuffle_options != false".
+func shuffleEnabled(obj map[string]any) bool {
+	v, ok := obj["shuffle_options"].(bool)
+	return !ok || v
+}
+
 // ---- pencocokan teks (isian) ----
 
 // Match adalah aturan normalisasi pencocokan isian. Nilai kosong memakai default: tidak peka

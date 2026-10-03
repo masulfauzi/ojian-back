@@ -36,6 +36,7 @@ type ListFilter struct {
 type Repository interface {
 	Create(ctx context.Context, s *Student) error
 	Find(ctx context.Context, schoolID, id uuid.UUID) (*Student, error)
+	FindByUser(ctx context.Context, userID uuid.UUID) (*Student, error)
 	FindRow(ctx context.Context, schoolID, id uuid.UUID, semesterID *uuid.UUID) (*StudentRow, error)
 	List(ctx context.Context, f ListFilter) ([]StudentRow, int64, error)
 	NISExists(ctx context.Context, schoolID uuid.UUID, nis string, excludeID uuid.UUID) (bool, error)
@@ -76,6 +77,15 @@ func (r *gormRepository) Create(ctx context.Context, s *Student) error {
 func (r *gormRepository) Find(ctx context.Context, schoolID, id uuid.UUID) (*Student, error) {
 	var s Student
 	err := r.conn(ctx).First(&s, "id = ? AND school_id = ?", id, schoolID).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, ErrNotFound
+	}
+	return &s, err
+}
+
+func (r *gormRepository) FindByUser(ctx context.Context, userID uuid.UUID) (*Student, error) {
+	var s Student
+	err := r.conn(ctx).First(&s, "user_id = ?", userID).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, ErrNotFound
 	}

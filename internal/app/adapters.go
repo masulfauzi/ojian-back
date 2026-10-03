@@ -256,6 +256,7 @@ func (a schoolRegistrar) RegisterSchool(ctx context.Context, req auth.RegisterSc
 			PostalCode:     req.PostalCode,
 			Phone:          req.SchoolPhone,
 			Email:          req.SchoolEmail,
+			Timezone:       req.Timezone,
 		})
 		if err != nil {
 			return err

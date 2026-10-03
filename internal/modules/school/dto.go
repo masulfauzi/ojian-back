@@ -20,6 +20,8 @@ type SchoolRequest struct {
 	Phone          string `json:"phone" validate:"omitempty,max=30" example:"021-3456789"`
 	Email          string `json:"email" validate:"omitempty,email,max=255" example:"info@sman1jkt.sch.id"`
 	LogoURL        string `json:"logo_url" validate:"omitempty,url,max=2000" example:"https://example.com/logo.png"`
+	// Timezone (IANA) untuk tampilan waktu ujian; kosong = Asia/Jakarta (WIB).
+	Timezone string `json:"timezone" validate:"omitempty,max=40" example:"Asia/Jakarta"`
 	// IsActive hanya dipakai saat update; saat create sekolah selalu aktif.
 	IsActive *bool `json:"is_active" example:"true"`
 }
@@ -46,6 +48,7 @@ type SchoolResponse struct {
 	Phone          *string   `json:"phone" example:"021-3456789"`
 	Email          *string   `json:"email" example:"info@sman1jkt.sch.id"`
 	LogoURL        *string   `json:"logo_url" example:"https://example.com/logo.png"`
+	Timezone       string    `json:"timezone" example:"Asia/Jakarta"`
 	IsActive       bool      `json:"is_active" example:"true"`
 	CreatedAt      time.Time `json:"created_at" example:"2025-01-15T08:00:00Z"`
 	UpdatedAt      time.Time `json:"updated_at" example:"2025-01-15T08:00:00Z"`
@@ -66,6 +69,7 @@ func toResponse(s *School) SchoolResponse {
 		Phone:          s.Phone,
 		Email:          s.Email,
 		LogoURL:        s.LogoURL,
+		Timezone:       s.Timezone,
 		IsActive:       s.IsActive,
 		CreatedAt:      s.CreatedAt,
 		UpdatedAt:      s.UpdatedAt,

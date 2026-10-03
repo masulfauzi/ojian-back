@@ -71,6 +71,17 @@ func (r *fakeRepo) FindQuestion(_ context.Context, schoolID, id uuid.UUID) (*Que
 
 func (r *fakeRepo) List(context.Context, ListFilter) ([]ListRow, int64, error) { return nil, 0, nil }
 
+func (r *fakeRepo) FindMany(_ context.Context, schoolID uuid.UUID, ids []uuid.UUID) ([]ListRow, error) {
+	var out []ListRow
+	for _, id := range ids {
+		if q, ok := r.questions[id]; ok && q.SchoolID == schoolID {
+			v := r.versions[*q.CurrentVersionID]
+			out = append(out, ListRow{Question: *q, VersionNo: v.VersionNo, DefaultPoints: v.DefaultPoints})
+		}
+	}
+	return out, nil
+}
+
 func (r *fakeRepo) UpdateInPlace(_ context.Context, q *Question, v *QuestionVersion, media []uuid.UUID) error {
 	if r.versions[v.ID].IsLocked {
 		return ErrLocked

@@ -245,6 +245,28 @@ func TestPrepareForStudent_DeterministicAndFixed(t *testing.T) {
 	}
 }
 
+func TestShuffleOptionsFlag(t *testing.T) {
+	gr := g(t, "single_choice")
+	off := `{"prompt":"p","options":[{"id":"o1","text":"a"},{"id":"o2","text":"b"},{"id":"o3","text":"c"},{"id":"o4","text":"d"}],"shuffle_options":false}`
+	for seed := int32(1); seed < 10; seed++ {
+		out, err := gr.PrepareForStudent(json.RawMessage(off), seed)
+		require.NoError(t, err)
+		var c struct{ Options []Element }
+		require.NoError(t, json.Unmarshal(out, &c))
+		assert.Equal(t, "o1", c.Options[0].ID, "shuffle_options=false tidak diacak")
+	}
+	// Tanpa flag: diacak (bawaan aktif, dikendalikan jadwal).
+	absent := strings.Replace(off, `,"shuffle_options":false`, "", 1)
+	changed := false
+	for seed := int32(1); seed < 20 && !changed; seed++ {
+		out, _ := gr.PrepareForStudent(json.RawMessage(absent), seed)
+		var c struct{ Options []Element }
+		_ = json.Unmarshal(out, &c)
+		changed = c.Options[0].ID != "o1"
+	}
+	assert.True(t, changed)
+}
+
 func TestParseNumber(t *testing.T) {
 	cases := map[string]float64{"154": 154, "3,14": 3.14, "3.14": 3.14, "1.234": 1234, "1.234.567": 1234567, "1.234,5": 1234.5, "-2,5": -2.5, " 7 ": 7}
 	for in, want := range cases {

@@ -383,6 +383,64 @@ func (s *Service) LockVersions(ctx context.Context, ids []uuid.UUID) error {
 	return mapRepoError(s.repo.LockVersions(ctx, ids))
 }
 
+// ---- dipakai modul exam/attempt lewat adapter ----
+
+// ExamCandidate adalah ringkasan soal untuk dimasukkan ke paket ujian.
+type ExamCandidate struct {
+	ID               uuid.UUID
+	TypeCode         string
+	Status           string
+	CurrentVersionID uuid.UUID
+	DefaultPoints    float64
+	// Visible: boleh dipakai aktor (miliknya, dibagikan ke sekolah, atau aktor admin).
+	Visible bool
+	// Supported: jenis soal punya grader.
+	Supported bool
+}
+
+// ExamCandidates mengembalikan soal yang diminta (yang tidak ada/terhapus tidak disertakan).
+func (s *Service) ExamCandidates(ctx context.Context, actor identity.Identity, schoolID uuid.UUID, ids []uuid.UUID) ([]ExamCandidate, error) {
+	rows, err := s.repo.FindMany(ctx, schoolID, ids)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	out := make([]ExamCandidate, 0, len(rows))
+	for i := range rows {
+		r := &rows[i]
+		_, supported := grader.Get(r.TypeCode)
+		out = append(out, ExamCandidate{
+			ID: r.ID, TypeCode: r.TypeCode, Status: r.Status, CurrentVersionID: *r.CurrentVersionID,
+			DefaultPoints: r.DefaultPoints, Visible: canView(actor, &r.Question), Supported: supported,
+		})
+	}
+	return out, nil
+}
+
+// GradingVersion adalah versi soal lengkap dengan kunci (jalur penilaian; hanya di server).
+type GradingVersion struct {
+	ID          uuid.UUID
+	QuestionID  uuid.UUID
+	SchoolID    uuid.UUID
+	Type        string
+	Content     json.RawMessage
+	AnswerKey   json.RawMessage
+	Scoring     json.RawMessage
+	Explanation *string
+	StimulusID  *uuid.UUID
+}
+
+// VersionForGrading membaca versi beserta kunci. JANGAN kirim hasilnya ke siswa kecuali lewat
+// aturan pembahasan (review_visibility).
+func (s *Service) VersionForGrading(ctx context.Context, versionID uuid.UUID) (*GradingVersion, error) {
+	v, err := s.repo.FindVersion(ctx, versionID)
+	if err != nil {
+		return nil, mapRepoError(err)
+	}
+	return &GradingVersion{ID: v.ID, QuestionID: v.QuestionID, SchoolID: v.SchoolID, Type: v.QuestionType,
+		Content: v.Content.Raw(), AnswerKey: v.AnswerKey.Raw(), Scoring: v.Scoring.Raw(),
+		Explanation: v.Explanation, StimulusID: v.StimulusID}, nil
+}
+
 // ---- helper ----
 
 // prepare memvalidasi jenis soal, mapel, stimulus, dan media; menyanitasi HTML; lalu menjalankan

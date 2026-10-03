@@ -125,7 +125,7 @@ func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]School, int6
 func (r *gormRepository) Update(ctx context.Context, s *School) error {
 	res := r.conn(ctx).Model(s).
 		Select("code", "npsn", "name", "education_level", "ownership", "address", "city",
-			"province", "postal_code", "phone", "email", "logo_url", "is_active", "updated_at").
+			"province", "postal_code", "phone", "email", "logo_url", "timezone", "is_active", "updated_at").
 		Updates(s)
 	if errors.Is(res.Error, gorm.ErrDuplicatedKey) {
 		return ErrDuplicate

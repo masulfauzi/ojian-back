@@ -43,6 +43,15 @@ func (r *fakeRepo) Find(_ context.Context, schoolID, id uuid.UUID) (*Student, er
 	return &cp, nil
 }
 
+func (r *fakeRepo) FindByUser(_ context.Context, userID uuid.UUID) (*Student, error) {
+	for _, s := range r.students {
+		if s.UserID == userID {
+			return s, nil
+		}
+	}
+	return nil, ErrNotFound
+}
+
 func (r *fakeRepo) FindRow(ctx context.Context, schoolID, id uuid.UUID, _ *uuid.UUID) (*StudentRow, error) {
 	s, err := r.Find(ctx, schoolID, id)
 	if err != nil {

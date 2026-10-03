@@ -50,6 +50,8 @@ type Repository interface {
 	// CreateQuestion menyimpan soal + versi 1 + media dalam satu transaksi.
 	CreateQuestion(ctx context.Context, q *Question, v *QuestionVersion, media []uuid.UUID) error
 	FindQuestion(ctx context.Context, schoolID, id uuid.UUID) (*Question, error)
+	// FindMany mengembalikan soal (yang belum dihapus) beserta versi aktifnya.
+	FindMany(ctx context.Context, schoolID uuid.UUID, ids []uuid.UUID) ([]ListRow, error)
 	List(ctx context.Context, f ListFilter) ([]ListRow, int64, error)
 	// UpdateInPlace memperbarui metadata soal dan isi versi aktif (versi belum terkunci).
 	UpdateInPlace(ctx context.Context, q *Question, v *QuestionVersion, media []uuid.UUID) error
@@ -161,6 +163,18 @@ func (r *gormRepository) FindQuestion(ctx context.Context, schoolID, id uuid.UUI
 		return nil, ErrNotFound
 	}
 	return &q, err
+}
+
+func (r *gormRepository) FindMany(ctx context.Context, schoolID uuid.UUID, ids []uuid.UUID) ([]ListRow, error) {
+	rows := []ListRow{}
+	if len(ids) == 0 {
+		return rows, nil
+	}
+	err := r.conn(ctx).Table("questions q").
+		Joins("JOIN question_versions v ON v.id = q.current_version_id").
+		Where("q.school_id = ? AND q.deleted_at IS NULL AND q.id IN ?", schoolID, ids).
+		Select("q.*, v.version_no, v.default_points").Scan(&rows).Error
+	return rows, err
 }
 
 func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]ListRow, int64, error) {

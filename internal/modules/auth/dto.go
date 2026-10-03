@@ -103,6 +103,8 @@ type RegisterSchoolRequest struct {
 	PostalCode     string `json:"postal_code" validate:"omitempty,max=10" example:"10710"`
 	SchoolPhone    string `json:"school_phone" validate:"omitempty,max=30" example:"021-3456789"`
 	SchoolEmail    string `json:"school_email" validate:"omitempty,email,max=255" example:"info@sman1jkt.sch.id"`
+	// Timezone (IANA) sekolah; kosong = Asia/Jakarta (WIB).
+	Timezone string `json:"timezone" validate:"omitempty,max=40" example:"Asia/Jakarta"`
 
 	AdminName     string `json:"admin_name" validate:"required,min=2,max=150" example:"Budi Santoso"`
 	AdminUsername string `json:"admin_username" validate:"required,min=3,max=50" example:"admin.sman1jkt"`

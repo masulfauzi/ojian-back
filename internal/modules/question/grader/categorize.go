@@ -82,7 +82,9 @@ func (categorize) ValidateQuestion(content, key, scoring json.RawMessage, _ floa
 
 func (categorize) PrepareForStudent(content json.RawMessage, seed int32) (json.RawMessage, error) {
 	return prepare(content, seed, func(obj map[string]any, rng *rand.Rand) {
-		shuffleField(obj, "items", rng)
+		if shuffleEnabled(obj) {
+			shuffleField(obj, "items", rng)
+		}
 	})
 }
 

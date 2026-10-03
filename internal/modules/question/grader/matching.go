@@ -75,7 +75,9 @@ func checkPairs(field string, p map[string]string, right map[string]bool, allowR
 
 func (matching) PrepareForStudent(content json.RawMessage, seed int32) (json.RawMessage, error) {
 	return prepare(content, seed, func(obj map[string]any, rng *rand.Rand) {
-		shuffleField(obj, "right", rng)
+		if shuffleEnabled(obj) {
+			shuffleField(obj, "right", rng)
+		}
 	})
 }
 

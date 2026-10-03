@@ -45,7 +45,7 @@ func (singleChoice) ValidateQuestion(content, key, scoring json.RawMessage, _ fl
 
 func (singleChoice) PrepareForStudent(content json.RawMessage, seed int32) (json.RawMessage, error) {
 	return prepare(content, seed, func(obj map[string]any, rng *rand.Rand) {
-		if boolField(obj, "shuffle_options") {
+		if shuffleEnabled(obj) {
 			shuffleField(obj, "options", rng)
 		}
 	})

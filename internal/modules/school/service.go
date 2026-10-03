@@ -5,6 +5,7 @@ import (
 	"errors"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 
@@ -203,7 +204,27 @@ func (s *Service) apply(ctx context.Context, sc *School, req SchoolRequest) erro
 		sc.Email = nil
 	}
 	sc.LogoURL = optional(req.LogoURL)
+	tz, err := NormalizeTimezone(req.Timezone)
+	if err != nil {
+		return err
+	}
+	sc.Timezone = tz
 	return nil
+}
+
+// DefaultTimezone dipakai bila zona waktu tidak diisi (WIB).
+const DefaultTimezone = "Asia/Jakarta"
+
+// NormalizeTimezone memvalidasi nama zona waktu IANA; kosong menjadi Asia/Jakarta.
+func NormalizeTimezone(tz string) (string, error) {
+	tz = strings.TrimSpace(tz)
+	if tz == "" {
+		return DefaultTimezone, nil
+	}
+	if _, err := time.LoadLocation(tz); err != nil || tz == "Local" {
+		return "", apperror.Validation([]apperror.FieldError{{Field: "timezone", Message: "zona waktu tidak dikenal (contoh: Asia/Jakarta, Asia/Makassar, Asia/Jayapura)"}})
+	}
+	return tz, nil
 }
 
 // NormalizeCode membuang spasi dan mengubah kode sekolah menjadi huruf kecil.

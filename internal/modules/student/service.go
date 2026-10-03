@@ -232,7 +232,16 @@ func (s *Service) ClassHistory(ctx context.Context, actor identity.Identity, sch
 	return items, nil
 }
 
-// ---- dipakai modul classroom lewat adapter ----
+// ---- dipakai modul lain lewat adapter ----
+
+// ByUser mengembalikan siswa (yang belum dihapus) pemilik akun userID.
+func (s *Service) ByUser(ctx context.Context, userID uuid.UUID) (*Student, error) {
+	st, err := s.repo.FindByUser(ctx, userID)
+	if err != nil {
+		return nil, mapRepoError(err)
+	}
+	return st, nil
+}
 
 // Statuses mengembalikan status siswa (yang belum dihapus) milik sekolah.
 func (s *Service) Statuses(ctx context.Context, schoolID uuid.UUID, ids []uuid.UUID) (map[uuid.UUID]string, error) {
