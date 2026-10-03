@@ -1,4 +1,4 @@
-# PostgreSQL untuk development. Kredensial dan port dibaca dari .env.
+# PostgreSQL dan MinIO (penyimpanan media) untuk development. Kredensial dan port dibaca dari .env.
 services:
   postgres:
     image: postgres:16-alpine
@@ -18,5 +18,25 @@ services:
       timeout: 5s
       retries: 10
 
+  minio:
+    image: minio/minio:latest
+    container_name: exam-api-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:-examminio}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:-examminio-dev-secret}
+    ports:
+      - "9000:9000"
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"
+    volumes:
+      - exam_minio:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   exam_pgdata:
+  exam_minio:

@@ -15,3 +15,12 @@ func IsExclusionViolation(err error) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && pgErr.Code == pgCodeExclusionViolation
 }
+
+// pgCodeLockedVersion adalah kode error kustom dari trigger penguncian versi soal.
+const pgCodeLockedVersion = "QV001"
+
+// IsLockedVersion memeriksa apakah err berasal dari trigger penguncian versi soal (QV001).
+func IsLockedVersion(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == pgCodeLockedVersion
+}

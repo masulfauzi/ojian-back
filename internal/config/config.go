@@ -25,6 +25,22 @@ type Config struct {
 	JWT        JWTConfig
 	BcryptCost int
 	Seed       SeedConfig
+	Storage    StorageConfig
+}
+
+// StorageConfig mengatur penyimpanan objek (MinIO/S3) untuk media soal.
+type StorageConfig struct {
+	Endpoint string
+	// PublicEndpoint adalah host pada URL bertanda tangan (yang dapat dijangkau browser).
+	PublicEndpoint string
+	AccessKey      string
+	SecretKey      string
+	Bucket         string
+	UseSSL         bool
+	// URLTTL adalah umur URL bertanda tangan.
+	URLTTL time.Duration
+	// MaxSizeBytes adalah batas ukuran satu file unggahan.
+	MaxSizeBytes int64
 }
 
 type AppConfig struct {
@@ -100,6 +116,15 @@ func Load() (*Config, error) {
 			RefreshTTL: time.Duration(l.int("JWT_REFRESH_TTL_HOURS", 168)) * time.Hour,
 		},
 		BcryptCost: l.int("BCRYPT_COST", 10),
+		Storage: StorageConfig{
+			Endpoint:     l.required("MINIO_ENDPOINT"),
+			AccessKey:    l.required("MINIO_ACCESS_KEY"),
+			SecretKey:    l.required("MINIO_SECRET_KEY"),
+			Bucket:       l.str("MINIO_BUCKET", "exam-media"),
+			UseSSL:       l.bool("MINIO_USE_SSL", false),
+			URLTTL:       time.Duration(l.int("MEDIA_URL_TTL_MINUTES", 15)) * time.Minute,
+			MaxSizeBytes: int64(l.int("MEDIA_MAX_SIZE_MB", 20)) * 1024 * 1024,
+		},
 		Seed: SeedConfig{
 			AdminName:     l.str("SEED_ADMIN_NAME", "Administrator"),
 			AdminUsername: l.str("SEED_ADMIN_USERNAME", "admin"),
@@ -119,6 +144,11 @@ func Load() (*Config, error) {
 	}
 	if cfg.BcryptCost < 4 || cfg.BcryptCost > 31 {
 		l.errs = append(l.errs, "BCRYPT_COST harus di antara 4 dan 31")
+	}
+
+	cfg.Storage.PublicEndpoint = l.str("MINIO_PUBLIC_ENDPOINT", cfg.Storage.Endpoint)
+	if cfg.Storage.URLTTL <= 0 || cfg.Storage.MaxSizeBytes <= 0 {
+		l.errs = append(l.errs, "MEDIA_URL_TTL_MINUTES dan MEDIA_MAX_SIZE_MB harus lebih dari 0")
 	}
 
 	if len(l.errs) > 0 {
@@ -143,6 +173,19 @@ func (l *loader) required(key string) string {
 	v := strings.TrimSpace(os.Getenv(key))
 	if v == "" {
 		l.errs = append(l.errs, key+" wajib diisi")
+	}
+	return v
+}
+
+func (l *loader) bool(key string, def bool) bool {
+	raw := strings.TrimSpace(os.Getenv(key))
+	if raw == "" {
+		return def
+	}
+	v, err := strconv.ParseBool(raw)
+	if err != nil {
+		l.errs = append(l.errs, key+" harus true atau false")
+		return def
 	}
 	return v
 }
