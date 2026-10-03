@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"time"
 
@@ -9,11 +10,14 @@ import (
 
 	"github.com/USERNAME/exam-api/internal/database"
 	"github.com/USERNAME/exam-api/internal/modules/academic"
+	"github.com/USERNAME/exam-api/internal/modules/attempt"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
 	"github.com/USERNAME/exam-api/internal/modules/classroom"
 	"github.com/USERNAME/exam-api/internal/modules/exam"
 	"github.com/USERNAME/exam-api/internal/modules/question"
+	"github.com/USERNAME/exam-api/internal/modules/question/grader"
 	"github.com/USERNAME/exam-api/internal/modules/role"
+	"github.com/USERNAME/exam-api/internal/modules/schedule"
 	"github.com/USERNAME/exam-api/internal/modules/school"
 	"github.com/USERNAME/exam-api/internal/modules/student"
 	"github.com/USERNAME/exam-api/internal/modules/user"
@@ -453,4 +457,160 @@ func (a examQuestions) ExamCandidates(ctx context.Context, actor identity.Identi
 			DefaultPoints: c.DefaultPoints, Visible: c.Visible, Supported: c.Supported})
 	}
 	return out, nil
+}
+
+// ---- ujian: jadwal ----
+
+// scheduleExams memenuhi schedule.ExamLookup.
+type scheduleExams struct {
+	exams *exam.Service
+}
+
+func (a scheduleExams) ExamStatus(ctx context.Context, schoolID, examID uuid.UUID) (string, error) {
+	info, err := a.exams.Info(ctx, schoolID, examID)
+	if err != nil {
+		return "", err
+	}
+	return info.Status, nil
+}
+
+// scheduleCalendar memenuhi schedule.Calendar.
+type scheduleCalendar struct {
+	academic *academic.Service
+}
+
+func (a scheduleCalendar) SemesterYear(ctx context.Context, schoolID, semesterID uuid.UUID) (uuid.UUID, error) {
+	s, err := a.academic.Semester(ctx, schoolID, semesterID)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	return s.AcademicYearID, nil
+}
+
+// attemptDeadlines memenuhi schedule.DeadlineUpdater; attempts diisi setelah attempt.Service dibuat.
+type attemptDeadlines struct {
+	attempts *attempt.Service
+}
+
+func (a *attemptDeadlines) RecalcDeadlines(ctx context.Context, scheduleID uuid.UUID, studentID *uuid.UUID) error {
+	return a.attempts.RecalcDeadlines(ctx, scheduleID, studentID)
+}
+
+// ---- ujian: pengerjaan ----
+
+// attemptStudents memenuhi attempt.StudentResolver.
+type attemptStudents struct {
+	students *student.Service
+}
+
+func (a attemptStudents) StudentByUser(ctx context.Context, userID uuid.UUID) (*attempt.StudentRef, error) {
+	s, err := a.students.ByUser(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+	return &attempt.StudentRef{ID: s.ID, SchoolID: s.SchoolID}, nil
+}
+
+// attemptSchedules memenuhi attempt.Schedules.
+type attemptSchedules struct {
+	schedules *schedule.Service
+}
+
+func (a attemptSchedules) Info(ctx context.Context, schoolID, scheduleID uuid.UUID) (*attempt.ScheduleInfo, error) {
+	s, err := a.schedules.Info(ctx, schoolID, scheduleID)
+	if err != nil {
+		return nil, err
+	}
+	return &attempt.ScheduleInfo{ID: s.ID, SchoolID: s.SchoolID, ExamID: s.ExamID, Title: s.Title, Status: s.Status,
+		StartsAt: s.StartsAt, EndsAt: s.EndsAt, ShuffleQuestions: s.ShuffleQuestions, ShuffleOptions: s.ShuffleOptions,
+		TokenEnabled: s.TokenEnabled, TokenLength: s.TokenLength, TokenRotateMinutes: s.TokenRotateMinutes,
+		TokenSecret: s.TokenSecret, MaxAttempts: s.MaxAttempts, PassingScore: s.PassingScore,
+		ResultVisibility: s.ResultVisibility, ReviewVisibility: s.ReviewVisibility,
+		ResultsPublishedAt: s.ResultsPublishedAt, Timezone: s.Timezone}, nil
+}
+
+func (a attemptSchedules) AdjustParticipant(ctx context.Context, schoolID, scheduleID, studentID uuid.UUID, addMinutes, addAttempts int16) error {
+	return a.schedules.AdjustParticipant(ctx, schoolID, scheduleID, studentID, addMinutes, addAttempts)
+}
+
+// attemptExams memenuhi attempt.Exams.
+type attemptExams struct {
+	exams *exam.Service
+}
+
+func (a attemptExams) Sections(ctx context.Context, schoolID, examID uuid.UUID) ([]attempt.SectionView, error) {
+	info, err := a.exams.Info(ctx, schoolID, examID)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]attempt.SectionView, 0, len(info.Sections))
+	for _, s := range info.Sections {
+		out = append(out, attempt.SectionView{No: s.No, Title: s.Title, Instruction: s.Instruction})
+	}
+	return out, nil
+}
+
+func (a attemptExams) ReplaceVersion(ctx context.Context, schoolID, examQuestionID, versionID uuid.UUID) error {
+	return a.exams.ReplaceVersion(ctx, schoolID, examQuestionID, versionID)
+}
+
+// attemptBank memenuhi attempt.QuestionBank memakai question.Service (jalur saji tanpa kunci dan
+// jalur penilaian dengan kunci).
+type attemptBank struct {
+	questions *question.Service
+}
+
+func (a attemptBank) Present(ctx context.Context, versionID uuid.UUID, seed int32, shuffleOptions bool) (*attempt.PresentedQuestion, error) {
+	q, err := a.questions.PresentForAttempt(ctx, versionID, seed, shuffleOptions)
+	if err != nil {
+		return nil, err
+	}
+	out := &attempt.PresentedQuestion{Type: q.Type, Content: q.Content}
+	if q.Stimulus != nil {
+		out.Stimulus = &attempt.StimulusView{ID: q.Stimulus.ID, Title: q.Stimulus.Title, Body: q.Stimulus.Body}
+	}
+	return out, nil
+}
+
+func (a attemptBank) Keyed(ctx context.Context, versionID uuid.UUID) (*attempt.KeyedVersion, error) {
+	v, err := a.questions.VersionForGrading(ctx, versionID)
+	if err != nil {
+		return nil, err
+	}
+	return &attempt.KeyedVersion{ID: v.ID, QuestionID: v.QuestionID, Type: v.Type, Content: v.Content,
+		AnswerKey: v.AnswerKey, Scoring: v.Scoring, Explanation: v.Explanation}, nil
+}
+
+func (a attemptBank) Lock(ctx context.Context, versionIDs []uuid.UUID) error {
+	return a.questions.LockVersions(ctx, versionIDs)
+}
+
+// attemptGrader memenuhi attempt.Grader memakai registry grader per jenis soal.
+type attemptGrader struct{}
+
+func (attemptGrader) ValidateAnswer(typeCode string, content, answer json.RawMessage) error {
+	g, ok := grader.Get(typeCode)
+	if !ok {
+		return apperror.BadRequest("Jenis soal " + typeCode + " belum didukung")
+	}
+	if err := g.ValidateAnswer(content, answer); err != nil {
+		var ge *grader.Error
+		if errors.As(err, &ge) {
+			return apperror.Validation([]apperror.FieldError{{Field: ge.Field, Message: ge.Message}})
+		}
+		return apperror.Validation([]apperror.FieldError{{Field: "answer", Message: "format jawaban tidak valid"}})
+	}
+	return nil
+}
+
+func (attemptGrader) Grade(typeCode string, content, key, scoring, answer json.RawMessage) (*attempt.GradeResult, error) {
+	g, ok := grader.Get(typeCode)
+	if !ok {
+		return nil, errors.New("grader tidak ada untuk jenis " + typeCode)
+	}
+	res, err := g.Grade(grader.GradeInput{Content: content, Key: key, Scoring: scoring, Answer: answer})
+	if err != nil {
+		return nil, err
+	}
+	return &attempt.GradeResult{Ratio: res.Ratio, Detail: res.Detail, NeedsReview: res.NeedsReview, Manual: res.Manual}, nil
 }

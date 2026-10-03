@@ -58,7 +58,15 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 
-	server := app.New(cfg, db, store, logger)
+	server, jobs := app.New(cfg, db, store, logger)
+	for _, j := range jobs {
+		j.Start(context.Background())
+	}
+	defer func() {
+		for _, j := range jobs {
+			j.Stop()
+		}
+	}()
 
 	errCh := make(chan error, 1)
 	go func() {

@@ -208,6 +208,465 @@ definitions:
         example: "2025-01-15T08:00:00Z"
         type: string
     type: object
+  internal_modules_attempt.AnalysisResponse:
+    properties:
+      difficulty_index:
+        description: 'DifficultyIndex: rata-rata skor/bobot (0 sulit .. 1 mudah).'
+        example: 0.72
+        type: number
+      distribution:
+        items:
+          $ref: '#/definitions/internal_modules_attempt.OptionStat'
+        type: array
+      exam_question_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      total:
+        example: 36
+        type: integer
+      type:
+        example: single_choice
+        type: string
+      unanswered:
+        example: 2
+        type: integer
+    type: object
+  internal_modules_attempt.AttemptSummary:
+    properties:
+      attempt_no:
+        example: 1
+        type: integer
+      deadline_at:
+        example: "2025-03-10T09:01:00Z"
+        type: string
+      grading_status:
+        example: pending
+        type: string
+      id:
+        example: 7a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      max_score:
+        example: 40
+        type: number
+      schedule_id:
+        example: 9a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      score_percent:
+        example: 85
+        type: number
+      started_at:
+        example: "2025-03-10T07:31:00Z"
+        type: string
+      status:
+        example: submitted
+        type: string
+      student_id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      submit_reason:
+        example: forced
+        type: string
+      submitted_at:
+        example: "2025-03-10T08:45:00Z"
+        type: string
+      total_score:
+        example: 34
+        type: number
+      void_reason:
+        example: Listrik padam
+        type: string
+      voided_at:
+        example: "2025-03-10T08:00:00Z"
+        type: string
+    type: object
+  internal_modules_attempt.AttemptView:
+    properties:
+      answered:
+        example: 5
+        type: integer
+      attempt_no:
+        example: 1
+        type: integer
+      deadline_at:
+        example: "2025-03-10T09:01:00+07:00"
+        type: string
+      id:
+        example: 7a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      questions:
+        items:
+          $ref: '#/definitions/internal_modules_attempt.QuestionView'
+        type: array
+      remaining_seconds:
+        example: 4560
+        type: integer
+      schedule_id:
+        example: 9a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      sections:
+        items:
+          $ref: '#/definitions/internal_modules_attempt.SectionView'
+        type: array
+      server_time:
+        example: "2025-03-10T07:45:00+07:00"
+        type: string
+      started_at:
+        example: "2025-03-10T07:31:00+07:00"
+        type: string
+      status:
+        example: in_progress
+        type: string
+      submitted_at:
+        example: "2025-03-10T08:45:00+07:00"
+        type: string
+      title:
+        example: PTS Informatika X - Sesi 1
+        type: string
+    type: object
+  internal_modules_attempt.ExtraTimeRequest:
+    properties:
+      minutes:
+        example: 10
+        maximum: 600
+        minimum: 1
+        type: integer
+    required:
+    - minutes
+    type: object
+  internal_modules_attempt.MyExamResponse:
+    properties:
+      attempt_id:
+        example: 7a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      attempt_status:
+        example: in_progress
+        type: string
+      attempts_left:
+        description: 'AttemptsLeft: sisa kesempatan memulai pengerjaan baru.'
+        example: 1
+        type: integer
+      duration_minutes:
+        example: 90
+        type: integer
+      ends_at:
+        example: "2025-03-10T09:30:00+07:00"
+        type: string
+      exam_title:
+        example: PTS Informatika Kelas X
+        type: string
+      schedule_id:
+        example: 9a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      starts_at:
+        example: "2025-03-10T07:30:00+07:00"
+        type: string
+      subject_name:
+        example: Informatika
+        type: string
+      time_state:
+        description: 'TimeState: upcoming | open | finished.'
+        example: open
+        type: string
+      timezone:
+        example: Asia/Jakarta
+        type: string
+      title:
+        example: PTS Informatika X - Sesi 1
+        type: string
+      token_enabled:
+        example: true
+        type: boolean
+    type: object
+  internal_modules_attempt.OptionStat:
+    properties:
+      option_id:
+        example: b
+        type: string
+      total:
+        example: 20
+        type: integer
+    type: object
+  internal_modules_attempt.QuestionView:
+    properties:
+      answer:
+        type: object
+      content:
+        type: object
+      exam_question_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_flagged:
+        example: false
+        type: boolean
+      number:
+        example: 1
+        type: integer
+      points:
+        example: 2
+        type: number
+      section_no:
+        example: 1
+        type: integer
+      stimulus:
+        $ref: '#/definitions/internal_modules_attempt.StimulusView'
+      type:
+        example: single_choice
+        type: string
+    type: object
+  internal_modules_attempt.QueueItem:
+    properties:
+      answer:
+        type: object
+      answer_key:
+        type: object
+      attempt_id:
+        example: 7a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      auto_score:
+        example: 0
+        type: number
+      content:
+        type: object
+      exam_question_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      grading_status:
+        example: pending
+        type: string
+      max_score:
+        example: 8
+        type: number
+      nis:
+        example: "2024001"
+        type: string
+      number:
+        example: 5
+        type: integer
+      question_version_id:
+        example: 1d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      schedule_id:
+        example: 9a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      schedule_title:
+        example: PTS Informatika X - Sesi 1
+        type: string
+      student_name:
+        example: Ahmad Fauzi
+        type: string
+      type:
+        example: essay
+        type: string
+    type: object
+  internal_modules_attempt.RegradeRequest:
+    properties:
+      question_version_id:
+        description: |-
+          QuestionVersionID: versi pengganti (konten identik, kunci/penilaian berbeda). Kosong = nilai
+          ulang dengan versi saat ini.
+        example: 1e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_attempt.RegradeResponse:
+    properties:
+      attempts:
+        example: 36
+        type: integer
+      exam_question_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      question_version_id:
+        example: 1e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      regraded:
+        example: 36
+        type: integer
+    type: object
+  internal_modules_attempt.ResultView:
+    properties:
+      attempt_id:
+        example: 7a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      grading_status:
+        example: complete
+        type: string
+      max_score:
+        example: 40
+        type: number
+      message:
+        example: Nilai belum dapat ditampilkan
+        type: string
+      passed:
+        example: true
+        type: boolean
+      review:
+        items:
+          $ref: '#/definitions/internal_modules_attempt.ReviewItem'
+        type: array
+      score_percent:
+        example: 85
+        type: number
+      score_visible:
+        example: true
+        type: boolean
+      status:
+        example: submitted
+        type: string
+      submitted_at:
+        example: "2025-03-10T08:45:00+07:00"
+        type: string
+      total_score:
+        example: 34
+        type: number
+    type: object
+  internal_modules_attempt.ReviewItem:
+    properties:
+      answer:
+        type: object
+      answer_key:
+        type: object
+      content:
+        type: object
+      exam_question_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      explanation:
+        example: <p>Monitor menampilkan keluaran.</p>
+        type: string
+      feedback:
+        example: Bagus
+        type: string
+      grading_status:
+        example: auto_graded
+        type: string
+      max_score:
+        example: 2
+        type: number
+      number:
+        example: 1
+        type: integer
+      score:
+        example: 2
+        type: number
+      stimulus:
+        $ref: '#/definitions/internal_modules_attempt.StimulusView'
+      type:
+        example: single_choice
+        type: string
+    type: object
+  internal_modules_attempt.SaveAnswerRequest:
+    properties:
+      answer:
+        description: Answer sesuai jenis soal; null = mengosongkan jawaban.
+        type: object
+      is_flagged:
+        example: false
+        type: boolean
+    type: object
+  internal_modules_attempt.SaveAnswerResponse:
+    properties:
+      exam_question_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_flagged:
+        example: false
+        type: boolean
+      remaining_seconds:
+        example: 4560
+        type: integer
+      saved_at:
+        example: "2025-03-10T07:45:00+07:00"
+        type: string
+    type: object
+  internal_modules_attempt.ScoreRequest:
+    properties:
+      criteria:
+        additionalProperties:
+          format: float64
+          type: number
+        example:
+          k1: 3
+          k2: 2
+          k3: 1
+        type: object
+      feedback:
+        example: Contoh kurang relevan.
+        maxLength: 5000
+        type: string
+      score:
+        example: 6
+        minimum: 0
+        type: number
+    type: object
+  internal_modules_attempt.ScoreResponse:
+    properties:
+      attempt_grading_status:
+        description: 'AttemptGradingStatus dan AttemptTotalScore: keadaan pengerjaan
+          setelah skor disimpan.'
+        example: complete
+        type: string
+      attempt_id:
+        example: 7a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      attempt_total_score:
+        example: 34
+        type: number
+      exam_question_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      grading_status:
+        example: graded
+        type: string
+      manual_score:
+        example: 6
+        type: number
+      max_score:
+        example: 8
+        type: number
+    type: object
+  internal_modules_attempt.SectionView:
+    properties:
+      instruction:
+        example: Pilih satu jawaban yang paling tepat.
+        type: string
+      "no":
+        example: 1
+        type: integer
+      title:
+        example: 'Bagian I: Pilihan Ganda'
+        type: string
+    type: object
+  internal_modules_attempt.StartRequest:
+    properties:
+      token:
+        description: Token wajib bila jadwal memakai token; tidak diperlukan untuk
+          melanjutkan pengerjaan.
+        example: K7QX3M
+        maxLength: 20
+        type: string
+    type: object
+  internal_modules_attempt.StimulusView:
+    properties:
+      body:
+        example: <p>Hutan mangrove ...</p>
+        type: string
+      id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      title:
+        example: Teks bacaan
+        type: string
+    type: object
+  internal_modules_attempt.VoidRequest:
+    properties:
+      reason:
+        example: Listrik padam di ruang 3
+        maxLength: 500
+        minLength: 3
+        type: string
+    required:
+    - reason
+    type: object
   internal_modules_auth.AuthResponse:
     properties:
       access_token:
@@ -370,6 +829,11 @@ definitions:
       school_phone:
         example: 021-3456789
         maxLength: 30
+        type: string
+      timezone:
+        description: Timezone (IANA) sekolah; kosong = Asia/Jakarta (WIB).
+        example: Asia/Jakarta
+        maxLength: 40
         type: string
     required:
     - admin_email
@@ -700,6 +1164,175 @@ definitions:
     required:
     - grade_level
     - name
+    type: object
+  internal_modules_exam.ExamQuestionResponse:
+    properties:
+      id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      points:
+        example: 2
+        type: number
+      position:
+        example: 1
+        type: integer
+      preview:
+        example: Manakah yang termasuk perangkat keluaran?
+        type: string
+      question_id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      question_version_id:
+        example: 1d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      section_no:
+        example: 1
+        type: integer
+      type_code:
+        example: single_choice
+        type: string
+      version_no:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_exam.ExamRequest:
+    properties:
+      description:
+        example: <p>Kerjakan dengan jujur.</p>
+        maxLength: 20000
+        type: string
+      grade_level:
+        example: 10
+        maximum: 13
+        minimum: 1
+        type: integer
+      school_id:
+        description: SchoolID wajib untuk pengguna platform (tetapi hanya pengguna
+          sekolah yang dapat membuat paket).
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      sections:
+        description: 'Sections: kosong = satu bagian (no 1) tanpa judul.'
+        items:
+          $ref: '#/definitions/internal_modules_exam.Section'
+        maxItems: 20
+        type: array
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      title:
+        example: PTS Informatika Kelas X
+        maxLength: 200
+        minLength: 3
+        type: string
+    required:
+    - subject_id
+    - title
+    type: object
+  internal_modules_exam.ExamResponse:
+    properties:
+      can_edit:
+        example: true
+        type: boolean
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      created_by:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      creator_name:
+        example: Bu Rina
+        type: string
+      description:
+        example: <p>Kerjakan dengan jujur.</p>
+        type: string
+      grade_level:
+        example: 10
+        type: integer
+      id:
+        example: 2e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      published_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      question_count:
+        example: 20
+        type: integer
+      questions:
+        items:
+          $ref: '#/definitions/internal_modules_exam.ExamQuestionResponse'
+        type: array
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      sections:
+        items:
+          $ref: '#/definitions/internal_modules_exam.Section'
+        type: array
+      status:
+        example: draft
+        type: string
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      subject_name:
+        example: Informatika
+        type: string
+      title:
+        example: PTS Informatika Kelas X
+        type: string
+      total_points:
+        example: 40
+        type: number
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+    type: object
+  internal_modules_exam.QuestionItem:
+    properties:
+      points:
+        description: Points opsional; default = bobot bawaan versi soal.
+        example: 2
+        maximum: 9999
+        minimum: 0
+        type: number
+      question_id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      section_no:
+        example: 1
+        maximum: 20
+        minimum: 1
+        type: integer
+    required:
+    - question_id
+    type: object
+  internal_modules_exam.Section:
+    properties:
+      instruction:
+        example: Pilih satu jawaban yang paling tepat.
+        maxLength: 2000
+        type: string
+      "no":
+        example: 1
+        maximum: 20
+        minimum: 1
+        type: integer
+      title:
+        example: 'Bagian I: Pilihan Ganda'
+        maxLength: 200
+        type: string
+    required:
+    - "no"
+    - title
+    type: object
+  internal_modules_exam.SetQuestionsRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_exam.QuestionItem'
+        maxItems: 300
+        type: array
     type: object
   internal_modules_media.MediaResponse:
     properties:
@@ -1458,6 +2091,568 @@ definitions:
           $ref: '#/definitions/internal_modules_role.MatrixItemRequest'
         type: array
     type: object
+  internal_modules_schedule.AddParticipantRequest:
+    properties:
+      note:
+        example: Susulan karena sakit
+        maxLength: 500
+        type: string
+      student_id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - student_id
+    type: object
+  internal_modules_schedule.ClassResponse:
+    properties:
+      grade_level:
+        example: 10
+        type: integer
+      id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: X IPA 1
+        type: string
+    type: object
+  internal_modules_schedule.ClassesRequest:
+    properties:
+      class_ids:
+        example:
+        - 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        items:
+          type: string
+        maxItems: 200
+        type: array
+    type: object
+  internal_modules_schedule.ClassesResponse:
+    properties:
+      classes:
+        items:
+          $ref: '#/definitions/internal_modules_schedule.ClassResponse'
+        type: array
+      warnings:
+        items:
+          $ref: '#/definitions/internal_modules_schedule.ConflictResponse'
+        type: array
+    type: object
+  internal_modules_schedule.ConflictResponse:
+    properties:
+      ends_at:
+        example: "2025-03-10T10:00:00+07:00"
+        type: string
+      id:
+        example: 9c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      starts_at:
+        example: "2025-03-10T08:00:00+07:00"
+        type: string
+      title:
+        example: PTS Matematika X
+        type: string
+    type: object
+  internal_modules_schedule.ExtendRequest:
+    properties:
+      ends_at:
+        example: "2025-03-10T10:00:00+07:00"
+        type: string
+    required:
+    - ends_at
+    type: object
+  internal_modules_schedule.MonitorItem:
+    properties:
+      answered:
+        example: 12
+        type: integer
+      attempt_id:
+        example: 7a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      attempt_no:
+        example: 1
+        type: integer
+      class_name:
+        example: X IPA 1
+        type: string
+      deadline_at:
+        example: "2025-03-10T09:01:00+07:00"
+        type: string
+      extra_time_minutes:
+        example: 0
+        type: integer
+      name:
+        example: Ahmad Fauzi
+        type: string
+      nis:
+        example: "2024001"
+        type: string
+      started_at:
+        example: "2025-03-10T07:31:00+07:00"
+        type: string
+      state:
+        description: 'State: not_started | in_progress | submitted.'
+        example: in_progress
+        type: string
+      student_id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      submitted_at:
+        example: "2025-03-10T08:45:00+07:00"
+        type: string
+    type: object
+  internal_modules_schedule.MonitorResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_schedule.MonitorItem'
+        type: array
+      question_count:
+        example: 20
+        type: integer
+      server_time:
+        example: "2025-03-10T07:45:00+07:00"
+        type: string
+      summary:
+        $ref: '#/definitions/internal_modules_schedule.MonitorSummary'
+      time_state:
+        example: open
+        type: string
+    type: object
+  internal_modules_schedule.MonitorSummary:
+    properties:
+      in_progress:
+        example: 30
+        type: integer
+      not_started:
+        example: 4
+        type: integer
+      submitted:
+        example: 2
+        type: integer
+      total:
+        example: 36
+        type: integer
+    type: object
+  internal_modules_schedule.ParticipantResponse:
+    properties:
+      attempts:
+        example: 0
+        type: integer
+      class_id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      class_name:
+        example: X IPA 1
+        type: string
+      extra_attempts:
+        example: 0
+        type: integer
+      extra_time_minutes:
+        example: 0
+        type: integer
+      name:
+        example: Ahmad Fauzi
+        type: string
+      nis:
+        example: "2024001"
+        type: string
+      nisn:
+        example: "0012345678"
+        type: string
+      note:
+        example: Susulan
+        type: string
+      preview:
+        description: 'Preview: true bila belum tersimpan (jadwal draft, dihitung dari
+          kelas target).'
+        example: false
+        type: boolean
+      source:
+        example: class
+        type: string
+      status:
+        example: eligible
+        type: string
+      student_id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_schedule.RemedialRequest:
+    properties:
+      duration_minutes:
+        example: 60
+        maximum: 600
+        minimum: 1
+        type: integer
+      ends_at:
+        example: "2025-03-17T09:30:00+07:00"
+        type: string
+      starts_at:
+        example: "2025-03-17T07:30:00+07:00"
+        type: string
+      threshold:
+        description: 'Threshold: batas nilai (persen); kosong = KKM jadwal asal.'
+        example: 75
+        maximum: 100
+        minimum: 0
+        type: number
+      title:
+        example: Remedial PTS Informatika X
+        maxLength: 200
+        minLength: 3
+        type: string
+    required:
+    - ends_at
+    - starts_at
+    type: object
+  internal_modules_schedule.ResultItem:
+    properties:
+      attempt_id:
+        example: 7a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      attempt_no:
+        example: 1
+        type: integer
+      class_name:
+        example: X IPA 1
+        type: string
+      grading_status:
+        example: complete
+        type: string
+      max_score:
+        example: 40
+        type: number
+      name:
+        example: Ahmad Fauzi
+        type: string
+      nis:
+        example: "2024001"
+        type: string
+      passed:
+        example: true
+        type: boolean
+      score_percent:
+        example: 85
+        type: number
+      student_id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      submitted_at:
+        example: "2025-03-10T08:45:00+07:00"
+        type: string
+      total_score:
+        example: 34
+        type: number
+    type: object
+  internal_modules_schedule.ResultSummary:
+    properties:
+      average_percent:
+        example: 78.5
+        type: number
+      participants:
+        example: 36
+        type: integer
+      passed:
+        example: 30
+        type: integer
+      pending_grading:
+        example: 2
+        type: integer
+      submitted:
+        example: 34
+        type: integer
+    type: object
+  internal_modules_schedule.ResultsResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_schedule.ResultItem'
+        type: array
+      passing_score:
+        example: 75
+        type: number
+      results_published_at:
+        example: "2025-03-11T08:00:00+07:00"
+        type: string
+      score_policy:
+        example: best
+        type: string
+      summary:
+        $ref: '#/definitions/internal_modules_schedule.ResultSummary'
+    type: object
+  internal_modules_schedule.ScheduleRequest:
+    properties:
+      category:
+        enum:
+        - daily
+        - midterm
+        - final
+        - school_exam
+        - remedial
+        - practice
+        - other
+        example: midterm
+        type: string
+      duration_minutes:
+        example: 90
+        maximum: 600
+        minimum: 1
+        type: integer
+      ends_at:
+        example: "2025-03-10T09:30:00+07:00"
+        type: string
+      exam_id:
+        example: 2e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      hard_deadline:
+        description: 'HardDeadline default true: pengerjaan tidak boleh melewati ends_at.'
+        example: true
+        type: boolean
+      max_attempts:
+        description: MaxAttempts default 1.
+        example: 1
+        maximum: 10
+        minimum: 1
+        type: integer
+      passing_score:
+        example: 75
+        maximum: 100
+        minimum: 0
+        type: number
+      result_visibility:
+        description: ResultVisibility default hidden.
+        enum:
+        - hidden
+        - after_submit
+        - after_end
+        - manual
+        example: after_end
+        type: string
+      review_visibility:
+        description: ReviewVisibility default hidden.
+        enum:
+        - hidden
+        - after_end
+        - manual
+        example: hidden
+        type: string
+      school_id:
+        description: SchoolID wajib untuk pengguna platform (tetapi hanya pengguna
+          sekolah yang dapat membuat jadwal).
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      score_policy:
+        description: ScorePolicy default best.
+        enum:
+        - best
+        - latest
+        - first
+        example: best
+        type: string
+      semester_id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      shuffle_options:
+        example: true
+        type: boolean
+      shuffle_questions:
+        example: true
+        type: boolean
+      starts_at:
+        example: "2025-03-10T07:30:00+07:00"
+        type: string
+      title:
+        example: PTS Informatika X - Sesi 1
+        maxLength: 200
+        minLength: 3
+        type: string
+      token_enabled:
+        example: true
+        type: boolean
+      token_length:
+        description: TokenLength default 6.
+        example: 6
+        maximum: 10
+        minimum: 4
+        type: integer
+      token_rotate_minutes:
+        description: TokenRotateMinutes kosong = token tetap.
+        example: 15
+        maximum: 240
+        minimum: 1
+        type: integer
+    required:
+    - duration_minutes
+    - ends_at
+    - exam_id
+    - semester_id
+    - starts_at
+    - title
+    type: object
+  internal_modules_schedule.ScheduleResponse:
+    properties:
+      academic_year_id:
+        example: 4b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      can_edit:
+        example: true
+        type: boolean
+      category:
+        example: midterm
+        type: string
+      classes:
+        items:
+          $ref: '#/definitions/internal_modules_schedule.ClassResponse'
+        type: array
+      created_at:
+        example: "2025-03-01T08:00:00+07:00"
+        type: string
+      created_by:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      creator_name:
+        example: Bu Rina
+        type: string
+      duration_minutes:
+        example: 90
+        type: integer
+      ends_at:
+        example: "2025-03-10T09:30:00+07:00"
+        type: string
+      exam_id:
+        example: 2e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      exam_title:
+        example: PTS Informatika Kelas X
+        type: string
+      hard_deadline:
+        example: true
+        type: boolean
+      has_attempts:
+        example: false
+        type: boolean
+      id:
+        example: 9a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      max_attempts:
+        example: 1
+        type: integer
+      passing_score:
+        example: 75
+        type: number
+      published_at:
+        example: "2025-03-01T08:00:00+07:00"
+        type: string
+      remedial_of_schedule_id:
+        example: 9b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      result_visibility:
+        example: after_end
+        type: string
+      results_published_at:
+        example: "2025-03-11T08:00:00+07:00"
+        type: string
+      review_visibility:
+        example: hidden
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      score_policy:
+        example: best
+        type: string
+      semester_id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      shuffle_options:
+        example: true
+        type: boolean
+      shuffle_questions:
+        example: true
+        type: boolean
+      starts_at:
+        example: "2025-03-10T07:30:00+07:00"
+        type: string
+      status:
+        example: published
+        type: string
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      subject_name:
+        example: Informatika
+        type: string
+      time_state:
+        description: 'TimeState diturunkan dari waktu server: upcoming | open | finished.'
+        example: upcoming
+        type: string
+      timezone:
+        example: Asia/Jakarta
+        type: string
+      title:
+        example: PTS Informatika X - Sesi 1
+        type: string
+      token_enabled:
+        example: true
+        type: boolean
+      token_length:
+        example: 6
+        type: integer
+      token_rotate_minutes:
+        example: 15
+        type: integer
+      updated_at:
+        example: "2025-03-01T08:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_schedule.SyncResponse:
+    properties:
+      added:
+        example: 3
+        type: integer
+    type: object
+  internal_modules_schedule.TokenResponse:
+    properties:
+      seconds_left:
+        description: 'SecondsLeft: sisa detik sebelum token berganti; null bila token
+          tetap.'
+        example: 412
+        type: integer
+      server_time:
+        example: "2025-03-10T07:25:00+07:00"
+        type: string
+      token:
+        example: K7QX3M
+        type: string
+      token_length:
+        example: 6
+        type: integer
+      token_rotate_minutes:
+        example: 15
+        type: integer
+    type: object
+  internal_modules_schedule.UpdateParticipantRequest:
+    properties:
+      extra_attempts:
+        example: 1
+        maximum: 10
+        minimum: 0
+        type: integer
+      extra_time_minutes:
+        example: 15
+        maximum: 600
+        minimum: 0
+        type: integer
+      note:
+        example: Tambahan waktu karena gangguan listrik
+        maxLength: 500
+        type: string
+      status:
+        enum:
+        - eligible
+        - excluded
+        example: eligible
+        type: string
+    type: object
   internal_modules_school.SchoolRequest:
     properties:
       address:
@@ -1524,6 +2719,12 @@ definitions:
         example: DKI Jakarta
         maxLength: 100
         type: string
+      timezone:
+        description: Timezone (IANA) untuk tampilan waktu ujian; kosong = Asia/Jakarta
+          (WIB).
+        example: Asia/Jakarta
+        maxLength: 40
+        type: string
     required:
     - code
     - education_level
@@ -1575,6 +2776,9 @@ definitions:
         type: string
       province:
         example: DKI Jakarta
+        type: string
+      timezone:
+        example: Asia/Jakarta
         type: string
       updated_at:
         example: "2025-01-15T08:00:00Z"
@@ -2345,6 +3549,432 @@ paths:
       summary: Ubah tahun pelajaran
       tags:
       - Akademik
+  /answers/{attemptId}/{examQuestionId}/score:
+    put:
+      consumes:
+      - application/json
+      description: 'Mengisi manual_score (menimpa skor otomatis) dari score atau nilai
+        per kriteria rubrik, beserta umpan balik; total pengerjaan dihitung ulang.
+        Izin: exam_results.update.'
+      parameters:
+      - description: Attempt ID (UUID)
+        in: path
+        name: attemptId
+        required: true
+        type: string
+      - description: Exam question ID (UUID)
+        in: path
+        name: examQuestionId
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Skor
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_attempt.ScoreRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attempt.ScoreResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Skor guru
+      tags:
+      - Penilaian
+  /attempts/{id}:
+    get:
+      description: 'Soal sesuai urutan siswa (tanpa kunci), jawaban tersimpan, deadline,
+        dan jam server. Izin: my_exams.view.'
+      parameters:
+      - description: Attempt ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attempt.AttemptView'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Keadaan pengerjaan
+      tags:
+      - Pengerjaan Ujian
+  /attempts/{id}/answers/{examQuestionId}:
+    put:
+      consumes:
+      - application/json
+      description: 'Autosave satu jawaban (maks 100 KB). Ditolak setelah deadline
+        + 10 detik atau setelah dikumpulkan (409). Izin: my_exams.view.'
+      parameters:
+      - description: Attempt ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Exam question ID (UUID)
+        in: path
+        name: examQuestionId
+        required: true
+        type: string
+      - description: Jawaban
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_attempt.SaveAnswerRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attempt.SaveAnswerResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Simpan jawaban
+      tags:
+      - Pengerjaan Ujian
+  /attempts/{id}/extra-time:
+    patch:
+      consumes:
+      - application/json
+      description: 'Menambah waktu peserta; deadline pengerjaan berjalan diperbarui.
+        Izin: exam_monitor.update.'
+      parameters:
+      - description: Attempt ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_attempt.ExtraTimeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attempt.AttemptSummary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah waktu
+      tags:
+      - Pengawasan Ujian
+  /attempts/{id}/force-submit:
+    post:
+      description: 'Pengawas mengumpulkan pengerjaan yang berjalan (submit_reason
+        forced). Izin: exam_monitor.update.'
+      parameters:
+      - description: Attempt ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attempt.AttemptSummary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Kumpulkan paksa
+      tags:
+      - Pengawasan Ujian
+  /attempts/{id}/result:
+    get:
+      description: 'Skor sesuai result_visibility ("menunggu penilaian" bila belum
+        selesai dinilai); pembahasan sesuai review_visibility. Izin: my_exams.view.'
+      parameters:
+      - description: Attempt ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attempt.ResultView'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hasil pengerjaan
+      tags:
+      - Pengerjaan Ujian
+  /attempts/{id}/submit:
+    post:
+      description: 'Mengakhiri pengerjaan lalu mengantrikan penilaian. Izin: my_exams.view.'
+      parameters:
+      - description: Attempt ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attempt.AttemptSummary'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Kumpulkan pengerjaan
+      tags:
+      - Pengerjaan Ujian
+  /attempts/{id}/void:
+    post:
+      consumes:
+      - application/json
+      description: 'Pengerjaan ditandai voided (jawaban tetap tersimpan, alasan dan
+        pelaku dicatat) dan siswa mendapat satu kesempatan tambahan. Izin: exam_monitor.update.'
+      parameters:
+      - description: Attempt ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_attempt.VoidRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attempt.AttemptSummary'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Batalkan pengerjaan
+      tags:
+      - Pengawasan Ujian
   /auth/change-password:
     post:
       consumes:
@@ -3121,6 +4751,1772 @@ paths:
       summary: Salin kelas dari tahun pelajaran lain
       tags:
       - Kelas
+  /exam-questions/{id}/analysis:
+    get:
+      description: 'Sebaran pilihan (pilihan ganda), indeks kesukaran, dan jumlah
+        yang tidak menjawab dari pengerjaan yang sudah dikumpulkan. Izin: exam_results.view.'
+      parameters:
+      - description: Exam question ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attempt.AnalysisResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Analisis butir soal
+      tags:
+      - Penilaian
+  /exam-questions/{id}/regrade:
+    post:
+      consumes:
+      - application/json
+      description: 'Mengarahkan soal paket ke versi pengganti (konten identik, hanya
+        kunci/penilaian berbeda; selain itu 409) lalu menilai ulang semua jawaban
+        soal itu di semua jadwal. Kosongkan question_version_id untuk menilai ulang
+        saja. Izin: exam_results.update.'
+      parameters:
+      - description: Exam question ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Versi pengganti
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_attempt.RegradeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attempt.RegradeResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Koreksi kunci dan nilai ulang
+      tags:
+      - Penilaian
+  /exam-schedules:
+    get:
+      description: 'Jadwal sekolah, terbaru dulu. Waktu ditampilkan menurut zona waktu
+        sekolah. Izin: exam_schedules.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Filter paket
+        in: query
+        name: exam_id
+        type: string
+      - description: Filter semester
+        in: query
+        name: semester_id
+        type: string
+      - description: draft | published | cancelled
+        in: query
+        name: status
+        type: string
+      - description: Cari judul jadwal atau paket
+        in: query
+        name: search
+        type: string
+      - description: Hanya jadwal buatan saya
+        in: query
+        name: mine
+        type: boolean
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_schedule.ScheduleResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar jadwal ujian
+      tags:
+      - Jadwal Ujian
+    post:
+      consumes:
+      - application/json
+      description: 'Jadwal draft untuk paket yang sudah dipublikasikan. Waktu RFC
+        3339 dengan zona waktu. Izin: exam_schedules.create.'
+      parameters:
+      - description: Data jadwal
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_schedule.ScheduleRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ScheduleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Buat jadwal ujian
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}:
+    delete:
+      description: 'Hanya jadwal draft (hapus permanen). Jadwal yang sudah dipublikasikan
+        dibatalkan saja. Izin: exam_schedules.delete.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus jadwal ujian
+      tags:
+      - Jadwal Ujian
+    get:
+      description: 'Beserta kelas target. Izin: exam_schedules.view.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ScheduleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail jadwal ujian
+      tags:
+      - Jadwal Ujian
+    put:
+      consumes:
+      - application/json
+      description: 'Setelah ada pengerjaan: starts_at, durasi, pengacakan, dan token_enabled
+        dikunci; ends_at hanya diperpanjang; max_attempts hanya dinaikkan. Paket dan
+        semester tidak dapat diganti setelah publikasi. Izin: exam_schedules.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_schedule.ScheduleRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ScheduleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah jadwal ujian
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/cancel:
+    post:
+      description: 'Siswa tidak dapat lagi memulai pengerjaan; data pengerjaan tetap
+        tersimpan. Izin: exam_schedules.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ScheduleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Batalkan jadwal
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/classes:
+    put:
+      consumes:
+      - application/json
+      description: 'Mengganti kelas target (satu tahun pelajaran dengan semester jadwal).
+        Balasan menyertakan peringatan jadwal lain yang bentrok. Izin: exam_schedules.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_schedule.ClassesRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ClassesResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Atur kelas target
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/extend:
+    post:
+      consumes:
+      - application/json
+      description: 'Memperpanjang ends_at; deadline pengerjaan berjalan dihitung ulang.
+        Izin: exam_schedules.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_schedule.ExtendRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ScheduleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Perpanjang jadwal
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/monitor:
+    get:
+      description: 'Keadaan tiap peserta: belum mulai, mengerjakan, selesai, beserta
+        jumlah soal terjawab. Izin: exam_monitor.view.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.MonitorResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pemantauan peserta
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/participants:
+    get:
+      description: 'Jadwal draft: pratinjau dari kelas target (preview=true) ditambah
+        peserta manual. Izin: exam_schedules.view.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_schedule.ParticipantResponse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar peserta
+      tags:
+      - Jadwal Ujian
+    post:
+      consumes:
+      - application/json
+      description: 'Siswa aktif di sekolah (susulan, pindahan). Peserta yang dikecualikan
+        diaktifkan kembali. Izin: exam_schedules.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_schedule.AddParticipantRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ParticipantResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah peserta manual
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/participants/{studentId}:
+    patch:
+      consumes:
+      - application/json
+      description: 'Tambahan waktu (ikut memperbarui deadline pengerjaan berjalan),
+        tambahan kesempatan, status eligible/excluded, catatan. Izin: exam_schedules.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Student ID (UUID)
+        in: path
+        name: studentId
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_schedule.UpdateParticipantRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ParticipantResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah peserta
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/participants/sync:
+    post:
+      description: 'Menambah siswa baru dari kelas target (jadwal yang sudah dipublikasikan).
+        Izin: exam_schedules.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.SyncResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Sinkronkan peserta
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/publish:
+    post:
+      description: 'Membentuk peserta dari kelas target. Jadwal tanpa peserta ditolak.
+        Izin: exam_schedules.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ScheduleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Publikasikan jadwal
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/remedial:
+    post:
+      consumes:
+      - application/json
+      description: 'Jadwal draft kategori remedial dengan peserta siswa yang nilai
+        terbaiknya di bawah batas (default KKM) atau belum mengerjakan. Izin: exam_schedules.create.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_schedule.RemedialRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ScheduleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Buat jadwal remedial
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/results:
+    get:
+      description: 'Satu baris per siswa sesuai score_policy, beserta kelulusan terhadap
+        KKM. Izin: exam_results.view.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ResultsResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Rekap nilai
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/results/publish:
+    post:
+      description: 'Mengisi results_published_at (untuk result_visibility manual).
+        Izin: exam_results.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.ScheduleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Publikasikan hasil
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/start:
+    post:
+      consumes:
+      - application/json
+      description: 'Memulai pengerjaan (token wajib bila jadwal memakai token; 5 percobaan
+        salah per menit, lalu 429). Bila ada pengerjaan berjalan, pengerjaan itu dikembalikan
+        tanpa token. Izin: my_exams.view.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Token
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_attempt.StartRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attempt.AttemptView'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Mulai mengerjakan
+      tags:
+      - Pengerjaan Ujian
+  /exam-schedules/{id}/token:
+    get:
+      description: 'Token yang berlaku dan sisa detik sebelum berganti. Izin: exam_monitor.view.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.TokenResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Token ujian saat ini
+      tags:
+      - Jadwal Ujian
+  /exam-schedules/{id}/token/regenerate:
+    post:
+      description: 'Mengganti rahasia token; siswa yang sudah mulai tidak terpengaruh.
+        Izin: exam_monitor.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_schedule.TokenResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Buat token baru
+      tags:
+      - Jadwal Ujian
+  /exams:
+    get:
+      description: 'Paket ujian sekolah, terbaru dulu. Izin: exams.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Filter mata pelajaran
+        in: query
+        name: subject_id
+        type: string
+      - description: draft | published | archived
+        in: query
+        name: status
+        type: string
+      - description: Cari judul
+        in: query
+        name: search
+        type: string
+      - description: Hanya paket buatan saya
+        in: query
+        name: mine
+        type: boolean
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_exam.ExamResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar paket ujian
+      tags:
+      - Paket Ujian
+    post:
+      consumes:
+      - application/json
+      description: 'Paket baru berstatus draft milik pembuat. Izin: exams.create.'
+      parameters:
+      - description: Data paket
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_exam.ExamRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_exam.ExamResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Buat paket ujian
+      tags:
+      - Paket Ujian
+  /exams/{id}:
+    delete:
+      description: 'Hanya paket draft (soft delete). Paket yang sudah dipublikasikan
+        diarsipkan saja. Izin: exams.delete.'
+      parameters:
+      - description: Exam ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus paket ujian
+      tags:
+      - Paket Ujian
+    get:
+      description: 'Beserta daftar soal (versi, bobot, bagian). Izin: exams.view.'
+      parameters:
+      - description: Exam ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_exam.ExamResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail paket ujian
+      tags:
+      - Paket Ujian
+    put:
+      consumes:
+      - application/json
+      description: 'Hanya paket draft milik sendiri (admin sekolah: semua). Paket
+        yang sudah dipublikasikan → 409. Izin: exams.update.'
+      parameters:
+      - description: Exam ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data paket
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_exam.ExamRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_exam.ExamResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah paket ujian
+      tags:
+      - Paket Ujian
+  /exams/{id}/archive:
+    patch:
+      description: 'Paket published → archived (tidak dapat dipilih untuk jadwal baru).
+        Izin: exams.update.'
+      parameters:
+      - description: Exam ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_exam.ExamResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Arsipkan paket ujian
+      tags:
+      - Paket Ujian
+  /exams/{id}/duplicate:
+    post:
+      description: 'Membuat draft baru milik aktor dengan versi aktif terbaru tiap
+        soal (soal yang sudah dihapus dilewati). Izin: exams.create.'
+      parameters:
+      - description: Exam ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_exam.ExamResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Duplikat paket ujian
+      tags:
+      - Paket Ujian
+  /exams/{id}/publish:
+    post:
+      description: 'Mengunci versi soal dan menghitung jumlah soal serta total bobot.
+        Paket tanpa soal → 409. Izin: exams.update.'
+      parameters:
+      - description: Exam ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_exam.ExamResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Publikasikan paket ujian
+      tags:
+      - Paket Ujian
+  /exams/{id}/questions:
+    put:
+      consumes:
+      - application/json
+      description: 'Mengganti seluruh soal paket draft; urutan array = urutan soal.
+        Soal harus active dan jenisnya didukung; versi = versi aktif saat ini. Izin:
+        exams.update.'
+      parameters:
+      - description: Exam ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Daftar soal
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_exam.SetQuestionsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_exam.ExamResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Atur soal paket
+      tags:
+      - Paket Ujian
+  /grading/queue:
+    get:
+      description: 'Jawaban berstatus pending atau needs_review pada pengerjaan yang
+        sudah dikumpulkan, beserta soal dan kunci. Wajib schedule_id atau exam_question_id.
+        Izin: exam_results.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Filter jadwal
+        in: query
+        name: schedule_id
+        type: string
+      - description: Filter soal paket
+        in: query
+        name: exam_question_id
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_attempt.QueueItem'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Antrian penilaian
+      tags:
+      - Penilaian
   /media:
     post:
       consumes:
@@ -3507,6 +6903,37 @@ paths:
       summary: Ubah urutan dan induk menu
       tags:
       - Menus
+  /my-exams:
+    get:
+      description: 'Jadwal ujian milik siswa yang login (7 hari terakhir dan yang
+        akan datang). Izin: my_exams.view.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_attempt.MyExamResponse'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ujian saya
+      tags:
+      - Pengerjaan Ujian
   /promotions:
     post:
       consumes:

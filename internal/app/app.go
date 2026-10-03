@@ -18,8 +18,9 @@ import (
 	"github.com/USERNAME/exam-api/internal/storage"
 )
 
-// New merakit Fiber app lengkap dengan middleware global dan semua modul.
-func New(cfg *config.Config, db *gorm.DB, store storage.Storage, logger *slog.Logger) *fiber.App {
+// New merakit Fiber app lengkap dengan middleware global dan semua modul. Pekerjaan latar belakang
+// (penilaian, pengumpulan otomatis) dikembalikan untuk dijalankan dan dihentikan pemanggil.
+func New(cfg *config.Config, db *gorm.DB, store storage.Storage, logger *slog.Logger) (*fiber.App, []Background) {
 	app := fiber.New(fiber.Config{
 		AppName: cfg.App.Name,
 		// 25 MB: cukup untuk unggah media soal (maks MEDIA_MAX_SIZE_MB) dan Excel impor siswa.
@@ -42,12 +43,12 @@ func New(cfg *config.Config, db *gorm.DB, store storage.Storage, logger *slog.Lo
 	}
 
 	api := app.Group("/api/v1")
-	registerModules(api, cfg, db, store)
+	jobs := registerModules(api, cfg, db, store, logger)
 
 	app.Use(func(c *fiber.Ctx) error {
 		return apperror.NotFound("Endpoint tidak ditemukan")
 	})
-	return app
+	return app, jobs
 }
 
 // ErrorHandler memetakan error ke format response standar.

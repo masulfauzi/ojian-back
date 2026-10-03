@@ -1,12 +1,16 @@
 package app
 
 import (
+	"context"
+	"log/slog"
+
 	"github.com/gofiber/fiber/v2"
 	"gorm.io/gorm"
 
 	"github.com/USERNAME/exam-api/internal/config"
 	"github.com/USERNAME/exam-api/internal/database"
 	"github.com/USERNAME/exam-api/internal/modules/academic"
+	"github.com/USERNAME/exam-api/internal/modules/attempt"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
 	"github.com/USERNAME/exam-api/internal/modules/classroom"
 	"github.com/USERNAME/exam-api/internal/modules/exam"
@@ -14,6 +18,7 @@ import (
 	"github.com/USERNAME/exam-api/internal/modules/menu"
 	"github.com/USERNAME/exam-api/internal/modules/question"
 	"github.com/USERNAME/exam-api/internal/modules/role"
+	"github.com/USERNAME/exam-api/internal/modules/schedule"
 	"github.com/USERNAME/exam-api/internal/modules/school"
 	"github.com/USERNAME/exam-api/internal/modules/student"
 	"github.com/USERNAME/exam-api/internal/modules/subject"
@@ -23,6 +28,12 @@ import (
 	"github.com/USERNAME/exam-api/internal/storage"
 )
 
+// Background adalah pekerjaan latar belakang in-process yang dijalankan dan dihentikan oleh main.
+type Background interface {
+	Start(ctx context.Context)
+	Stop()
+}
+
 // Module adalah kontrak minimal setiap modul fitur.
 type Module interface {
 	RegisterRoutes(router fiber.Router)
@@ -31,7 +42,7 @@ type Module interface {
 // registerModules merakit dependency setiap modul secara manual (tanpa DI framework)
 // lalu mendaftarkan route-nya di bawah /api/v1. Kebutuhan lintas modul disambungkan
 // lewat adapter di adapters.go sehingga modul tidak saling import.
-func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store storage.Storage) {
+func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store storage.Storage, logger *slog.Logger) []Background {
 	validate := validator.New()
 
 	// Repository
@@ -78,8 +89,17 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	questionService := question.NewService(question.NewRepository(db), subjectService, mediaService)
 	usage.questions = questionService
 
-	// Ujian: paket.
+	// Ujian: paket, jadwal, dan pengerjaan. schedule dan attempt saling membutuhkan:
+	// deadlines.attempts diisi setelah attempt.Service dibuat.
 	examService := exam.NewService(exam.NewRepository(db), examQuestions{questions: questionService}, subjectService, tx)
+	deadlines := &attemptDeadlines{}
+	scheduleService := schedule.NewService(schedule.NewRepository(db), scheduleExams{exams: examService},
+		scheduleCalendar{academic: academicService}, deadlines, tx)
+	attemptService := attempt.NewService(attempt.NewRepository(db), attemptStudents{students: studentService},
+		attemptSchedules{schedules: scheduleService}, attemptExams{exams: examService},
+		attemptBank{questions: questionService}, attemptGrader{}, tx)
+	deadlines.attempts = attemptService
+	worker := attempt.NewWorker(attemptService, logger)
 
 	// Autentikasi (validasi role aktif per request) + otorisasi berbasis menu.
 	guard := middleware.NewGuard(tokens, activeRoleChecker{users: userService, access: access}, access)
@@ -97,8 +117,11 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		media.New(mediaService, guard),
 		question.New(questionService, validate, guard),
 		exam.New(examService, validate, guard),
+		schedule.New(scheduleService, validate, guard),
+		attempt.New(attemptService, validate, guard),
 	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)
 	}
+	return []Background{worker}
 }
