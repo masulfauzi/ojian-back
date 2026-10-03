@@ -176,7 +176,18 @@ func prepare(content json.RawMessage, seed int32, fn func(obj map[string]any, rn
 		return nil, errorf("content", "format tidak valid")
 	}
 	fn(obj, rand.New(rand.NewSource(int64(seed))))
-	return json.Marshal(obj)
+	return Marshal(obj)
+}
+
+// Marshal menyusun JSON tanpa meng-escape <, >, & (konten soal berisi HTML).
+func Marshal(v any) (json.RawMessage, error) {
+	var buf bytes.Buffer
+	enc := json.NewEncoder(&buf)
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(v); err != nil {
+		return nil, err
+	}
+	return bytes.TrimRight(buf.Bytes(), "\n"), nil
 }
 
 func boolField(obj map[string]any, key string) bool {

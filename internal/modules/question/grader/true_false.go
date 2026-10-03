@@ -40,7 +40,7 @@ func (trueFalse) PrepareForStudent(content json.RawMessage, _ int32) (json.RawMe
 	if err := json.Unmarshal(content, &obj); err != nil {
 		return nil, errorf("content", "format tidak valid")
 	}
-	return json.Marshal(obj)
+	return Marshal(obj)
 }
 
 func (trueFalse) ValidateAnswer(_, answer json.RawMessage) error {
