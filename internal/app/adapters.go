@@ -11,6 +11,7 @@ import (
 	"github.com/USERNAME/exam-api/internal/modules/academic"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
 	"github.com/USERNAME/exam-api/internal/modules/classroom"
+	"github.com/USERNAME/exam-api/internal/modules/question"
 	"github.com/USERNAME/exam-api/internal/modules/role"
 	"github.com/USERNAME/exam-api/internal/modules/school"
 	"github.com/USERNAME/exam-api/internal/modules/student"
@@ -420,4 +421,16 @@ func (a studentDirectory) Statuses(ctx context.Context, schoolID uuid.UUID, ids 
 
 func (a studentDirectory) SetStatuses(ctx context.Context, schoolID uuid.UUID, ids []uuid.UUID, status string) error {
 	return a.students.SetStatuses(ctx, schoolID, ids, status)
+}
+
+// ---- bank soal: media ↔ question ----
+
+// mediaUsage memenuhi media.UsageChecker. Field questions diisi setelah question.Service dibuat
+// (question juga membutuhkan media untuk memvalidasi referensi media).
+type mediaUsage struct {
+	questions *question.Service
+}
+
+func (a *mediaUsage) MediaInUse(ctx context.Context, mediaID uuid.UUID) (bool, error) {
+	return a.questions.MediaInUse(ctx, mediaID)
 }

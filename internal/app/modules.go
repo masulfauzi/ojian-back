@@ -9,13 +9,17 @@ import (
 	"github.com/USERNAME/exam-api/internal/modules/academic"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
 	"github.com/USERNAME/exam-api/internal/modules/classroom"
+	"github.com/USERNAME/exam-api/internal/modules/media"
 	"github.com/USERNAME/exam-api/internal/modules/menu"
+	"github.com/USERNAME/exam-api/internal/modules/question"
 	"github.com/USERNAME/exam-api/internal/modules/role"
 	"github.com/USERNAME/exam-api/internal/modules/school"
 	"github.com/USERNAME/exam-api/internal/modules/student"
+	"github.com/USERNAME/exam-api/internal/modules/subject"
 	"github.com/USERNAME/exam-api/internal/modules/user"
 	"github.com/USERNAME/exam-api/internal/shared/middleware"
 	"github.com/USERNAME/exam-api/internal/shared/validator"
+	"github.com/USERNAME/exam-api/internal/storage"
 )
 
 // Module adalah kontrak minimal setiap modul fitur.
@@ -26,7 +30,7 @@ type Module interface {
 // registerModules merakit dependency setiap modul secara manual (tanpa DI framework)
 // lalu mendaftarkan route-nya di bawah /api/v1. Kebutuhan lintas modul disambungkan
 // lewat adapter di adapters.go sehingga modul tidak saling import.
-func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB) {
+func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store storage.Storage) {
 	validate := validator.New()
 
 	// Repository
@@ -65,6 +69,14 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB) {
 		teacherChecker{users: userRepo, roles: roleRepo}, studentDirectory{students: studentService}, tx)
 	classPlacer.classes = classroomService
 
+	// Bank soal. media dan question saling membutuhkan: mediaUsage.questions diisi setelah
+	// question.Service dibuat.
+	subjectService := subject.NewService(subject.NewRepository(db))
+	usage := &mediaUsage{}
+	mediaService := media.NewService(media.NewRepository(db), store, usage, cfg.Storage.URLTTL, cfg.Storage.MaxSizeBytes)
+	questionService := question.NewService(question.NewRepository(db), subjectService, mediaService)
+	usage.questions = questionService
+
 	// Autentikasi (validasi role aktif per request) + otorisasi berbasis menu.
 	guard := middleware.NewGuard(tokens, activeRoleChecker{users: userService, access: access}, access)
 
@@ -77,6 +89,9 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB) {
 		academic.New(academicService, validate, guard),
 		student.New(studentService, validate, guard),
 		classroom.New(classroomService, validate, guard),
+		subject.New(subjectService, validate, guard),
+		media.New(mediaService, guard),
+		question.New(questionService, validate, guard),
 	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)

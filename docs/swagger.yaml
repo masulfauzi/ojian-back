@@ -701,6 +701,41 @@ definitions:
     - grade_level
     - name
     type: object
+  internal_modules_media.MediaResponse:
+    properties:
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      height:
+        example: 600
+        type: integer
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      mime_type:
+        example: image/png
+        type: string
+      original_name:
+        example: diagram.png
+        type: string
+      purpose:
+        example: question
+        type: string
+      size_bytes:
+        example: 20480
+        type: integer
+      url:
+        description: URL bertanda tangan berumur pendek untuk menampilkan/mengunduh
+          file.
+        example: http://localhost:9000/exam-media/...&X-Amz-Signature=...
+        type: string
+      url_expires_at:
+        example: "2025-01-15T08:15:00Z"
+        type: string
+      width:
+        example: 800
+        type: integer
+    type: object
   internal_modules_menu.MenuRequest:
     properties:
       code:
@@ -810,6 +845,501 @@ definitions:
         type: array
     required:
     - items
+    type: object
+  internal_modules_question.CreateQuestionRequest:
+    properties:
+      answer_key:
+        description: 'AnswerKey: RAHASIA, tidak pernah dikirim ke siswa.'
+        type: object
+      cognitive_level:
+        example: C2
+        maxLength: 10
+        type: string
+      content:
+        description: 'Content: yang dilihat siswa; bentuk sesuai jenis soal (lihat
+          dokumentasi format JSON).'
+        type: object
+      default_points:
+        example: 1
+        maximum: 9999
+        minimum: 0
+        type: number
+      difficulty:
+        example: 2
+        maximum: 3
+        minimum: 1
+        type: integer
+      explanation:
+        example: <p>Monitor menampilkan keluaran.</p>
+        type: string
+      grade_level:
+        example: 10
+        maximum: 13
+        minimum: 1
+        type: integer
+      school_id:
+        description: SchoolID wajib untuk pengguna platform (tetapi hanya pengguna
+          sekolah yang dapat membuat soal).
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      scoring:
+        description: 'Scoring: {"mode":"all_or_nothing"|"partial","wrong_penalty":0..1};
+          default all_or_nothing.'
+        type: object
+      stimulus_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      tags:
+        example:
+        - hardware
+        - kelas10
+        items:
+          type: string
+        maxItems: 20
+        type: array
+      topic:
+        example: Perangkat keras komputer
+        maxLength: 200
+        type: string
+      type_code:
+        example: single_choice
+        maxLength: 30
+        type: string
+      visibility:
+        enum:
+        - private
+        - school
+        example: private
+        type: string
+    required:
+    - answer_key
+    - content
+    - subject_id
+    - type_code
+    type: object
+  internal_modules_question.QuestionListItem:
+    properties:
+      can_edit:
+        example: true
+        type: boolean
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      created_by:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      creator_name:
+        example: Bu Rina
+        type: string
+      default_points:
+        example: 1
+        type: number
+      difficulty:
+        example: 2
+        type: integer
+      grade_level:
+        example: 10
+        type: integer
+      id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      preview:
+        example: Manakah yang termasuk perangkat keluaran?
+        type: string
+      status:
+        example: active
+        type: string
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      subject_name:
+        example: Informatika
+        type: string
+      tags:
+        items:
+          type: string
+        type: array
+      topic:
+        example: Perangkat keras
+        type: string
+      type_code:
+        example: single_choice
+        type: string
+      version_no:
+        example: 1
+        type: integer
+      visibility:
+        example: school
+        type: string
+    type: object
+  internal_modules_question.QuestionResponse:
+    properties:
+      can_edit:
+        example: true
+        type: boolean
+      cognitive_level:
+        example: C2
+        type: string
+      copied_from_id:
+        example: 1b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      created_by:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      current_version:
+        $ref: '#/definitions/internal_modules_question.VersionResponse'
+      difficulty:
+        example: 2
+        type: integer
+      grade_level:
+        example: 10
+        type: integer
+      id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      status:
+        example: draft
+        type: string
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      tags:
+        items:
+          type: string
+        type: array
+      topic:
+        example: Perangkat keras komputer
+        type: string
+      type_code:
+        example: single_choice
+        type: string
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      visibility:
+        example: private
+        type: string
+    type: object
+  internal_modules_question.QuestionTypeResponse:
+    properties:
+      code:
+        example: single_choice
+        type: string
+      grading:
+        example: auto
+        type: string
+      name:
+        example: Pilihan Ganda
+        type: string
+    type: object
+  internal_modules_question.StatusRequest:
+    properties:
+      status:
+        enum:
+        - draft
+        - active
+        - archived
+        example: active
+        type: string
+    required:
+    - status
+    type: object
+  internal_modules_question.StimulusRequest:
+    properties:
+      body:
+        example: <p>Hutan mangrove ...</p>
+        maxLength: 200000
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      title:
+        example: 'Teks bacaan: Hutan Mangrove'
+        maxLength: 200
+        minLength: 2
+        type: string
+    required:
+    - body
+    - title
+    type: object
+  internal_modules_question.StimulusResponse:
+    properties:
+      body:
+        example: <p>Hutan mangrove ...</p>
+        type: string
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      created_by:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      title:
+        example: 'Teks bacaan: Hutan Mangrove'
+        type: string
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+    type: object
+  internal_modules_question.StimulusView:
+    properties:
+      body:
+        example: <p>Hutan mangrove ...</p>
+        type: string
+      id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      title:
+        example: 'Teks bacaan: Hutan Mangrove'
+        type: string
+    type: object
+  internal_modules_question.StudentQuestion:
+    properties:
+      content:
+        type: object
+      question_version_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      stimulus:
+        $ref: '#/definitions/internal_modules_question.StimulusView'
+      type:
+        example: single_choice
+        type: string
+    type: object
+  internal_modules_question.UpdateQuestionRequest:
+    properties:
+      answer_key:
+        description: 'AnswerKey: RAHASIA, tidak pernah dikirim ke siswa.'
+        type: object
+      cognitive_level:
+        example: C2
+        maxLength: 10
+        type: string
+      content:
+        description: 'Content: yang dilihat siswa; bentuk sesuai jenis soal (lihat
+          dokumentasi format JSON).'
+        type: object
+      default_points:
+        example: 1
+        maximum: 9999
+        minimum: 0
+        type: number
+      difficulty:
+        example: 2
+        maximum: 3
+        minimum: 1
+        type: integer
+      explanation:
+        example: <p>Monitor menampilkan keluaran.</p>
+        type: string
+      grade_level:
+        example: 10
+        maximum: 13
+        minimum: 1
+        type: integer
+      scoring:
+        description: 'Scoring: {"mode":"all_or_nothing"|"partial","wrong_penalty":0..1};
+          default all_or_nothing.'
+        type: object
+      stimulus_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      tags:
+        example:
+        - hardware
+        - kelas10
+        items:
+          type: string
+        maxItems: 20
+        type: array
+      topic:
+        example: Perangkat keras komputer
+        maxLength: 200
+        type: string
+      visibility:
+        enum:
+        - private
+        - school
+        example: private
+        type: string
+    required:
+    - answer_key
+    - content
+    - subject_id
+    type: object
+  internal_modules_question.ValidateQuestionRequest:
+    properties:
+      answer_key:
+        description: 'AnswerKey: RAHASIA, tidak pernah dikirim ke siswa.'
+        type: object
+      cognitive_level:
+        example: C2
+        maxLength: 10
+        type: string
+      content:
+        description: 'Content: yang dilihat siswa; bentuk sesuai jenis soal (lihat
+          dokumentasi format JSON).'
+        type: object
+      default_points:
+        example: 1
+        maximum: 9999
+        minimum: 0
+        type: number
+      difficulty:
+        example: 2
+        maximum: 3
+        minimum: 1
+        type: integer
+      explanation:
+        example: <p>Monitor menampilkan keluaran.</p>
+        type: string
+      grade_level:
+        example: 10
+        maximum: 13
+        minimum: 1
+        type: integer
+      preview_seed:
+        description: PreviewSeed menentukan pengacakan pratinjau siswa.
+        example: 1
+        type: integer
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      scoring:
+        description: 'Scoring: {"mode":"all_or_nothing"|"partial","wrong_penalty":0..1};
+          default all_or_nothing.'
+        type: object
+      stimulus_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      tags:
+        example:
+        - hardware
+        - kelas10
+        items:
+          type: string
+        maxItems: 20
+        type: array
+      topic:
+        example: Perangkat keras komputer
+        maxLength: 200
+        type: string
+      type_code:
+        example: single_choice
+        maxLength: 30
+        type: string
+      visibility:
+        enum:
+        - private
+        - school
+        example: private
+        type: string
+    required:
+    - answer_key
+    - content
+    - subject_id
+    - type_code
+    type: object
+  internal_modules_question.ValidateResponse:
+    properties:
+      answer_key:
+        type: object
+      content:
+        description: Content dan AnswerKey setelah sanitasi HTML (yang akan disimpan).
+        type: object
+      media_ids:
+        items:
+          type: string
+        type: array
+      preview:
+        $ref: '#/definitions/internal_modules_question.StudentQuestion'
+      valid:
+        example: true
+        type: boolean
+    type: object
+  internal_modules_question.VersionResponse:
+    properties:
+      answer_key:
+        type: object
+      content:
+        type: object
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      created_by:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      default_points:
+        example: 1
+        type: number
+      explanation:
+        example: <p>Pembahasan</p>
+        type: string
+      id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_locked:
+        example: false
+        type: boolean
+      media_ids:
+        items:
+          type: string
+        type: array
+      scoring:
+        type: object
+      stimulus_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      version_no:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_question.VersionSummary:
+    properties:
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      created_by:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      default_points:
+        example: 1
+        type: number
+      id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_current:
+        example: true
+        type: boolean
+      is_locked:
+        example: true
+        type: boolean
+      version_no:
+        example: 2
+        type: integer
     type: object
   internal_modules_role.MatrixItem:
     properties:
@@ -1339,6 +1869,71 @@ definitions:
     - nis
     - nisn
     - status
+    type: object
+  internal_modules_subject.CreateSubjectRequest:
+    properties:
+      code:
+        example: MTK
+        maxLength: 30
+        minLength: 1
+        type: string
+      name:
+        example: Matematika
+        maxLength: 150
+        minLength: 2
+        type: string
+      school_id:
+        description: SchoolID wajib untuk pengguna platform; diabaikan untuk user
+          sekolah.
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - code
+    - name
+    type: object
+  internal_modules_subject.SubjectResponse:
+    properties:
+      code:
+        example: MTK
+        type: string
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      name:
+        example: Matematika
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+    type: object
+  internal_modules_subject.UpdateSubjectRequest:
+    properties:
+      code:
+        example: MTK
+        maxLength: 30
+        minLength: 1
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      name:
+        example: Matematika
+        maxLength: 150
+        minLength: 2
+        type: string
+    required:
+    - code
+    - is_active
+    - name
     type: object
   internal_modules_user.CreateUserRequest:
     properties:
@@ -2526,6 +3121,140 @@ paths:
       summary: Salin kelas dari tahun pelajaran lain
       tags:
       - Kelas
+  /media:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 'Unggah gambar/audio/video/PDF untuk soal (png, jpg, gif, webp,
+        mp3, ogg, wav, mp4, webm, pdf; SVG ditolak). Tipe divalidasi dari isi file.
+        Soal mereferensikan media lewat media_id. Hanya pengguna sekolah. Izin: question_bank.create.'
+      parameters:
+      - description: File media
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_media.MediaResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Unggah media soal
+      tags:
+      - Media
+  /media/{id}:
+    delete:
+      description: 'Soft delete. Media yang masih dipakai versi soal tidak dapat dihapus
+        (409). Izin: question_bank.delete.'
+      parameters:
+      - description: Media ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus media
+      tags:
+      - Media
+    get:
+      description: 'Metadata media beserta URL bertanda tangan berumur pendek. Izin:
+        question_bank.view.'
+      parameters:
+      - description: Media ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_media.MediaResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail media
+      tags:
+      - Media
   /menus:
     get:
       description: 'Seluruh menu (termasuk nonaktif) dalam bentuk pohon, untuk halaman
@@ -2828,6 +3557,599 @@ paths:
       summary: Proses naik kelas dan kelulusan
       tags:
       - Kelas
+  /question-types:
+    get:
+      description: 'Jenis soal yang aktif dan sudah punya grader, untuk pemilih jenis
+        di form. Izin: question_bank.view.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_question.QuestionTypeResponse'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Jenis soal aktif
+      tags:
+      - Bank Soal
+  /questions:
+    get:
+      description: 'Guru melihat soal miliknya dan soal yang dibagikan di sekolah
+        (visibility=school); admin sekolah melihat semua. Izin: question_bank.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Filter mata pelajaran
+        in: query
+        name: subject_id
+        type: string
+      - description: Filter jenis soal
+        in: query
+        name: type_code
+        type: string
+      - description: Filter status
+        enum:
+        - draft
+        - active
+        - archived
+        in: query
+        name: status
+        type: string
+      - description: Filter tag (pisahkan dengan koma; semua harus cocok)
+        in: query
+        name: tags
+        type: string
+      - description: Cari teks soal
+        in: query
+        name: search
+        type: string
+      - description: Hanya soal milik saya
+        in: query
+        name: mine
+        type: boolean
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_question.QuestionListItem'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar bank soal
+      tags:
+      - Bank Soal
+    post:
+      consumes:
+      - application/json
+      description: 'Membuat soal (status draft) beserta versi 1. Konten disanitasi
+        dan divalidasi sesuai jenis soal; media direferensikan lewat media_id/data-media-id.
+        Hanya pengguna sekolah. Izin: question_bank.create.'
+      parameters:
+      - description: Data soal
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_question.CreateQuestionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_question.QuestionResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah soal
+      tags:
+      - Bank Soal
+  /questions/{id}:
+    delete:
+      description: 'Soft delete; versi yang sudah dipakai ujian tetap tersimpan. Hanya
+        pemilik atau admin sekolah. Izin: question_bank.delete.'
+      parameters:
+      - description: Question ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus soal
+      tags:
+      - Bank Soal
+    get:
+      description: 'Metadata soal beserta versi aktif (termasuk kunci jawaban, untuk
+        editor). Izin: question_bank.view.'
+      parameters:
+      - description: Question ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_question.QuestionResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail soal
+      tags:
+      - Bank Soal
+    put:
+      consumes:
+      - application/json
+      description: 'Versi aktif yang belum terkunci diubah di tempat; bila sudah terkunci
+        (dipakai ujian) dibuat versi baru. Jenis soal tidak dapat diubah. Hanya pemilik
+        atau admin sekolah. Izin: question_bank.update.'
+      parameters:
+      - description: Question ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data soal
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_question.UpdateQuestionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_question.QuestionResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah soal
+      tags:
+      - Bank Soal
+  /questions/{id}/copy:
+    post:
+      description: 'Menyalin soal yang boleh dilihat ke bank milik penyalin (versi
+        1, private, draft, copied_from_id terisi). Izin: question_bank.create.'
+      parameters:
+      - description: Question ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_question.QuestionResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Salin soal
+      tags:
+      - Bank Soal
+  /questions/{id}/preview:
+    get:
+      description: 'Versi aktif seperti yang dilihat siswa: diacak dengan seed, tanpa
+        kunci jawaban, penilaian, maupun pembahasan. Izin: question_bank.view.'
+      parameters:
+      - description: Question ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - default: 1
+        description: Seed pengacakan
+        in: query
+        name: seed
+        type: integer
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_question.StudentQuestion'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pratinjau tampilan siswa
+      tags:
+      - Bank Soal
+  /questions/{id}/status:
+    patch:
+      consumes:
+      - application/json
+      description: 'draft, active, atau archived. Hanya soal active yang boleh dimasukkan
+        ke paket ujian. Izin: question_bank.update.'
+      parameters:
+      - description: Question ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Status baru
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_question.StatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_question.QuestionResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah status soal
+      tags:
+      - Bank Soal
+  /questions/{id}/versions:
+    get:
+      parameters:
+      - description: Question ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_question.VersionSummary'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Riwayat versi soal
+      tags:
+      - Bank Soal
+  /questions/{id}/versions/{no}:
+    get:
+      parameters:
+      - description: Question ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Nomor versi
+        in: path
+        name: "no"
+        required: true
+        type: integer
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_question.VersionResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail satu versi soal
+      tags:
+      - Bank Soal
+  /questions/validate:
+    post:
+      consumes:
+      - application/json
+      description: 'Menjalankan sanitasi dan validasi sesuai jenis soal lalu mengembalikan
+        pratinjau siswa, tanpa menyimpan. Izin: question_bank.create.'
+      parameters:
+      - description: Data soal
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_question.ValidateQuestionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_question.ValidateResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Validasi dan pratinjau soal
+      tags:
+      - Bank Soal
   /roles:
     get:
       description: 'User platform melihat semua role (atau role sistem + sekolah tertentu
@@ -3654,6 +4976,249 @@ paths:
       summary: Semester aktif
       tags:
       - Akademik
+  /stimuli:
+    get:
+      description: 'Teks bacaan (stimulus) di sekolah. Izin: question_bank.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Cari judul
+        in: query
+        name: search
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_question.StimulusResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar teks bacaan
+      tags:
+      - Bank Soal
+    post:
+      consumes:
+      - application/json
+      description: 'Body HTML disanitasi. Hanya pengguna sekolah. Izin: question_bank.create.'
+      parameters:
+      - description: Teks bacaan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_question.StimulusRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_question.StimulusResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah teks bacaan
+      tags:
+      - Bank Soal
+  /stimuli/{id}:
+    delete:
+      description: 'Soft delete; ditolak (409) bila masih dipakai versi aktif soal.
+        Izin: question_bank.delete.'
+      parameters:
+      - description: Stimulus ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus teks bacaan
+      tags:
+      - Bank Soal
+    get:
+      parameters:
+      - description: Stimulus ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_question.StimulusResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail teks bacaan
+      tags:
+      - Bank Soal
+    put:
+      consumes:
+      - application/json
+      description: 'Ditolak (409) bila dipakai versi soal yang sudah terkunci ujian.
+        Hanya pembuat atau admin sekolah. Izin: question_bank.update.'
+      parameters:
+      - description: Stimulus ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Teks bacaan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_question.StimulusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_question.StimulusResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah teks bacaan
+      tags:
+      - Bank Soal
   /students:
     get:
       description: 'Siswa sekolah beserta kelasnya pada semester (default: semester
@@ -4051,6 +5616,257 @@ paths:
       summary: Unduh template impor siswa
       tags:
       - Siswa
+  /subjects:
+    get:
+      description: 'Mata pelajaran sekolah, urut nama. Izin: subjects.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Cari kode atau nama
+        in: query
+        name: search
+        type: string
+      - description: Filter status aktif
+        in: query
+        name: is_active
+        type: boolean
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_subject.SubjectResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar mata pelajaran
+      tags:
+      - Mata Pelajaran
+    post:
+      consumes:
+      - application/json
+      description: 'Kode dan nama unik per sekolah (tanpa membedakan huruf besar/kecil).
+        Izin: subjects.create.'
+      parameters:
+      - description: Data mata pelajaran
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_subject.CreateSubjectRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_subject.SubjectResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah mata pelajaran
+      tags:
+      - Mata Pelajaran
+  /subjects/{id}:
+    delete:
+      description: 'Mata pelajaran yang sudah dipakai soal tidak dapat dihapus (409);
+        nonaktifkan saja. Izin: subjects.delete.'
+      parameters:
+      - description: Subject ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus mata pelajaran
+      tags:
+      - Mata Pelajaran
+    get:
+      parameters:
+      - description: Subject ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_subject.SubjectResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail mata pelajaran
+      tags:
+      - Mata Pelajaran
+    put:
+      consumes:
+      - application/json
+      description: 'Mengubah kode, nama, dan status aktif. Izin: subjects.update.'
+      parameters:
+      - description: Subject ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data mata pelajaran
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_subject.UpdateSubjectRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_subject.SubjectResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah mata pelajaran
+      tags:
+      - Mata Pelajaran
   /users:
     get:
       description: 'User platform melihat semua user (atau satu sekolah dengan school_id);

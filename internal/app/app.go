@@ -15,14 +15,15 @@ import (
 	"github.com/USERNAME/exam-api/internal/shared/apperror"
 	"github.com/USERNAME/exam-api/internal/shared/middleware"
 	"github.com/USERNAME/exam-api/internal/shared/response"
+	"github.com/USERNAME/exam-api/internal/storage"
 )
 
 // New merakit Fiber app lengkap dengan middleware global dan semua modul.
-func New(cfg *config.Config, db *gorm.DB, logger *slog.Logger) *fiber.App {
+func New(cfg *config.Config, db *gorm.DB, store storage.Storage, logger *slog.Logger) *fiber.App {
 	app := fiber.New(fiber.Config{
 		AppName: cfg.App.Name,
-		// 10 MB: cukup untuk unggah file Excel impor siswa.
-		BodyLimit:    10 * 1024 * 1024,
+		// 25 MB: cukup untuk unggah media soal (maks MEDIA_MAX_SIZE_MB) dan Excel impor siswa.
+		BodyLimit:    25 * 1024 * 1024,
 		ErrorHandler: ErrorHandler(logger),
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
@@ -41,7 +42,7 @@ func New(cfg *config.Config, db *gorm.DB, logger *slog.Logger) *fiber.App {
 	}
 
 	api := app.Group("/api/v1")
-	registerModules(api, cfg, db)
+	registerModules(api, cfg, db, store)
 
 	app.Use(func(c *fiber.Ctx) error {
 		return apperror.NotFound("Endpoint tidak ditemukan")

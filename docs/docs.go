@@ -1646,6 +1646,217 @@ const docTemplate = `{
                 }
             }
         },
+        "/media": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Unggah gambar/audio/video/PDF untuk soal (png, jpg, gif, webp, mp3, ogg, wav, mp4, webm, pdf; SVG ditolak). Tipe divalidasi dari isi file. Soal mereferensikan media lewat media_id. Hanya pengguna sekolah. Izin: question_bank.create.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Media"
+                ],
+                "summary": "Unggah media soal",
+                "parameters": [
+                    {
+                        "type": "file",
+                        "description": "File media",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_media.MediaResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/media/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Metadata media beserta URL bertanda tangan berumur pendek. Izin: question_bank.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Media"
+                ],
+                "summary": "Detail media",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Media ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_media.MediaResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Soft delete. Media yang masih dipakai versi soal tidak dapat dihapus (409). Izin: question_bank.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Media"
+                ],
+                "summary": "Hapus media",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Media ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/menus": {
             "get": {
                 "security": [
@@ -2093,6 +2304,955 @@ const docTemplate = `{
                                     "properties": {
                                         "data": {
                                             "$ref": "#/definitions/internal_modules_classroom.PromotionResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/question-types": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jenis soal yang aktif dan sudah punya grader, untuk pemilih jenis di form. Izin: question_bank.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Jenis soal aktif",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_question.QuestionTypeResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/questions": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Guru melihat soal miliknya dan soal yang dibagikan di sekolah (visibility=school); admin sekolah melihat semua. Izin: question_bank.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Daftar bank soal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter mata pelajaran",
+                        "name": "subject_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter jenis soal",
+                        "name": "type_code",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "draft",
+                            "active",
+                            "archived"
+                        ],
+                        "type": "string",
+                        "description": "Filter status",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter tag (pisahkan dengan koma; semua harus cocok)",
+                        "name": "tags",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari teks soal",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Hanya soal milik saya",
+                        "name": "mine",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_question.QuestionListItem"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Membuat soal (status draft) beserta versi 1. Konten disanitasi dan divalidasi sesuai jenis soal; media direferensikan lewat media_id/data-media-id. Hanya pengguna sekolah. Izin: question_bank.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Tambah soal",
+                "parameters": [
+                    {
+                        "description": "Data soal",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_question.CreateQuestionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_question.QuestionResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/questions/validate": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menjalankan sanitasi dan validasi sesuai jenis soal lalu mengembalikan pratinjau siswa, tanpa menyimpan. Izin: question_bank.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Validasi dan pratinjau soal",
+                "parameters": [
+                    {
+                        "description": "Data soal",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_question.ValidateQuestionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_question.ValidateResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/questions/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Metadata soal beserta versi aktif (termasuk kunci jawaban, untuk editor). Izin: question_bank.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Detail soal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Question ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_question.QuestionResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Versi aktif yang belum terkunci diubah di tempat; bila sudah terkunci (dipakai ujian) dibuat versi baru. Jenis soal tidak dapat diubah. Hanya pemilik atau admin sekolah. Izin: question_bank.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Ubah soal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Question ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Data soal",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_question.UpdateQuestionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_question.QuestionResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Soft delete; versi yang sudah dipakai ujian tetap tersimpan. Hanya pemilik atau admin sekolah. Izin: question_bank.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Hapus soal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Question ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/questions/{id}/copy": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menyalin soal yang boleh dilihat ke bank milik penyalin (versi 1, private, draft, copied_from_id terisi). Izin: question_bank.create.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Salin soal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Question ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_question.QuestionResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/questions/{id}/preview": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Versi aktif seperti yang dilihat siswa: diacak dengan seed, tanpa kunci jawaban, penilaian, maupun pembahasan. Izin: question_bank.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Pratinjau tampilan siswa",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Question ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Seed pengacakan",
+                        "name": "seed",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_question.StudentQuestion"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/questions/{id}/status": {
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "draft, active, atau archived. Hanya soal active yang boleh dimasukkan ke paket ujian. Izin: question_bank.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Ubah status soal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Question ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Status baru",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_question.StatusRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_question.QuestionResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/questions/{id}/versions": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Riwayat versi soal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Question ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_question.VersionSummary"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/questions/{id}/versions/{no}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Detail satu versi soal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Question ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Nomor versi",
+                        "name": "no",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_question.VersionResponse"
                                         }
                                     }
                                 }
@@ -3443,6 +4603,397 @@ const docTemplate = `{
                 }
             }
         },
+        "/stimuli": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Teks bacaan (stimulus) di sekolah. Izin: question_bank.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Daftar teks bacaan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari judul",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_question.StimulusResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Body HTML disanitasi. Hanya pengguna sekolah. Izin: question_bank.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Tambah teks bacaan",
+                "parameters": [
+                    {
+                        "description": "Teks bacaan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_question.StimulusRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_question.StimulusResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/stimuli/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Detail teks bacaan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Stimulus ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_question.StimulusResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Ditolak (409) bila dipakai versi soal yang sudah terkunci ujian. Hanya pembuat atau admin sekolah. Izin: question_bank.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Ubah teks bacaan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Stimulus ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Teks bacaan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_question.StimulusRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_question.StimulusResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Soft delete; ditolak (409) bila masih dipakai versi aktif soal. Izin: question_bank.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Bank Soal"
+                ],
+                "summary": "Hapus teks bacaan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Stimulus ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/students": {
             "get": {
                 "security": [
@@ -4053,6 +5604,409 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/subjects": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mata pelajaran sekolah, urut nama. Izin: subjects.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Mata Pelajaran"
+                ],
+                "summary": "Daftar mata pelajaran",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari kode atau nama",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Filter status aktif",
+                        "name": "is_active",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_subject.SubjectResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Kode dan nama unik per sekolah (tanpa membedakan huruf besar/kecil). Izin: subjects.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Mata Pelajaran"
+                ],
+                "summary": "Tambah mata pelajaran",
+                "parameters": [
+                    {
+                        "description": "Data mata pelajaran",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_subject.CreateSubjectRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_subject.SubjectResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/subjects/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Mata Pelajaran"
+                ],
+                "summary": "Detail mata pelajaran",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Subject ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_subject.SubjectResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengubah kode, nama, dan status aktif. Izin: subjects.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Mata Pelajaran"
+                ],
+                "summary": "Ubah mata pelajaran",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Subject ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Data mata pelajaran",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_subject.UpdateSubjectRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_subject.SubjectResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mata pelajaran yang sudah dipakai soal tidak dapat dihapus (409); nonaktifkan saja. Izin: subjects.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Mata Pelajaran"
+                ],
+                "summary": "Hapus mata pelajaran",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Subject ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
                         }
@@ -5407,6 +7361,52 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_modules_media.MediaResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "height": {
+                    "type": "integer",
+                    "example": 600
+                },
+                "id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "mime_type": {
+                    "type": "string",
+                    "example": "image/png"
+                },
+                "original_name": {
+                    "type": "string",
+                    "example": "diagram.png"
+                },
+                "purpose": {
+                    "type": "string",
+                    "example": "question"
+                },
+                "size_bytes": {
+                    "type": "integer",
+                    "example": 20480
+                },
+                "url": {
+                    "description": "URL bertanda tangan berumur pendek untuk menampilkan/mengunduh file.",
+                    "type": "string",
+                    "example": "http://localhost:9000/exam-media/...\u0026X-Amz-Signature=..."
+                },
+                "url_expires_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:15:00Z"
+                },
+                "width": {
+                    "type": "integer",
+                    "example": 800
+                }
+            }
+        },
         "internal_modules_menu.MenuRequest": {
             "type": "object",
             "required": [
@@ -5553,6 +7553,665 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/internal_modules_menu.ReorderItem"
                     }
+                }
+            }
+        },
+        "internal_modules_question.CreateQuestionRequest": {
+            "type": "object",
+            "required": [
+                "answer_key",
+                "content",
+                "subject_id",
+                "type_code"
+            ],
+            "properties": {
+                "answer_key": {
+                    "description": "AnswerKey: RAHASIA, tidak pernah dikirim ke siswa.",
+                    "type": "object"
+                },
+                "cognitive_level": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "example": "C2"
+                },
+                "content": {
+                    "description": "Content: yang dilihat siswa; bentuk sesuai jenis soal (lihat dokumentasi format JSON).",
+                    "type": "object"
+                },
+                "default_points": {
+                    "type": "number",
+                    "maximum": 9999,
+                    "minimum": 0,
+                    "example": 1
+                },
+                "difficulty": {
+                    "type": "integer",
+                    "maximum": 3,
+                    "minimum": 1,
+                    "example": 2
+                },
+                "explanation": {
+                    "type": "string",
+                    "example": "\u003cp\u003eMonitor menampilkan keluaran.\u003c/p\u003e"
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "maximum": 13,
+                    "minimum": 1,
+                    "example": 10
+                },
+                "school_id": {
+                    "description": "SchoolID wajib untuk pengguna platform (tetapi hanya pengguna sekolah yang dapat membuat soal).",
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "scoring": {
+                    "description": "Scoring: {\"mode\":\"all_or_nothing\"|\"partial\",\"wrong_penalty\":0..1}; default all_or_nothing.",
+                    "type": "object"
+                },
+                "stimulus_id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "tags": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "hardware",
+                        "kelas10"
+                    ]
+                },
+                "topic": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "example": "Perangkat keras komputer"
+                },
+                "type_code": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "example": "single_choice"
+                },
+                "visibility": {
+                    "type": "string",
+                    "enum": [
+                        "private",
+                        "school"
+                    ],
+                    "example": "private"
+                }
+            }
+        },
+        "internal_modules_question.QuestionListItem": {
+            "type": "object",
+            "properties": {
+                "can_edit": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "created_by": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "creator_name": {
+                    "type": "string",
+                    "example": "Bu Rina"
+                },
+                "default_points": {
+                    "type": "number",
+                    "example": 1
+                },
+                "difficulty": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "id": {
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "preview": {
+                    "type": "string",
+                    "example": "Manakah yang termasuk perangkat keluaran?"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "active"
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "subject_name": {
+                    "type": "string",
+                    "example": "Informatika"
+                },
+                "tags": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "topic": {
+                    "type": "string",
+                    "example": "Perangkat keras"
+                },
+                "type_code": {
+                    "type": "string",
+                    "example": "single_choice"
+                },
+                "version_no": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "visibility": {
+                    "type": "string",
+                    "example": "school"
+                }
+            }
+        },
+        "internal_modules_question.QuestionResponse": {
+            "type": "object",
+            "properties": {
+                "can_edit": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "cognitive_level": {
+                    "type": "string",
+                    "example": "C2"
+                },
+                "copied_from_id": {
+                    "type": "string",
+                    "example": "1b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "created_by": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "current_version": {
+                    "$ref": "#/definitions/internal_modules_question.VersionResponse"
+                },
+                "difficulty": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "id": {
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "draft"
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "tags": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "topic": {
+                    "type": "string",
+                    "example": "Perangkat keras komputer"
+                },
+                "type_code": {
+                    "type": "string",
+                    "example": "single_choice"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "visibility": {
+                    "type": "string",
+                    "example": "private"
+                }
+            }
+        },
+        "internal_modules_question.QuestionTypeResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "example": "single_choice"
+                },
+                "grading": {
+                    "type": "string",
+                    "example": "auto"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Pilihan Ganda"
+                }
+            }
+        },
+        "internal_modules_question.StatusRequest": {
+            "type": "object",
+            "required": [
+                "status"
+            ],
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "draft",
+                        "active",
+                        "archived"
+                    ],
+                    "example": "active"
+                }
+            }
+        },
+        "internal_modules_question.StimulusRequest": {
+            "type": "object",
+            "required": [
+                "body",
+                "title"
+            ],
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "maxLength": 200000,
+                    "example": "\u003cp\u003eHutan mangrove ...\u003c/p\u003e"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "title": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 2,
+                    "example": "Teks bacaan: Hutan Mangrove"
+                }
+            }
+        },
+        "internal_modules_question.StimulusResponse": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "example": "\u003cp\u003eHutan mangrove ...\u003c/p\u003e"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "created_by": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "title": {
+                    "type": "string",
+                    "example": "Teks bacaan: Hutan Mangrove"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                }
+            }
+        },
+        "internal_modules_question.StimulusView": {
+            "type": "object",
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "example": "\u003cp\u003eHutan mangrove ...\u003c/p\u003e"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "title": {
+                    "type": "string",
+                    "example": "Teks bacaan: Hutan Mangrove"
+                }
+            }
+        },
+        "internal_modules_question.StudentQuestion": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "object"
+                },
+                "question_version_id": {
+                    "type": "string",
+                    "example": "9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "stimulus": {
+                    "$ref": "#/definitions/internal_modules_question.StimulusView"
+                },
+                "type": {
+                    "type": "string",
+                    "example": "single_choice"
+                }
+            }
+        },
+        "internal_modules_question.UpdateQuestionRequest": {
+            "type": "object",
+            "required": [
+                "answer_key",
+                "content",
+                "subject_id"
+            ],
+            "properties": {
+                "answer_key": {
+                    "description": "AnswerKey: RAHASIA, tidak pernah dikirim ke siswa.",
+                    "type": "object"
+                },
+                "cognitive_level": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "example": "C2"
+                },
+                "content": {
+                    "description": "Content: yang dilihat siswa; bentuk sesuai jenis soal (lihat dokumentasi format JSON).",
+                    "type": "object"
+                },
+                "default_points": {
+                    "type": "number",
+                    "maximum": 9999,
+                    "minimum": 0,
+                    "example": 1
+                },
+                "difficulty": {
+                    "type": "integer",
+                    "maximum": 3,
+                    "minimum": 1,
+                    "example": 2
+                },
+                "explanation": {
+                    "type": "string",
+                    "example": "\u003cp\u003eMonitor menampilkan keluaran.\u003c/p\u003e"
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "maximum": 13,
+                    "minimum": 1,
+                    "example": 10
+                },
+                "scoring": {
+                    "description": "Scoring: {\"mode\":\"all_or_nothing\"|\"partial\",\"wrong_penalty\":0..1}; default all_or_nothing.",
+                    "type": "object"
+                },
+                "stimulus_id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "tags": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "hardware",
+                        "kelas10"
+                    ]
+                },
+                "topic": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "example": "Perangkat keras komputer"
+                },
+                "visibility": {
+                    "type": "string",
+                    "enum": [
+                        "private",
+                        "school"
+                    ],
+                    "example": "private"
+                }
+            }
+        },
+        "internal_modules_question.ValidateQuestionRequest": {
+            "type": "object",
+            "required": [
+                "answer_key",
+                "content",
+                "subject_id",
+                "type_code"
+            ],
+            "properties": {
+                "answer_key": {
+                    "description": "AnswerKey: RAHASIA, tidak pernah dikirim ke siswa.",
+                    "type": "object"
+                },
+                "cognitive_level": {
+                    "type": "string",
+                    "maxLength": 10,
+                    "example": "C2"
+                },
+                "content": {
+                    "description": "Content: yang dilihat siswa; bentuk sesuai jenis soal (lihat dokumentasi format JSON).",
+                    "type": "object"
+                },
+                "default_points": {
+                    "type": "number",
+                    "maximum": 9999,
+                    "minimum": 0,
+                    "example": 1
+                },
+                "difficulty": {
+                    "type": "integer",
+                    "maximum": 3,
+                    "minimum": 1,
+                    "example": 2
+                },
+                "explanation": {
+                    "type": "string",
+                    "example": "\u003cp\u003eMonitor menampilkan keluaran.\u003c/p\u003e"
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "maximum": 13,
+                    "minimum": 1,
+                    "example": 10
+                },
+                "preview_seed": {
+                    "description": "PreviewSeed menentukan pengacakan pratinjau siswa.",
+                    "type": "integer",
+                    "example": 1
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "scoring": {
+                    "description": "Scoring: {\"mode\":\"all_or_nothing\"|\"partial\",\"wrong_penalty\":0..1}; default all_or_nothing.",
+                    "type": "object"
+                },
+                "stimulus_id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "tags": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "hardware",
+                        "kelas10"
+                    ]
+                },
+                "topic": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "example": "Perangkat keras komputer"
+                },
+                "type_code": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "example": "single_choice"
+                },
+                "visibility": {
+                    "type": "string",
+                    "enum": [
+                        "private",
+                        "school"
+                    ],
+                    "example": "private"
+                }
+            }
+        },
+        "internal_modules_question.ValidateResponse": {
+            "type": "object",
+            "properties": {
+                "answer_key": {
+                    "type": "object"
+                },
+                "content": {
+                    "description": "Content dan AnswerKey setelah sanitasi HTML (yang akan disimpan).",
+                    "type": "object"
+                },
+                "media_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "preview": {
+                    "$ref": "#/definitions/internal_modules_question.StudentQuestion"
+                },
+                "valid": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "internal_modules_question.VersionResponse": {
+            "type": "object",
+            "properties": {
+                "answer_key": {
+                    "type": "object"
+                },
+                "content": {
+                    "type": "object"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "created_by": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "default_points": {
+                    "type": "number",
+                    "example": 1
+                },
+                "explanation": {
+                    "type": "string",
+                    "example": "\u003cp\u003ePembahasan\u003c/p\u003e"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_locked": {
+                    "type": "boolean",
+                    "example": false
+                },
+                "media_ids": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "scoring": {
+                    "type": "object"
+                },
+                "stimulus_id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "version_no": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_question.VersionSummary": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "created_by": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "default_points": {
+                    "type": "number",
+                    "example": 1
+                },
+                "id": {
+                    "type": "string",
+                    "example": "9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_current": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "is_locked": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "version_no": {
+                    "type": "integer",
+                    "example": 2
                 }
             }
         },
@@ -6253,6 +8912,91 @@ const docTemplate = `{
                         "dropped_out"
                     ],
                     "example": "active"
+                }
+            }
+        },
+        "internal_modules_subject.CreateSubjectRequest": {
+            "type": "object",
+            "required": [
+                "code",
+                "name"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "minLength": 1,
+                    "example": "MTK"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2,
+                    "example": "Matematika"
+                },
+                "school_id": {
+                    "description": "SchoolID wajib untuk pengguna platform; diabaikan untuk user sekolah.",
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_subject.SubjectResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "example": "MTK"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Matematika"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                }
+            }
+        },
+        "internal_modules_subject.UpdateSubjectRequest": {
+            "type": "object",
+            "required": [
+                "code",
+                "is_active",
+                "name"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "minLength": 1,
+                    "example": "MTK"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2,
+                    "example": "Matematika"
                 }
             }
         },

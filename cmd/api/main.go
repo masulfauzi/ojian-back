@@ -24,6 +24,7 @@ import (
 	"github.com/USERNAME/exam-api/internal/app"
 	"github.com/USERNAME/exam-api/internal/config"
 	"github.com/USERNAME/exam-api/internal/database"
+	"github.com/USERNAME/exam-api/internal/storage"
 )
 
 func main() {
@@ -52,7 +53,12 @@ func run(logger *slog.Logger) error {
 		}
 	}()
 
-	server := app.New(cfg, db, logger)
+	store, err := storage.NewMinIO(context.Background(), cfg.Storage)
+	if err != nil {
+		return err
+	}
+
+	server := app.New(cfg, db, store, logger)
 
 	errCh := make(chan error, 1)
 	go func() {
