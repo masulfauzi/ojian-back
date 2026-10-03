@@ -284,6 +284,19 @@ func (s *Service) Info(ctx context.Context, schoolID, id uuid.UUID) (*ExamInfo, 
 		Status: row.Status, TotalPoints: row.TotalPoints, Sections: parseSections(row.Sections)}, nil
 }
 
+// ReplaceVersion dipakai modul attempt untuk koreksi kunci: versi pengganti harus milik soal yang
+// sama (foreign key) dengan konten dan stimulus identik (trigger).
+func (s *Service) ReplaceVersion(ctx context.Context, schoolID, examQuestionID, versionID uuid.UUID) error {
+	err := s.repo.SetQuestionVersion(ctx, schoolID, examQuestionID, versionID)
+	if errors.Is(err, ErrNotFound) {
+		return apperror.NotFound("Soal paket tidak ditemukan")
+	}
+	if errors.Is(err, ErrInvalid) {
+		return apperror.Validation([]apperror.FieldError{{Field: "question_version_id", Message: "versi bukan milik soal yang sama"}})
+	}
+	return mapRepoError(err)
+}
+
 // ---- helper ----
 
 func (s *Service) find(ctx context.Context, actor identity.Identity, schoolParam *uuid.UUID, id uuid.UUID) (*ExamRow, error) {

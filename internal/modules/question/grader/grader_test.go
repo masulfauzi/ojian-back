@@ -292,3 +292,44 @@ func TestCheckLimits(t *testing.T) {
 	assert.Error(t, CheckLimits(json.RawMessage(deep), 1024, 20))
 	assert.Error(t, CheckLimits(json.RawMessage(`"`+strings.Repeat("x", 2000)+`"`), 1024, 20))
 }
+
+func TestPresentForAttempt(t *testing.T) {
+	sc := json.RawMessage(`{"prompt":"<p>Pilih</p>","options":[{"id":"a","text":"A"},{"id":"b","text":"B"},{"id":"c","text":"C"},{"id":"d","text":"D"},{"id":"e","text":"E"}]}`)
+	key := json.RawMessage(`{"correct":"a"}`)
+	ids := func(raw json.RawMessage, field string) string {
+		var obj map[string]json.RawMessage
+		require.NoError(t, json.Unmarshal(raw, &obj))
+		var items []map[string]any
+		require.NoError(t, json.Unmarshal(obj[field], &items))
+		out := ""
+		for _, o := range items {
+			out += o["id"].(string)
+		}
+		return out
+	}
+	// Jadwal mematikan pengacakan opsi → urutan tetap untuk semua seed.
+	for seed := int32(1); seed < 20; seed++ {
+		out, err := Present("single_choice", sc, key, seed, false)
+		require.NoError(t, err)
+		assert.Equal(t, "abcde", ids(out, "options"))
+		assert.NotContains(t, string(out), "correct")
+	}
+	// Diacak dan deterministik untuk seed yang sama.
+	shuffled := false
+	for seed := int32(1); seed < 20; seed++ {
+		a, _ := Present("single_choice", sc, key, seed, true)
+		b, _ := Present("single_choice", sc, key, seed, true)
+		assert.Equal(t, ids(a, "options"), ids(b, "options"))
+		shuffled = shuffled || ids(a, "options") != "abcde"
+	}
+	assert.True(t, shuffled)
+
+	// ordering: tidak pernah tampil sesuai kunci.
+	oc := json.RawMessage(`{"prompt":"<p>Urutkan</p>","items":[{"id":"b","text":"B"},{"id":"a","text":"A"}]}`)
+	ok := json.RawMessage(`{"order":["a","b"]}`)
+	for seed := int32(0); seed < 50; seed++ {
+		out, err := Present("ordering", oc, ok, seed, true)
+		require.NoError(t, err)
+		assert.Equal(t, "ba", ids(out, "items"), "seed %d", seed)
+	}
+}

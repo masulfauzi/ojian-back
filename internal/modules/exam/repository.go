@@ -44,6 +44,8 @@ type Repository interface {
 	Questions(ctx context.Context, examID uuid.UUID) ([]ExamQuestionRow, error)
 	// ReplaceQuestions mengganti seluruh soal paket (draft) dalam satu transaksi.
 	ReplaceQuestions(ctx context.Context, examID uuid.UUID, items []ExamQuestion) error
+	// SetQuestionVersion mengganti versi satu soal paket (koreksi kunci; dijaga trigger).
+	SetQuestionVersion(ctx context.Context, schoolID, examQuestionID, versionID uuid.UUID) error
 }
 
 type gormRepository struct {
@@ -173,6 +175,18 @@ func (r *gormRepository) ReplaceQuestions(ctx context.Context, examID uuid.UUID,
 		}
 		return tx.Create(&items).Error
 	}))
+}
+
+func (r *gormRepository) SetQuestionVersion(ctx context.Context, schoolID, examQuestionID, versionID uuid.UUID) error {
+	res := r.conn(ctx).Model(&ExamQuestion{}).Where("id = ? AND school_id = ?", examQuestionID, schoolID).
+		Update("question_version_id", versionID)
+	if res.Error != nil {
+		return translate(res.Error)
+	}
+	if res.RowsAffected == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 // translate memetakan error database ke sentinel error modul.

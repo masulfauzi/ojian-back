@@ -80,6 +80,8 @@ func (r *fakeRepo) ReplaceQuestions(_ context.Context, examID uuid.UUID, items [
 	return nil
 }
 
+func (r *fakeRepo) SetQuestionVersion(context.Context, uuid.UUID, uuid.UUID, uuid.UUID) error { return nil }
+
 type fakeQuestions struct{ items map[uuid.UUID]Candidate }
 
 func (f *fakeQuestions) ExamCandidates(_ context.Context, _ identity.Identity, _ uuid.UUID, ids []uuid.UUID) ([]Candidate, error) {

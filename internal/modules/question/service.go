@@ -6,11 +6,13 @@ import (
 	"errors"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/google/uuid"
 
 	"github.com/USERNAME/exam-api/internal/modules/question/grader"
 	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/USERNAME/exam-api/internal/shared/cache"
 	"github.com/USERNAME/exam-api/internal/shared/identity"
 	"github.com/USERNAME/exam-api/internal/shared/pagination"
 )
@@ -38,10 +40,15 @@ type Service struct {
 	repo     Repository
 	subjects SubjectChecker
 	media    MediaChecker
+	// Versi terkunci tidak pernah berubah, jadi aman di-cache untuk pengerjaan dan penilaian.
+	locked  *cache.Cache[uuid.UUID, *QuestionVersion]
+	stimuli *cache.Cache[uuid.UUID, *StudentVersion]
 }
 
 func NewService(repo Repository, subjects SubjectChecker, media MediaChecker) *Service {
-	return &Service{repo: repo, subjects: subjects, media: media}
+	return &Service{repo: repo, subjects: subjects, media: media,
+		locked:  cache.New[uuid.UUID, *QuestionVersion](30 * time.Minute),
+		stimuli: cache.New[uuid.UUID, *StudentVersion](30 * time.Minute)}
 }
 
 // preparedVersion adalah isi versi yang sudah disanitasi dan divalidasi.
@@ -435,13 +442,56 @@ type GradingVersion struct {
 // VersionForGrading membaca versi beserta kunci. JANGAN kirim hasilnya ke siswa kecuali lewat
 // aturan pembahasan (review_visibility).
 func (s *Service) VersionForGrading(ctx context.Context, versionID uuid.UUID) (*GradingVersion, error) {
-	v, err := s.repo.FindVersion(ctx, versionID)
+	v, err := s.lockedVersion(ctx, versionID)
 	if err != nil {
-		return nil, mapRepoError(err)
+		return nil, err
 	}
 	return &GradingVersion{ID: v.ID, QuestionID: v.QuestionID, SchoolID: v.SchoolID, Type: v.QuestionType,
 		Content: v.Content.Raw(), AnswerKey: v.AnswerKey.Raw(), Scoring: v.Scoring.Raw(),
 		Explanation: v.Explanation, StimulusID: v.StimulusID}, nil
+}
+
+// PresentForAttempt menyajikan soal kepada siswa yang sedang mengerjakan ujian: tanpa kunci,
+// diacak deterministik dari seed, pengacakan opsi mengikuti jadwal (shuffleOptions) dan soal,
+// serta ordering dijamin tidak tampil sesuai kunci.
+func (s *Service) PresentForAttempt(ctx context.Context, versionID uuid.UUID, seed int32, shuffleOptions bool) (*StudentQuestion, error) {
+	v, err := s.lockedVersion(ctx, versionID)
+	if err != nil {
+		return nil, err
+	}
+	content, err := grader.Present(v.QuestionType, v.Content.Raw(), v.AnswerKey.Raw(), seed, shuffleOptions)
+	if err != nil {
+		return nil, mapGraderError(err)
+	}
+	out := &StudentQuestion{QuestionVersionID: v.ID, Type: v.QuestionType, Content: content}
+	if v.StimulusID != nil {
+		sv, ok := s.stimuli.Get(v.ID)
+		if !ok {
+			if sv, err = s.repo.StudentVersion(ctx, v.ID); err != nil {
+				return nil, mapRepoError(err)
+			}
+			s.stimuli.Set(v.ID, sv)
+		}
+		if sv.StimulusTitle != nil && sv.StimulusBody != nil {
+			out.Stimulus = &StimulusView{ID: *v.StimulusID, Title: *sv.StimulusTitle, Body: *sv.StimulusBody}
+		}
+	}
+	return out, nil
+}
+
+// lockedVersion membaca versi lengkap; versi terkunci disimpan di cache.
+func (s *Service) lockedVersion(ctx context.Context, id uuid.UUID) (*QuestionVersion, error) {
+	if v, ok := s.locked.Get(id); ok {
+		return v, nil
+	}
+	v, err := s.repo.FindVersion(ctx, id)
+	if err != nil {
+		return nil, mapRepoError(err)
+	}
+	if v.IsLocked {
+		s.locked.Set(id, v)
+	}
+	return v, nil
 }
 
 // ---- helper ----
