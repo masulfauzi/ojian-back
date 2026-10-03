@@ -24,3 +24,15 @@ func IsLockedVersion(err error) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && pgErr.Code == pgCodeLockedVersion
 }
+
+// pgCodeExamGuard adalah kode error kustom dari trigger penjaga paket dan jadwal ujian.
+const pgCodeExamGuard = "EX001"
+
+// ExamGuardMessage mengembalikan pesan trigger penjaga ujian (EX001), bila err berasal darinya.
+func ExamGuardMessage(err error) (string, bool) {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == pgCodeExamGuard {
+		return pgErr.Message, true
+	}
+	return "", false
+}
