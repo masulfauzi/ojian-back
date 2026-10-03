@@ -487,7 +487,7 @@ func applyMeta(q *Question, in QuestionInput, pv *preparedVersion) {
 
 func newVersion(q *Question, no int, by uuid.UUID, pv *preparedVersion) *QuestionVersion {
 	return &QuestionVersion{
-		SchoolID: q.SchoolID, QuestionType: q.TypeCode, VersionNo: no, StimulusID: pv.stimulusID,
+		QuestionID: q.ID, SchoolID: q.SchoolID, QuestionType: q.TypeCode, VersionNo: no, StimulusID: pv.stimulusID,
 		Content: []byte(pv.content), AnswerKey: []byte(pv.key), Scoring: []byte(pv.scoring),
 		DefaultPoints: pv.points, Explanation: pv.explanation, CreatedBy: by,
 	}

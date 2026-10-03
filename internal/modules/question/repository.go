@@ -223,6 +223,7 @@ func (r *gormRepository) UpdateInPlace(ctx context.Context, q *Question, v *Ques
 
 func (r *gormRepository) AddVersion(ctx context.Context, q *Question, v *QuestionVersion, media []uuid.UUID) error {
 	return translate(r.conn(ctx).Transaction(func(tx *gorm.DB) error {
+		v.QuestionID = q.ID
 		if err := insertVersion(tx, v, media); err != nil {
 			return err
 		}

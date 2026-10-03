@@ -81,7 +81,10 @@ func (r *fakeRepo) UpdateInPlace(_ context.Context, q *Question, v *QuestionVers
 }
 
 func (r *fakeRepo) AddVersion(_ context.Context, q *Question, v *QuestionVersion, media []uuid.UUID) error {
-	v.ID, v.QuestionID = uuid.New(), q.ID
+	if v.QuestionID != q.ID {
+		return ErrInvalid // sama seperti FK di database
+	}
+	v.ID = uuid.New()
 	q.CurrentVersionID = &v.ID
 	cq, cv := *q, *v
 	r.questions[q.ID], r.versions[v.ID], r.media[v.ID] = &cq, &cv, media
