@@ -2,7 +2,11 @@
 // pada Fiber sehingga boleh dipakai di lapisan service.
 package identity
 
-import "github.com/google/uuid"
+import (
+	"github.com/google/uuid"
+
+	"github.com/USERNAME/exam-api/internal/shared/apperror"
+)
 
 // Kode role sistem (dibuat oleh migrasi 000008). Dipakai lintas modul untuk aturan hak akses.
 const (
@@ -37,4 +41,22 @@ func (i Identity) CanAccessSchool(schoolID *uuid.UUID) bool {
 		return true
 	}
 	return schoolID != nil && *schoolID == *i.SchoolID
+}
+
+// SchoolScope menentukan sekolah yang menjadi konteks operasi data sekolah (akademik, siswa, dst).
+// User sekolah selalu memakai sekolahnya sendiri; permintaan ke sekolah lain dijawab 404.
+// User platform wajib menyebutkan school_id secara eksplisit.
+func (i Identity) SchoolScope(requested *uuid.UUID) (uuid.UUID, error) {
+	if !i.IsPlatform() {
+		if requested != nil && *requested != *i.SchoolID {
+			return uuid.Nil, apperror.NotFound("Sekolah tidak ditemukan")
+		}
+		return *i.SchoolID, nil
+	}
+	if requested == nil || *requested == uuid.Nil {
+		return uuid.Nil, apperror.Validation([]apperror.FieldError{
+			{Field: "school_id", Message: "wajib diisi untuk pengguna platform"},
+		})
+	}
+	return *requested, nil
 }

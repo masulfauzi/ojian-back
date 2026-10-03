@@ -97,6 +97,8 @@ func message(fe validator.FieldError) string {
 		return "panjang harus " + fe.Param()
 	case "numeric":
 		return "harus berupa angka"
+	case "datetime":
+		return "format tanggal harus " + dateLayoutLabel(fe.Param())
 	case "url":
 		return "harus berupa URL yang valid"
 	case "oneof":
@@ -108,4 +110,11 @@ func message(fe validator.FieldError) string {
 	default:
 		return "tidak valid"
 	}
+}
+
+func dateLayoutLabel(layout string) string {
+	if layout == "2006-01-02" {
+		return "YYYY-MM-DD"
+	}
+	return layout
 }

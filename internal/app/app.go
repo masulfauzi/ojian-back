@@ -20,7 +20,9 @@ import (
 // New merakit Fiber app lengkap dengan middleware global dan semua modul.
 func New(cfg *config.Config, db *gorm.DB, logger *slog.Logger) *fiber.App {
 	app := fiber.New(fiber.Config{
-		AppName:      cfg.App.Name,
+		AppName: cfg.App.Name,
+		// 10 MB: cukup untuk unggah file Excel impor siswa.
+		BodyLimit:    10 * 1024 * 1024,
 		ErrorHandler: ErrorHandler(logger),
 		ReadTimeout:  15 * time.Second,
 		WriteTimeout: 15 * time.Second,
