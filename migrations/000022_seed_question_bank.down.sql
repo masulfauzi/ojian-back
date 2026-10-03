@@ -9,4 +9,5 @@ WHERE parent_id IN (SELECT id FROM menus WHERE code = 'exam')
 DELETE FROM menus WHERE code IN ('subjects', 'question_bank');
 DELETE FROM menus WHERE code = 'exam';
 
-DELETE FROM question_types;
+-- Jenis soal yang sudah dipakai soal tidak dapat dihapus (FK); hanya yang belum dipakai dihapus.
+DELETE FROM question_types WHERE code NOT IN (SELECT DISTINCT type_code FROM questions);

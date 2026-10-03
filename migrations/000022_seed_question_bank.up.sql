@@ -13,7 +13,9 @@ INSERT INTO question_types (code, name, grading, is_active, sort_order) VALUES
     ('fill_blank',       'Melengkapi Rumpang',             'hybrid', true,  110),
     ('hotspot',          'Klik Area pada Gambar',          'auto',   false, 120),
     ('file_upload',      'Unggah File',                    'manual', false, 130),
-    ('code',             'Soal Koding',                    'auto',   false, 140);
+    ('code',             'Soal Koding',                    'auto',   false, 140)
+-- jenis yang sudah dipakai soal tidak terhapus saat migrasi down, sehingga dilewati di sini
+ON CONFLICT (code) DO NOTHING;
 
 -- Menu: Mata Pelajaran (di grup Akademik) dan grup Ujian dengan Bank Soal.
 INSERT INTO menus (parent_id, code, name, type, path, icon, sort_order, is_system)
