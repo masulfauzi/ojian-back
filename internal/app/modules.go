@@ -6,10 +6,13 @@ import (
 
 	"github.com/USERNAME/exam-api/internal/config"
 	"github.com/USERNAME/exam-api/internal/database"
+	"github.com/USERNAME/exam-api/internal/modules/academic"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
+	"github.com/USERNAME/exam-api/internal/modules/classroom"
 	"github.com/USERNAME/exam-api/internal/modules/menu"
 	"github.com/USERNAME/exam-api/internal/modules/role"
 	"github.com/USERNAME/exam-api/internal/modules/school"
+	"github.com/USERNAME/exam-api/internal/modules/student"
 	"github.com/USERNAME/exam-api/internal/modules/user"
 	"github.com/USERNAME/exam-api/internal/shared/middleware"
 	"github.com/USERNAME/exam-api/internal/shared/validator"
@@ -50,6 +53,18 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB) {
 		cfg.BcryptCost,
 	)
 
+	// Akademik. student dan classroom saling membutuhkan: classPlacer.classes diisi setelah
+	// classroom.Service dibuat.
+	tx := database.NewTransactor(db)
+	academicService := academic.NewService(academic.NewRepository(db))
+	calendar := academicCalendar{academic: academicService}
+	classPlacer := &studentClassPlacer{calendar: calendar}
+	studentService := student.NewService(student.NewRepository(db), studentAccounts{users: userService},
+		classPlacer, tx, validate.Struct)
+	classroomService := classroom.NewService(classroom.NewRepository(db), calendar, schoolLevel{repo: schoolRepo},
+		teacherChecker{users: userRepo, roles: roleRepo}, studentDirectory{students: studentService}, tx)
+	classPlacer.classes = classroomService
+
 	// Autentikasi (validasi role aktif per request) + otorisasi berbasis menu.
 	guard := middleware.NewGuard(tokens, activeRoleChecker{users: userService, access: access}, access)
 
@@ -59,6 +74,9 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB) {
 		user.New(userService, validate, guard),
 		role.New(roleService, validate, guard),
 		menu.New(menuService, validate, guard),
+		academic.New(academicService, validate, guard),
+		student.New(studentService, validate, guard),
+		classroom.New(classroomService, validate, guard),
 	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)

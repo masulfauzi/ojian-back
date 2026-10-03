@@ -12,6 +12,397 @@
     },
     "basePath": "/api/v1",
     "paths": {
+        "/academic-years": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Tahun pelajaran sekolah beserta kedua semesternya, terbaru lebih dulu. Pengguna platform wajib mengisi school_id. Izin: academic_years.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Akademik"
+                ],
+                "summary": "Daftar tahun pelajaran",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_academic.YearResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Membuat tahun pelajaran beserta dua semester (Ganjil dan Genap) dalam satu transaksi. Nama YYYY/YYYY+1; semester di dalam rentang tahun dan tidak beririsan. Izin: academic_years.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Akademik"
+                ],
+                "summary": "Tambah tahun pelajaran",
+                "parameters": [
+                    {
+                        "description": "Tahun pelajaran dan dua semester",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_academic.CreateYearRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_academic.YearResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/academic-years/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Akademik"
+                ],
+                "summary": "Detail tahun pelajaran",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Academic year ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_academic.YearResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengubah nama dan rentang tanggal; rentang baru harus memuat kedua semesternya. Izin: academic_years.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Akademik"
+                ],
+                "summary": "Ubah tahun pelajaran",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Academic year ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Data tahun pelajaran",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_academic.UpdateYearRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_academic.YearResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menghapus tahun pelajaran beserta semesternya. Ditolak bila semesternya aktif atau sudah dipakai kelas. Izin: academic_years.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Akademik"
+                ],
+                "summary": "Hapus tahun pelajaran",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Academic year ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/auth/change-password": {
             "post": {
                 "security": [
@@ -517,6 +908,741 @@
                 }
             }
         },
+        "/classes": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Kelas sekolah (urut tingkat lalu nama) beserta wali kelas dan jumlah siswa pada semester (default: semester aktif). Izin: classes.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Kelas"
+                ],
+                "summary": "Daftar kelas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter tahun pelajaran",
+                        "name": "academic_year_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter tingkat",
+                        "name": "grade_level",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari nama kelas",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester untuk jumlah siswa (default: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_classroom.ClassResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Kelas dibuat per tahun pelajaran. Tingkat divalidasi terhadap jenjang sekolah (SD/MI 1-6, SMP/MTs 7-9, SMA/MA 10-12, SMK 10-13); wali kelas harus guru di sekolah yang sama. Izin: classes.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Kelas"
+                ],
+                "summary": "Tambah kelas",
+                "parameters": [
+                    {
+                        "description": "Data kelas",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_classroom.CreateClassRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_classroom.ClassResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/classes/copy": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menyalin nama dan tingkat kelas (tanpa wali kelas). Aman diulang: kelas dengan nama sama dilewati. Izin: classes.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Kelas"
+                ],
+                "summary": "Salin kelas dari tahun pelajaran lain",
+                "parameters": [
+                    {
+                        "description": "Tahun asal dan tujuan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_classroom.CopyClassesRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_classroom.CountResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/classes/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Kelas"
+                ],
+                "summary": "Detail kelas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Class ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_classroom.ClassResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengubah nama, tingkat, dan wali kelas (homeroom_user_id kosong = tanpa wali kelas). Izin: classes.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Kelas"
+                ],
+                "summary": "Ubah kelas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Class ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Data kelas",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_classroom.UpdateClassRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_classroom.ClassResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Ditolak (409) bila kelas sudah memiliki riwayat anggota. Izin: classes.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Kelas"
+                ],
+                "summary": "Hapus kelas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Class ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/classes/{id}/students": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Siswa dalam kelas pada semester (default: semester aktif), urut nama. Izin: classes.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Kelas"
+                ],
+                "summary": "Anggota kelas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Class ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester (default: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_classroom.MemberResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menempatkan siswa aktif ke kelas pada semester. Siswa yang sudah punya kelas di semester itu dipindahkan. Semester harus pada tahun pelajaran kelas. Izin: classes.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Kelas"
+                ],
+                "summary": "Tempatkan/pindahkan siswa ke kelas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Class ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Semester dan daftar siswa",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_classroom.SetMembersRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_classroom.MemberResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/classes/{id}/students/{studentId}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menghapus keanggotaan siswa pada semester (default: semester aktif). Izin: classes.update.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Kelas"
+                ],
+                "summary": "Keluarkan siswa dari kelas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Class ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Student ID (UUID)",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester (default: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/menus": {
             "get": {
                 "security": [
@@ -915,6 +2041,81 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/promotions": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Dalam satu transaksi: anggota kelas asal (semester asal) dimasukkan ke kelas tujuan (semester tujuan) sesuai pemetaan; kelas yang dipetakan tanpa to_class_id berarti siswanya lulus (status graduated, akun dinonaktifkan). student_ids membatasi siswa yang mengikuti pemetaan; overrides mengarahkan siswa tertentu ke kelas lain (mis. tidak naik). activate=true mengaktifkan semester tujuan. Izin: classes.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Kelas"
+                ],
+                "summary": "Proses naik kelas dan kelulusan",
+                "parameters": [
+                    {
+                        "description": "Data kenaikan kelas",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_classroom.PromotionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_classroom.PromotionResult"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
                         }
@@ -1852,6 +3053,1010 @@
                 }
             }
         },
+        "/semesters": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Semester milik sekolah, terbaru lebih dulu; bisa difilter academic_year_id. Dapat diakses semua pengguna sekolah yang login.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Akademik"
+                ],
+                "summary": "Daftar semester",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter tahun pelajaran",
+                        "name": "academic_year_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_academic.SemesterResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/semesters/active": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Semester aktif milik sekolah beserta nama tahun pelajarannya. 404 bila belum ada. Dapat diakses semua pengguna sekolah yang login.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Akademik"
+                ],
+                "summary": "Semester aktif",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_academic.ActiveSemesterResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/semesters/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Tanggal harus di dalam rentang tahun pelajaran dan tidak beririsan dengan semester lain. Izin: academic_years.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Akademik"
+                ],
+                "summary": "Ubah tanggal semester",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Tanggal semester",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_academic.UpdateSemesterRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_academic.SemesterResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/semesters/{id}/activate": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menjadikan semester aktif; semester aktif sebelumnya dinonaktifkan dalam transaksi yang sama. Izin: academic_years.update.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Akademik"
+                ],
+                "summary": "Aktifkan semester",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_academic.SemesterResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/semesters/{id}/copy-memberships": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menyalin keanggotaan siswa aktif dari semester asal ke semester {id} pada tahun pelajaran yang sama (Ganjil → Genap). Siswa yang sudah punya kelas di tujuan dilewati. Izin: classes.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Kelas"
+                ],
+                "summary": "Salin keanggotaan kelas ke semester ini",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester tujuan (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Semester asal",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_classroom.CopyMembershipsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_classroom.CountResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/students": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Siswa sekolah beserta kelasnya pada semester (default: semester aktif). Filter class_id menampilkan anggota kelas; unassigned=true menampilkan siswa aktif yang belum punya kelas. Izin: students.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Siswa"
+                ],
+                "summary": "Daftar siswa",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari nama, NIS, atau NISN",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "enum": [
+                            "active",
+                            "graduated",
+                            "transferred",
+                            "dropped_out"
+                        ],
+                        "type": "string",
+                        "description": "Filter status",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester untuk kolom kelas dan filter (default: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Hanya anggota kelas ini pada semester tersebut",
+                        "name": "class_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Hanya siswa aktif yang belum punya kelas pada semester tersebut",
+                        "name": "unassigned",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_student.StudentResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Membuat akun siswa (username = NISN, wajib ganti password saat login pertama) dan data kesiswaan dalam satu transaksi. Password kosong → dibuat acak dan dikembalikan sekali di initial_password. class_id opsional menempatkan siswa pada semester aktif. Izin: students.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Siswa"
+                ],
+                "summary": "Tambah siswa",
+                "parameters": [
+                    {
+                        "description": "Data siswa",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_student.CreateStudentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_student.CreateStudentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/students/import": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Unggah file .xlsx (maks 5 MB, 2000 baris) sesuai template. Setiap baris diproses seperti tambah siswa dalam transaksinya sendiri; laporan berisi baris yang berhasil (dengan password awal bila dibuat otomatis) dan yang gagal beserta alasannya. Kolom kelas memakai nama kelas pada tahun pelajaran semester aktif. Izin: students.create.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Siswa"
+                ],
+                "summary": "Impor siswa dari Excel",
+                "parameters": [
+                    {
+                        "type": "file",
+                        "description": "File Excel .xlsx",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_student.ImportReport"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/students/import/template": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "File .xlsx berisi header kolom (nisn, nis, nama, jenis_kelamin, tempat_lahir, tanggal_lahir, tanggal_masuk, kelas, email, password) dan satu baris contoh. Izin: students.create.",
+                "produces": [
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ],
+                "tags": [
+                    "Siswa"
+                ],
+                "summary": "Unduh template impor siswa",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/students/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Data siswa, akun, dan kelas pada semester aktif. Izin: students.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Siswa"
+                ],
+                "summary": "Detail siswa",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Student ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_student.StudentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengubah data siswa dan akunnya (nama, NISN = username, email). Status selain active menonaktifkan akun; kembali active mengaktifkannya. Izin: students.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Siswa"
+                ],
+                "summary": "Ubah siswa",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Student ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Data siswa",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_student.UpdateStudentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_student.StudentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Soft delete siswa beserta akunnya. Riwayat kelas tetap tersimpan; NIS/NISN dapat dipakai lagi. Izin: students.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Siswa"
+                ],
+                "summary": "Hapus siswa",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Student ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/students/{id}/class-history": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Kelas siswa di setiap semester, urut dari yang terlama. Izin: students.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Siswa"
+                ],
+                "summary": "Riwayat kelas siswa",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Student ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_student.ClassHistoryItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/users": {
             "get": {
                 "security": [
@@ -2316,6 +4521,219 @@
                 }
             }
         },
+        "internal_modules_academic.ActiveSemesterResponse": {
+            "type": "object",
+            "properties": {
+                "academic_year_id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "academic_year_name": {
+                    "type": "string",
+                    "example": "2026/2027"
+                },
+                "end_date": {
+                    "type": "string",
+                    "example": "2026-12-19"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                },
+                "term": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "term_name": {
+                    "type": "string",
+                    "example": "Ganjil"
+                }
+            }
+        },
+        "internal_modules_academic.CreateYearRequest": {
+            "type": "object",
+            "required": [
+                "end_date",
+                "name",
+                "semesters",
+                "start_date"
+            ],
+            "properties": {
+                "end_date": {
+                    "type": "string",
+                    "example": "2027-06-30"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "2026/2027"
+                },
+                "school_id": {
+                    "description": "SchoolID wajib untuk pengguna platform; diabaikan untuk user sekolah.",
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "semesters": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_academic.SemesterInput"
+                    }
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                }
+            }
+        },
+        "internal_modules_academic.SemesterInput": {
+            "type": "object",
+            "required": [
+                "end_date",
+                "start_date",
+                "term"
+            ],
+            "properties": {
+                "end_date": {
+                    "type": "string",
+                    "example": "2026-12-19"
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                },
+                "term": {
+                    "type": "integer",
+                    "enum": [
+                        1,
+                        2
+                    ],
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_academic.SemesterResponse": {
+            "type": "object",
+            "properties": {
+                "academic_year_id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "end_date": {
+                    "type": "string",
+                    "example": "2026-12-19"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                },
+                "term": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "term_name": {
+                    "type": "string",
+                    "example": "Ganjil"
+                }
+            }
+        },
+        "internal_modules_academic.UpdateSemesterRequest": {
+            "type": "object",
+            "required": [
+                "end_date",
+                "start_date"
+            ],
+            "properties": {
+                "end_date": {
+                    "type": "string",
+                    "example": "2026-12-19"
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                }
+            }
+        },
+        "internal_modules_academic.UpdateYearRequest": {
+            "type": "object",
+            "required": [
+                "end_date",
+                "name",
+                "start_date"
+            ],
+            "properties": {
+                "end_date": {
+                    "type": "string",
+                    "example": "2027-06-30"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "2026/2027"
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                }
+            }
+        },
+        "internal_modules_academic.YearResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "end_date": {
+                    "type": "string",
+                    "example": "2027-06-30"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_active": {
+                    "description": "IsActive diturunkan dari semester aktif (tidak disimpan).",
+                    "type": "boolean",
+                    "example": true
+                },
+                "name": {
+                    "type": "string",
+                    "example": "2026/2027"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "semesters": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_academic.SemesterResponse"
+                    }
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                }
+            }
+        },
         "internal_modules_auth.AuthResponse": {
             "type": "object",
             "properties": {
@@ -2686,6 +5104,303 @@
                 "username": {
                     "type": "string",
                     "example": "budi"
+                }
+            }
+        },
+        "internal_modules_classroom.ClassMapping": {
+            "type": "object",
+            "required": [
+                "from_class_id"
+            ],
+            "properties": {
+                "from_class_id": {
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "to_class_id": {
+                    "type": "string",
+                    "example": "4b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_classroom.ClassResponse": {
+            "type": "object",
+            "properties": {
+                "academic_year_id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "homeroom_name": {
+                    "type": "string",
+                    "example": "Bu Rina"
+                },
+                "homeroom_user_id": {
+                    "type": "string",
+                    "example": "9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "X-1"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "student_count": {
+                    "description": "StudentCount adalah jumlah siswa pada semester (default: semester aktif).",
+                    "type": "integer",
+                    "example": 32
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                }
+            }
+        },
+        "internal_modules_classroom.CopyClassesRequest": {
+            "type": "object",
+            "required": [
+                "from_academic_year_id",
+                "to_academic_year_id"
+            ],
+            "properties": {
+                "from_academic_year_id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "to_academic_year_id": {
+                    "type": "string",
+                    "example": "6e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_classroom.CopyMembershipsRequest": {
+            "type": "object",
+            "required": [
+                "from_semester_id"
+            ],
+            "properties": {
+                "from_semester_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_classroom.CountResponse": {
+            "type": "object",
+            "properties": {
+                "copied": {
+                    "type": "integer",
+                    "example": 12
+                }
+            }
+        },
+        "internal_modules_classroom.CreateClassRequest": {
+            "type": "object",
+            "required": [
+                "academic_year_id",
+                "grade_level",
+                "name"
+            ],
+            "properties": {
+                "academic_year_id": {
+                    "type": "string",
+                    "example": "8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "maximum": 13,
+                    "minimum": 1,
+                    "example": 10
+                },
+                "homeroom_user_id": {
+                    "type": "string",
+                    "example": "9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1,
+                    "example": "X-1"
+                },
+                "school_id": {
+                    "description": "SchoolID wajib untuk pengguna platform; diabaikan untuk user sekolah.",
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_classroom.MemberResponse": {
+            "type": "object",
+            "properties": {
+                "gender": {
+                    "type": "string",
+                    "example": "P"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Siti Aminah"
+                },
+                "nis": {
+                    "type": "string",
+                    "example": "2026001"
+                },
+                "nisn": {
+                    "type": "string",
+                    "example": "0012345678"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "active"
+                },
+                "student_id": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_classroom.PromotionRequest": {
+            "type": "object",
+            "required": [
+                "from_semester_id",
+                "mappings",
+                "to_semester_id"
+            ],
+            "properties": {
+                "activate": {
+                    "description": "Activate: aktifkan semester tujuan setelah proses selesai.",
+                    "type": "boolean",
+                    "example": true
+                },
+                "from_semester_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "mappings": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_classroom.ClassMapping"
+                    }
+                },
+                "overrides": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_classroom.StudentOverride"
+                    }
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "student_ids": {
+                    "description": "StudentIDs: siswa yang diproses mengikuti pemetaan. Kosong = semua anggota kelas asal.",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "to_semester_id": {
+                    "type": "string",
+                    "example": "1d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_classroom.PromotionResult": {
+            "type": "object",
+            "properties": {
+                "graduated": {
+                    "type": "integer",
+                    "example": 30
+                },
+                "promoted": {
+                    "type": "integer",
+                    "example": 60
+                },
+                "skipped": {
+                    "type": "integer",
+                    "example": 2
+                }
+            }
+        },
+        "internal_modules_classroom.SetMembersRequest": {
+            "type": "object",
+            "required": [
+                "semester_id",
+                "student_ids"
+            ],
+            "properties": {
+                "semester_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "student_ids": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                    ]
+                }
+            }
+        },
+        "internal_modules_classroom.StudentOverride": {
+            "type": "object",
+            "required": [
+                "student_id",
+                "to_class_id"
+            ],
+            "properties": {
+                "student_id": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "to_class_id": {
+                    "type": "string",
+                    "example": "4b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_classroom.UpdateClassRequest": {
+            "type": "object",
+            "required": [
+                "grade_level",
+                "name"
+            ],
+            "properties": {
+                "grade_level": {
+                    "type": "integer",
+                    "maximum": 13,
+                    "minimum": 1,
+                    "example": 10
+                },
+                "homeroom_user_id": {
+                    "type": "string",
+                    "example": "9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 1,
+                    "example": "X-1"
                 }
             }
         },
@@ -3149,6 +5864,392 @@
                 "updated_at": {
                     "type": "string",
                     "example": "2025-01-15T08:00:00Z"
+                }
+            }
+        },
+        "internal_modules_student.ClassBrief": {
+            "type": "object",
+            "properties": {
+                "grade_level": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "id": {
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "X-1"
+                }
+            }
+        },
+        "internal_modules_student.ClassHistoryItem": {
+            "type": "object",
+            "properties": {
+                "academic_year": {
+                    "type": "string",
+                    "example": "2026/2027"
+                },
+                "class_id": {
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "class_name": {
+                    "type": "string",
+                    "example": "X-1"
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "semester_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "term": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "term_name": {
+                    "type": "string",
+                    "example": "Ganjil"
+                }
+            }
+        },
+        "internal_modules_student.CreateStudentRequest": {
+            "type": "object",
+            "required": [
+                "name",
+                "nis",
+                "nisn"
+            ],
+            "properties": {
+                "admission_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                },
+                "birth_date": {
+                    "type": "string",
+                    "example": "2010-05-17"
+                },
+                "birth_place": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Semarang"
+                },
+                "class_id": {
+                    "description": "ClassID opsional: langsung tempatkan siswa di kelas ini pada semester aktif.",
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "email": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "siti@example.com"
+                },
+                "gender": {
+                    "type": "string",
+                    "enum": [
+                        "L",
+                        "P"
+                    ],
+                    "example": "P"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2,
+                    "example": "Siti Aminah"
+                },
+                "nis": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "example": "2026001"
+                },
+                "nisn": {
+                    "type": "string",
+                    "example": "0012345678"
+                },
+                "password": {
+                    "description": "Password awal opsional; bila kosong dibuat acak dan dikembalikan sekali di response.",
+                    "type": "string",
+                    "example": "rahasia123"
+                },
+                "school_id": {
+                    "description": "SchoolID wajib untuk pengguna platform; diabaikan untuk user sekolah.",
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_student.CreateStudentResponse": {
+            "type": "object",
+            "properties": {
+                "account_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "admission_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                },
+                "birth_date": {
+                    "type": "string",
+                    "example": "2010-05-17"
+                },
+                "birth_place": {
+                    "type": "string",
+                    "example": "Semarang"
+                },
+                "class": {
+                    "$ref": "#/definitions/internal_modules_student.ClassBrief"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "siti@example.com"
+                },
+                "gender": {
+                    "type": "string",
+                    "example": "P"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "initial_password": {
+                    "type": "string",
+                    "example": "k7Pq2xWm"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Siti Aminah"
+                },
+                "nis": {
+                    "type": "string",
+                    "example": "2026001"
+                },
+                "nisn": {
+                    "type": "string",
+                    "example": "0012345678"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "active"
+                },
+                "status_changed_at": {
+                    "type": "string",
+                    "example": "2027-06-30T08:00:00Z"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "user_id": {
+                    "type": "string",
+                    "example": "9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "0012345678"
+                }
+            }
+        },
+        "internal_modules_student.ImportReport": {
+            "type": "object",
+            "properties": {
+                "created": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "failed": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_student.ImportRowResult"
+                    }
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 5
+                }
+            }
+        },
+        "internal_modules_student.ImportRowResult": {
+            "type": "object",
+            "properties": {
+                "initial_password": {
+                    "type": "string",
+                    "example": "k7Pq2xWm"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "NIS sudah dipakai siswa lain"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Siti Aminah"
+                },
+                "nisn": {
+                    "type": "string",
+                    "example": "0012345678"
+                },
+                "row": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "status": {
+                    "type": "string",
+                    "example": "created"
+                }
+            }
+        },
+        "internal_modules_student.StudentResponse": {
+            "type": "object",
+            "properties": {
+                "account_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "admission_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                },
+                "birth_date": {
+                    "type": "string",
+                    "example": "2010-05-17"
+                },
+                "birth_place": {
+                    "type": "string",
+                    "example": "Semarang"
+                },
+                "class": {
+                    "$ref": "#/definitions/internal_modules_student.ClassBrief"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "email": {
+                    "type": "string",
+                    "example": "siti@example.com"
+                },
+                "gender": {
+                    "type": "string",
+                    "example": "P"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Siti Aminah"
+                },
+                "nis": {
+                    "type": "string",
+                    "example": "2026001"
+                },
+                "nisn": {
+                    "type": "string",
+                    "example": "0012345678"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "active"
+                },
+                "status_changed_at": {
+                    "type": "string",
+                    "example": "2027-06-30T08:00:00Z"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "user_id": {
+                    "type": "string",
+                    "example": "9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "0012345678"
+                }
+            }
+        },
+        "internal_modules_student.UpdateStudentRequest": {
+            "type": "object",
+            "required": [
+                "name",
+                "nis",
+                "nisn",
+                "status"
+            ],
+            "properties": {
+                "admission_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                },
+                "birth_date": {
+                    "type": "string",
+                    "example": "2010-05-17"
+                },
+                "birth_place": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Semarang"
+                },
+                "email": {
+                    "type": "string",
+                    "maxLength": 255,
+                    "example": "siti@example.com"
+                },
+                "gender": {
+                    "type": "string",
+                    "enum": [
+                        "L",
+                        "P"
+                    ],
+                    "example": "P"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2,
+                    "example": "Siti Aminah"
+                },
+                "nis": {
+                    "type": "string",
+                    "maxLength": 20,
+                    "example": "2026001"
+                },
+                "nisn": {
+                    "type": "string",
+                    "example": "0012345678"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "active",
+                        "graduated",
+                        "transferred",
+                        "dropped_out"
+                    ],
+                    "example": "active"
                 }
             }
         },

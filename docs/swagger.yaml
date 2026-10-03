@@ -52,6 +52,162 @@ definitions:
         example: true
         type: boolean
     type: object
+  internal_modules_academic.ActiveSemesterResponse:
+    properties:
+      academic_year_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      academic_year_name:
+        example: 2026/2027
+        type: string
+      end_date:
+        example: "2026-12-19"
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      start_date:
+        example: "2026-07-13"
+        type: string
+      term:
+        example: 1
+        type: integer
+      term_name:
+        example: Ganjil
+        type: string
+    type: object
+  internal_modules_academic.CreateYearRequest:
+    properties:
+      end_date:
+        example: "2027-06-30"
+        type: string
+      name:
+        example: 2026/2027
+        type: string
+      school_id:
+        description: SchoolID wajib untuk pengguna platform; diabaikan untuk user
+          sekolah.
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      semesters:
+        items:
+          $ref: '#/definitions/internal_modules_academic.SemesterInput'
+        type: array
+      start_date:
+        example: "2026-07-13"
+        type: string
+    required:
+    - end_date
+    - name
+    - semesters
+    - start_date
+    type: object
+  internal_modules_academic.SemesterInput:
+    properties:
+      end_date:
+        example: "2026-12-19"
+        type: string
+      start_date:
+        example: "2026-07-13"
+        type: string
+      term:
+        enum:
+        - 1
+        - 2
+        example: 1
+        type: integer
+    required:
+    - end_date
+    - start_date
+    - term
+    type: object
+  internal_modules_academic.SemesterResponse:
+    properties:
+      academic_year_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      end_date:
+        example: "2026-12-19"
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      start_date:
+        example: "2026-07-13"
+        type: string
+      term:
+        example: 1
+        type: integer
+      term_name:
+        example: Ganjil
+        type: string
+    type: object
+  internal_modules_academic.UpdateSemesterRequest:
+    properties:
+      end_date:
+        example: "2026-12-19"
+        type: string
+      start_date:
+        example: "2026-07-13"
+        type: string
+    required:
+    - end_date
+    - start_date
+    type: object
+  internal_modules_academic.UpdateYearRequest:
+    properties:
+      end_date:
+        example: "2027-06-30"
+        type: string
+      name:
+        example: 2026/2027
+        type: string
+      start_date:
+        example: "2026-07-13"
+        type: string
+    required:
+    - end_date
+    - name
+    - start_date
+    type: object
+  internal_modules_academic.YearResponse:
+    properties:
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      end_date:
+        example: "2027-06-30"
+        type: string
+      id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        description: IsActive diturunkan dari semester aktif (tidak disimpan).
+        example: true
+        type: boolean
+      name:
+        example: 2026/2027
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      semesters:
+        items:
+          $ref: '#/definitions/internal_modules_academic.SemesterResponse'
+        type: array
+      start_date:
+        example: "2026-07-13"
+        type: string
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+    type: object
   internal_modules_auth.AuthResponse:
     properties:
       access_token:
@@ -326,6 +482,224 @@ definitions:
       username:
         example: budi
         type: string
+    type: object
+  internal_modules_classroom.ClassMapping:
+    properties:
+      from_class_id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      to_class_id:
+        example: 4b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - from_class_id
+    type: object
+  internal_modules_classroom.ClassResponse:
+    properties:
+      academic_year_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      grade_level:
+        example: 10
+        type: integer
+      homeroom_name:
+        example: Bu Rina
+        type: string
+      homeroom_user_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: X-1
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      student_count:
+        description: 'StudentCount adalah jumlah siswa pada semester (default: semester
+          aktif).'
+        example: 32
+        type: integer
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+    type: object
+  internal_modules_classroom.CopyClassesRequest:
+    properties:
+      from_academic_year_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      to_academic_year_id:
+        example: 6e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - from_academic_year_id
+    - to_academic_year_id
+    type: object
+  internal_modules_classroom.CopyMembershipsRequest:
+    properties:
+      from_semester_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - from_semester_id
+    type: object
+  internal_modules_classroom.CountResponse:
+    properties:
+      copied:
+        example: 12
+        type: integer
+    type: object
+  internal_modules_classroom.CreateClassRequest:
+    properties:
+      academic_year_id:
+        example: 8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      grade_level:
+        example: 10
+        maximum: 13
+        minimum: 1
+        type: integer
+      homeroom_user_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: X-1
+        maxLength: 50
+        minLength: 1
+        type: string
+      school_id:
+        description: SchoolID wajib untuk pengguna platform; diabaikan untuk user
+          sekolah.
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - academic_year_id
+    - grade_level
+    - name
+    type: object
+  internal_modules_classroom.MemberResponse:
+    properties:
+      gender:
+        example: P
+        type: string
+      name:
+        example: Siti Aminah
+        type: string
+      nis:
+        example: "2026001"
+        type: string
+      nisn:
+        example: "0012345678"
+        type: string
+      status:
+        example: active
+        type: string
+      student_id:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_classroom.PromotionRequest:
+    properties:
+      activate:
+        description: 'Activate: aktifkan semester tujuan setelah proses selesai.'
+        example: true
+        type: boolean
+      from_semester_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      mappings:
+        items:
+          $ref: '#/definitions/internal_modules_classroom.ClassMapping'
+        minItems: 1
+        type: array
+      overrides:
+        items:
+          $ref: '#/definitions/internal_modules_classroom.StudentOverride'
+        type: array
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      student_ids:
+        description: 'StudentIDs: siswa yang diproses mengikuti pemetaan. Kosong =
+          semua anggota kelas asal.'
+        items:
+          type: string
+        type: array
+      to_semester_id:
+        example: 1d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - from_semester_id
+    - mappings
+    - to_semester_id
+    type: object
+  internal_modules_classroom.PromotionResult:
+    properties:
+      graduated:
+        example: 30
+        type: integer
+      promoted:
+        example: 60
+        type: integer
+      skipped:
+        example: 2
+        type: integer
+    type: object
+  internal_modules_classroom.SetMembersRequest:
+    properties:
+      semester_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      student_ids:
+        example:
+        - 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        items:
+          type: string
+        minItems: 1
+        type: array
+    required:
+    - semester_id
+    - student_ids
+    type: object
+  internal_modules_classroom.StudentOverride:
+    properties:
+      student_id:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      to_class_id:
+        example: 4b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - student_id
+    - to_class_id
+    type: object
+  internal_modules_classroom.UpdateClassRequest:
+    properties:
+      grade_level:
+        example: 10
+        maximum: 13
+        minimum: 1
+        type: integer
+      homeroom_user_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: X-1
+        maxLength: 50
+        minLength: 1
+        type: string
+    required:
+    - grade_level
+    - name
     type: object
   internal_modules_menu.MenuRequest:
     properties:
@@ -676,6 +1050,296 @@ definitions:
         example: "2025-01-15T08:00:00Z"
         type: string
     type: object
+  internal_modules_student.ClassBrief:
+    properties:
+      grade_level:
+        example: 10
+        type: integer
+      id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: X-1
+        type: string
+    type: object
+  internal_modules_student.ClassHistoryItem:
+    properties:
+      academic_year:
+        example: 2026/2027
+        type: string
+      class_id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      class_name:
+        example: X-1
+        type: string
+      grade_level:
+        example: 10
+        type: integer
+      semester_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      term:
+        example: 1
+        type: integer
+      term_name:
+        example: Ganjil
+        type: string
+    type: object
+  internal_modules_student.CreateStudentRequest:
+    properties:
+      admission_date:
+        example: "2026-07-13"
+        type: string
+      birth_date:
+        example: "2010-05-17"
+        type: string
+      birth_place:
+        example: Semarang
+        maxLength: 100
+        type: string
+      class_id:
+        description: 'ClassID opsional: langsung tempatkan siswa di kelas ini pada
+          semester aktif.'
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      email:
+        example: siti@example.com
+        maxLength: 255
+        type: string
+      gender:
+        enum:
+        - L
+        - P
+        example: P
+        type: string
+      name:
+        example: Siti Aminah
+        maxLength: 150
+        minLength: 2
+        type: string
+      nis:
+        example: "2026001"
+        maxLength: 20
+        type: string
+      nisn:
+        example: "0012345678"
+        type: string
+      password:
+        description: Password awal opsional; bila kosong dibuat acak dan dikembalikan
+          sekali di response.
+        example: rahasia123
+        type: string
+      school_id:
+        description: SchoolID wajib untuk pengguna platform; diabaikan untuk user
+          sekolah.
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - name
+    - nis
+    - nisn
+    type: object
+  internal_modules_student.CreateStudentResponse:
+    properties:
+      account_active:
+        example: true
+        type: boolean
+      admission_date:
+        example: "2026-07-13"
+        type: string
+      birth_date:
+        example: "2010-05-17"
+        type: string
+      birth_place:
+        example: Semarang
+        type: string
+      class:
+        $ref: '#/definitions/internal_modules_student.ClassBrief'
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      email:
+        example: siti@example.com
+        type: string
+      gender:
+        example: P
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      initial_password:
+        example: k7Pq2xWm
+        type: string
+      name:
+        example: Siti Aminah
+        type: string
+      nis:
+        example: "2026001"
+        type: string
+      nisn:
+        example: "0012345678"
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      status:
+        example: active
+        type: string
+      status_changed_at:
+        example: "2027-06-30T08:00:00Z"
+        type: string
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      user_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      username:
+        example: "0012345678"
+        type: string
+    type: object
+  internal_modules_student.ImportReport:
+    properties:
+      created:
+        example: 3
+        type: integer
+      failed:
+        example: 2
+        type: integer
+      rows:
+        items:
+          $ref: '#/definitions/internal_modules_student.ImportRowResult'
+        type: array
+      total:
+        example: 5
+        type: integer
+    type: object
+  internal_modules_student.ImportRowResult:
+    properties:
+      initial_password:
+        example: k7Pq2xWm
+        type: string
+      message:
+        example: NIS sudah dipakai siswa lain
+        type: string
+      name:
+        example: Siti Aminah
+        type: string
+      nisn:
+        example: "0012345678"
+        type: string
+      row:
+        example: 2
+        type: integer
+      status:
+        example: created
+        type: string
+    type: object
+  internal_modules_student.StudentResponse:
+    properties:
+      account_active:
+        example: true
+        type: boolean
+      admission_date:
+        example: "2026-07-13"
+        type: string
+      birth_date:
+        example: "2010-05-17"
+        type: string
+      birth_place:
+        example: Semarang
+        type: string
+      class:
+        $ref: '#/definitions/internal_modules_student.ClassBrief'
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      email:
+        example: siti@example.com
+        type: string
+      gender:
+        example: P
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Siti Aminah
+        type: string
+      nis:
+        example: "2026001"
+        type: string
+      nisn:
+        example: "0012345678"
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      status:
+        example: active
+        type: string
+      status_changed_at:
+        example: "2027-06-30T08:00:00Z"
+        type: string
+      updated_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      user_id:
+        example: 9d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      username:
+        example: "0012345678"
+        type: string
+    type: object
+  internal_modules_student.UpdateStudentRequest:
+    properties:
+      admission_date:
+        example: "2026-07-13"
+        type: string
+      birth_date:
+        example: "2010-05-17"
+        type: string
+      birth_place:
+        example: Semarang
+        maxLength: 100
+        type: string
+      email:
+        example: siti@example.com
+        maxLength: 255
+        type: string
+      gender:
+        enum:
+        - L
+        - P
+        example: P
+        type: string
+      name:
+        example: Siti Aminah
+        maxLength: 150
+        minLength: 2
+        type: string
+      nis:
+        example: "2026001"
+        maxLength: 20
+        type: string
+      nisn:
+        example: "0012345678"
+        type: string
+      status:
+        enum:
+        - active
+        - graduated
+        - transferred
+        - dropped_out
+        example: active
+        type: string
+    required:
+    - name
+    - nis
+    - nisn
+    - status
+    type: object
   internal_modules_user.CreateUserRequest:
     properties:
       avatar_url:
@@ -840,6 +1504,252 @@ info:
   title: Exam API
   version: "1.0"
 paths:
+  /academic-years:
+    get:
+      description: 'Tahun pelajaran sekolah beserta kedua semesternya, terbaru lebih
+        dulu. Pengguna platform wajib mengisi school_id. Izin: academic_years.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_academic.YearResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar tahun pelajaran
+      tags:
+      - Akademik
+    post:
+      consumes:
+      - application/json
+      description: 'Membuat tahun pelajaran beserta dua semester (Ganjil dan Genap)
+        dalam satu transaksi. Nama YYYY/YYYY+1; semester di dalam rentang tahun dan
+        tidak beririsan. Izin: academic_years.create.'
+      parameters:
+      - description: Tahun pelajaran dan dua semester
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_academic.CreateYearRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_academic.YearResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah tahun pelajaran
+      tags:
+      - Akademik
+  /academic-years/{id}:
+    delete:
+      description: 'Menghapus tahun pelajaran beserta semesternya. Ditolak bila semesternya
+        aktif atau sudah dipakai kelas. Izin: academic_years.delete.'
+      parameters:
+      - description: Academic year ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus tahun pelajaran
+      tags:
+      - Akademik
+    get:
+      parameters:
+      - description: Academic year ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_academic.YearResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail tahun pelajaran
+      tags:
+      - Akademik
+    put:
+      consumes:
+      - application/json
+      description: 'Mengubah nama dan rentang tanggal; rentang baru harus memuat kedua
+        semesternya. Izin: academic_years.update.'
+      parameters:
+      - description: Academic year ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data tahun pelajaran
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_academic.UpdateYearRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_academic.YearResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah tahun pelajaran
+      tags:
+      - Akademik
   /auth/change-password:
     post:
       consumes:
@@ -1151,6 +2061,471 @@ paths:
       summary: Ganti role aktif
       tags:
       - Auth
+  /classes:
+    get:
+      description: 'Kelas sekolah (urut tingkat lalu nama) beserta wali kelas dan
+        jumlah siswa pada semester (default: semester aktif). Izin: classes.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Filter tahun pelajaran
+        in: query
+        name: academic_year_id
+        type: string
+      - description: Filter tingkat
+        in: query
+        name: grade_level
+        type: integer
+      - description: Cari nama kelas
+        in: query
+        name: search
+        type: string
+      - description: 'Semester untuk jumlah siswa (default: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_classroom.ClassResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar kelas
+      tags:
+      - Kelas
+    post:
+      consumes:
+      - application/json
+      description: 'Kelas dibuat per tahun pelajaran. Tingkat divalidasi terhadap
+        jenjang sekolah (SD/MI 1-6, SMP/MTs 7-9, SMA/MA 10-12, SMK 10-13); wali kelas
+        harus guru di sekolah yang sama. Izin: classes.create.'
+      parameters:
+      - description: Data kelas
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_classroom.CreateClassRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_classroom.ClassResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah kelas
+      tags:
+      - Kelas
+  /classes/{id}:
+    delete:
+      description: 'Ditolak (409) bila kelas sudah memiliki riwayat anggota. Izin:
+        classes.delete.'
+      parameters:
+      - description: Class ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus kelas
+      tags:
+      - Kelas
+    get:
+      parameters:
+      - description: Class ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_classroom.ClassResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail kelas
+      tags:
+      - Kelas
+    put:
+      consumes:
+      - application/json
+      description: 'Mengubah nama, tingkat, dan wali kelas (homeroom_user_id kosong
+        = tanpa wali kelas). Izin: classes.update.'
+      parameters:
+      - description: Class ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data kelas
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_classroom.UpdateClassRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_classroom.ClassResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah kelas
+      tags:
+      - Kelas
+  /classes/{id}/students:
+    get:
+      description: 'Siswa dalam kelas pada semester (default: semester aktif), urut
+        nama. Izin: classes.view.'
+      parameters:
+      - description: Class ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 'Semester (default: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_classroom.MemberResponse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Anggota kelas
+      tags:
+      - Kelas
+    put:
+      consumes:
+      - application/json
+      description: 'Menempatkan siswa aktif ke kelas pada semester. Siswa yang sudah
+        punya kelas di semester itu dipindahkan. Semester harus pada tahun pelajaran
+        kelas. Izin: classes.update.'
+      parameters:
+      - description: Class ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Semester dan daftar siswa
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_classroom.SetMembersRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_classroom.MemberResponse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tempatkan/pindahkan siswa ke kelas
+      tags:
+      - Kelas
+  /classes/{id}/students/{studentId}:
+    delete:
+      description: 'Menghapus keanggotaan siswa pada semester (default: semester aktif).
+        Izin: classes.update.'
+      parameters:
+      - description: Class ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Student ID (UUID)
+        in: path
+        name: studentId
+        required: true
+        type: string
+      - description: 'Semester (default: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Keluarkan siswa dari kelas
+      tags:
+      - Kelas
+  /classes/copy:
+    post:
+      consumes:
+      - application/json
+      description: 'Menyalin nama dan tingkat kelas (tanpa wali kelas). Aman diulang:
+        kelas dengan nama sama dilewati. Izin: classes.create.'
+      parameters:
+      - description: Tahun asal dan tujuan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_classroom.CopyClassesRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_classroom.CountResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Salin kelas dari tahun pelajaran lain
+      tags:
+      - Kelas
   /menus:
     get:
       description: 'Seluruh menu (termasuk nonaktif) dalam bentuk pohon, untuk halaman
@@ -1403,6 +2778,56 @@ paths:
       summary: Ubah urutan dan induk menu
       tags:
       - Menus
+  /promotions:
+    post:
+      consumes:
+      - application/json
+      description: 'Dalam satu transaksi: anggota kelas asal (semester asal) dimasukkan
+        ke kelas tujuan (semester tujuan) sesuai pemetaan; kelas yang dipetakan tanpa
+        to_class_id berarti siswanya lulus (status graduated, akun dinonaktifkan).
+        student_ids membatasi siswa yang mengikuti pemetaan; overrides mengarahkan
+        siswa tertentu ke kelas lain (mis. tidak naik). activate=true mengaktifkan
+        semester tujuan. Izin: classes.update.'
+      parameters:
+      - description: Data kenaikan kelas
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_classroom.PromotionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_classroom.PromotionResult'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Proses naik kelas dan kelulusan
+      tags:
+      - Kelas
   /roles:
     get:
       description: 'User platform melihat semua role (atau role sistem + sekolah tertentu
@@ -1989,6 +3414,643 @@ paths:
       summary: Ubah sekolah
       tags:
       - Schools
+  /semesters:
+    get:
+      description: Semester milik sekolah, terbaru lebih dulu; bisa difilter academic_year_id.
+        Dapat diakses semua pengguna sekolah yang login.
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Filter tahun pelajaran
+        in: query
+        name: academic_year_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_academic.SemesterResponse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar semester
+      tags:
+      - Akademik
+  /semesters/{id}:
+    put:
+      consumes:
+      - application/json
+      description: 'Tanggal harus di dalam rentang tahun pelajaran dan tidak beririsan
+        dengan semester lain. Izin: academic_years.update.'
+      parameters:
+      - description: Semester ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Tanggal semester
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_academic.UpdateSemesterRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_academic.SemesterResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah tanggal semester
+      tags:
+      - Akademik
+  /semesters/{id}/activate:
+    post:
+      description: 'Menjadikan semester aktif; semester aktif sebelumnya dinonaktifkan
+        dalam transaksi yang sama. Izin: academic_years.update.'
+      parameters:
+      - description: Semester ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_academic.SemesterResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Aktifkan semester
+      tags:
+      - Akademik
+  /semesters/{id}/copy-memberships:
+    post:
+      consumes:
+      - application/json
+      description: 'Menyalin keanggotaan siswa aktif dari semester asal ke semester
+        {id} pada tahun pelajaran yang sama (Ganjil → Genap). Siswa yang sudah punya
+        kelas di tujuan dilewati. Izin: classes.update.'
+      parameters:
+      - description: Semester tujuan (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Semester asal
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_classroom.CopyMembershipsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_classroom.CountResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Salin keanggotaan kelas ke semester ini
+      tags:
+      - Kelas
+  /semesters/active:
+    get:
+      description: Semester aktif milik sekolah beserta nama tahun pelajarannya. 404
+        bila belum ada. Dapat diakses semua pengguna sekolah yang login.
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_academic.ActiveSemesterResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Semester aktif
+      tags:
+      - Akademik
+  /students:
+    get:
+      description: 'Siswa sekolah beserta kelasnya pada semester (default: semester
+        aktif). Filter class_id menampilkan anggota kelas; unassigned=true menampilkan
+        siswa aktif yang belum punya kelas. Izin: students.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      - description: Cari nama, NIS, atau NISN
+        in: query
+        name: search
+        type: string
+      - description: Filter status
+        enum:
+        - active
+        - graduated
+        - transferred
+        - dropped_out
+        in: query
+        name: status
+        type: string
+      - description: 'Semester untuk kolom kelas dan filter (default: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Hanya anggota kelas ini pada semester tersebut
+        in: query
+        name: class_id
+        type: string
+      - description: Hanya siswa aktif yang belum punya kelas pada semester tersebut
+        in: query
+        name: unassigned
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_student.StudentResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar siswa
+      tags:
+      - Siswa
+    post:
+      consumes:
+      - application/json
+      description: 'Membuat akun siswa (username = NISN, wajib ganti password saat
+        login pertama) dan data kesiswaan dalam satu transaksi. Password kosong →
+        dibuat acak dan dikembalikan sekali di initial_password. class_id opsional
+        menempatkan siswa pada semester aktif. Izin: students.create.'
+      parameters:
+      - description: Data siswa
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_student.CreateStudentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_student.CreateStudentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah siswa
+      tags:
+      - Siswa
+  /students/{id}:
+    delete:
+      description: 'Soft delete siswa beserta akunnya. Riwayat kelas tetap tersimpan;
+        NIS/NISN dapat dipakai lagi. Izin: students.delete.'
+      parameters:
+      - description: Student ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus siswa
+      tags:
+      - Siswa
+    get:
+      description: 'Data siswa, akun, dan kelas pada semester aktif. Izin: students.view.'
+      parameters:
+      - description: Student ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_student.StudentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail siswa
+      tags:
+      - Siswa
+    put:
+      consumes:
+      - application/json
+      description: 'Mengubah data siswa dan akunnya (nama, NISN = username, email).
+        Status selain active menonaktifkan akun; kembali active mengaktifkannya. Izin:
+        students.update.'
+      parameters:
+      - description: Student ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data siswa
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_student.UpdateStudentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_student.StudentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah siswa
+      tags:
+      - Siswa
+  /students/{id}/class-history:
+    get:
+      description: 'Kelas siswa di setiap semester, urut dari yang terlama. Izin:
+        students.view.'
+      parameters:
+      - description: Student ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_student.ClassHistoryItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Riwayat kelas siswa
+      tags:
+      - Siswa
+  /students/import:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 'Unggah file .xlsx (maks 5 MB, 2000 baris) sesuai template. Setiap
+        baris diproses seperti tambah siswa dalam transaksinya sendiri; laporan berisi
+        baris yang berhasil (dengan password awal bila dibuat otomatis) dan yang gagal
+        beserta alasannya. Kolom kelas memakai nama kelas pada tahun pelajaran semester
+        aktif. Izin: students.create.'
+      parameters:
+      - description: File Excel .xlsx
+        in: formData
+        name: file
+        required: true
+        type: file
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_student.ImportReport'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Impor siswa dari Excel
+      tags:
+      - Siswa
+  /students/import/template:
+    get:
+      description: 'File .xlsx berisi header kolom (nisn, nis, nama, jenis_kelamin,
+        tempat_lahir, tanggal_lahir, tanggal_masuk, kelas, email, password) dan satu
+        baris contoh. Izin: students.create.'
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Unduh template impor siswa
+      tags:
+      - Siswa
   /users:
     get:
       description: 'User platform melihat semua user (atau satu sekolah dengan school_id);
