@@ -39,6 +39,12 @@ FROM roles r CROSS JOIN menus m
 WHERE r.code = 'school_admin' AND r.school_id IS NULL
   AND m.code IN ('dashboard', 'users', 'roles');
 
+-- school_admin: profil sekolahnya sendiri (lihat + ubah; tambah/hapus sekolah hanya platform)
+INSERT INTO role_menus (role_id, menu_id, can_view, can_create, can_update, can_delete)
+SELECT r.id, m.id, true, false, true, false
+FROM roles r CROSS JOIN menus m
+WHERE r.code = 'school_admin' AND r.school_id IS NULL AND m.code = 'schools';
+
 -- guru dan siswa: dashboard saja (hanya lihat)
 INSERT INTO role_menus (role_id, menu_id, can_view, can_create, can_update, can_delete)
 SELECT r.id, m.id, true, false, false, false
