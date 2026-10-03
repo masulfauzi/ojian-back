@@ -32,6 +32,14 @@ type RegisterAdminInput struct {
 	Password string
 }
 
+// StudentAccountInput adalah data akun siswa yang dikelola modul student. Username = NISN.
+type StudentAccountInput struct {
+	Name     string
+	NISN     string
+	Email    string
+	Password string
+}
+
 // UpdateUserRequest dipakai oleh PUT sehingga field wajib selalu dikirim.
 type UpdateUserRequest struct {
 	SchoolID      *uuid.UUID  `json:"school_id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`

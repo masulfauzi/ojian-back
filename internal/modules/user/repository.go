@@ -46,6 +46,9 @@ type Repository interface {
 	// UpdatePassword mengganti hash password dan mematikan flag must_change_password.
 	UpdatePassword(ctx context.Context, id uuid.UUID, passwordHash string) error
 	TouchLastLogin(ctx context.Context, id uuid.UUID, at time.Time) error
+	// UpdateProfile memperbarui nama, username, dan email saja (role tidak berubah).
+	UpdateProfile(ctx context.Context, u *User) error
+	SetActive(ctx context.Context, id uuid.UUID, active bool) error
 	// Delete melakukan soft delete dan mencabut semua role user.
 	Delete(ctx context.Context, id uuid.UUID) error
 
@@ -180,6 +183,33 @@ func (r *gormRepository) UpdatePassword(ctx context.Context, id uuid.UUID, passw
 func (r *gormRepository) TouchLastLogin(ctx context.Context, id uuid.UUID, at time.Time) error {
 	// UpdateColumn agar updated_at dari GORM tidak ikut berubah (trigger DB tetap berjalan).
 	return r.conn(ctx).Model(&User{}).Where("id = ?", id).UpdateColumn("last_login_at", at).Error
+}
+
+func (r *gormRepository) UpdateProfile(ctx context.Context, u *User) error {
+	u.UpdatedAt = time.Now()
+	res := r.conn(ctx).Model(u).Select("name", "username", "email", "updated_at").Updates(u)
+	if errors.Is(res.Error, gorm.ErrDuplicatedKey) {
+		return ErrDuplicate
+	}
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+func (r *gormRepository) SetActive(ctx context.Context, id uuid.UUID, active bool) error {
+	res := r.conn(ctx).Model(&User{}).Where("id = ?", id).
+		Updates(map[string]any{"is_active": active, "updated_at": time.Now()})
+	if res.Error != nil {
+		return res.Error
+	}
+	if res.RowsAffected == 0 {
+		return ErrNotFound
+	}
+	return nil
 }
 
 func (r *gormRepository) Delete(ctx context.Context, id uuid.UUID) error {

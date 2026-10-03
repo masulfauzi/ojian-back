@@ -87,6 +87,17 @@ func (r *fakeRepo) UpdatePassword(context.Context, uuid.UUID, string) error { re
 
 func (r *fakeRepo) TouchLastLogin(context.Context, uuid.UUID, time.Time) error { return nil }
 
+func (r *fakeRepo) UpdateProfile(_ context.Context, u *User) error {
+	cur := r.users[u.ID]
+	cur.Name, cur.Username, cur.Email = u.Name, u.Username, u.Email
+	return nil
+}
+
+func (r *fakeRepo) SetActive(_ context.Context, id uuid.UUID, active bool) error {
+	r.users[id].IsActive = active
+	return nil
+}
+
 func (r *fakeRepo) Delete(_ context.Context, id uuid.UUID) error {
 	delete(r.users, id)
 	delete(r.roles, id)
@@ -381,4 +392,32 @@ func TestRegisterSchoolAdmin(t *testing.T) {
 		Name: "Admin Tanpa Email", Username: "admin.tanpa", Password: "rahasia123",
 	})
 	requireCode(t, err, apperror.CodeValidation)
+}
+
+func TestStudentAccountLifecycle(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+
+	id, err := f.svc.CreateStudentAccount(ctx, f.school, StudentAccountInput{Name: "Siti", NISN: "0012345678", Password: "rahasia123"})
+	require.NoError(t, err)
+	u := f.repo.users[id]
+	assert.Equal(t, "0012345678", u.Username)
+	assert.True(t, u.MustChangePassword)
+	assert.Equal(t, f.school, *u.SchoolID)
+	require.Len(t, f.repo.roles[id], 1)
+	assert.Equal(t, f.student.ID, f.repo.roles[id][0].RoleID)
+
+	_, err = f.svc.CreateStudentAccount(ctx, f.otherSchool, StudentAccountInput{Name: "Lain", NISN: "0012345678", Password: "rahasia123"})
+	requireCode(t, err, apperror.CodeConflict) // NISN unik global
+
+	require.NoError(t, f.svc.UpdateStudentAccount(ctx, id, StudentAccountInput{Name: "Siti A", NISN: "0012345679"}))
+	assert.Equal(t, "0012345679", f.repo.users[id].Username)
+	assert.Equal(t, "Siti A", f.repo.users[id].Name)
+
+	require.NoError(t, f.svc.SetAccountActive(ctx, id, false))
+	ok, _ := f.svc.HasRole(ctx, id, f.student.ID)
+	assert.False(t, ok, "akun nonaktif tidak punya role aktif")
+
+	require.NoError(t, f.svc.DeleteAccount(ctx, id))
+	assert.NotContains(t, f.repo.users, id)
 }

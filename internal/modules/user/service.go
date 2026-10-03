@@ -138,6 +138,94 @@ func (s *Service) RegisterSchoolAdmin(ctx context.Context, schoolID uuid.UUID, i
 	}, false)
 }
 
+// ---- akun siswa (dipanggil modul student lewat adapter; tanpa aturan aktor) ----
+
+// CreateStudentAccount membuat akun siswa: username = NISN, role student sebagai default, dan
+// wajib ganti password saat login pertama. Aturan validasi sama dengan Create.
+func (s *Service) CreateStudentAccount(ctx context.Context, schoolID uuid.UUID, in StudentAccountInput) (uuid.UUID, error) {
+	if err := s.ensureNISNFree(ctx, in.NISN, uuid.Nil); err != nil {
+		return uuid.Nil, err
+	}
+	role, err := s.roles.FindSystemRole(ctx, identity.RoleStudent)
+	if err != nil {
+		return uuid.Nil, apperror.Internal(err)
+	}
+	actor := identity.Identity{SchoolID: &schoolID, RoleCode: identity.RoleSchoolAdmin}
+	res, err := s.create(ctx, actor, CreateUserRequest{
+		SchoolID: &schoolID,
+		Name:     in.Name,
+		Username: in.NISN,
+		Email:    in.Email,
+		Password: in.Password,
+		RoleIDs:  []uuid.UUID{role.ID},
+	}, true)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	return res.ID, nil
+}
+
+// UpdateStudentAccount menyamakan nama, username (NISN), dan email akun siswa.
+func (s *Service) UpdateStudentAccount(ctx context.Context, userID uuid.UUID, in StudentAccountInput) error {
+	u, err := s.repo.FindByID(ctx, userID)
+	if err != nil {
+		return mapRepoError(err)
+	}
+	nisn := strings.TrimSpace(in.NISN)
+	if !nisnPattern.MatchString(nisn) {
+		return apperror.Validation([]apperror.FieldError{{Field: "nisn", Message: "harus 10 digit angka"}})
+	}
+	if !strings.EqualFold(nisn, u.Username) {
+		if err := s.ensureNISNFree(ctx, nisn, u.ID); err != nil {
+			return err
+		}
+	}
+	email := optional(NormalizeEmail(in.Email))
+	if email != nil && (u.Email == nil || *email != *u.Email) {
+		exists, err := s.repo.EmailExists(ctx, *email, u.ID)
+		if err != nil {
+			return apperror.Internal(err)
+		}
+		if exists {
+			return apperror.Conflict("Email sudah digunakan")
+		}
+	}
+	u.Name, u.Username, u.Email = strings.TrimSpace(in.Name), nisn, email
+	if err := s.repo.UpdateProfile(ctx, u); err != nil {
+		return mapRepoError(err)
+	}
+	return nil
+}
+
+// SetAccountActive mengaktifkan/menonaktifkan akun (dipakai saat status siswa berubah).
+func (s *Service) SetAccountActive(ctx context.Context, userID uuid.UUID, active bool) error {
+	if err := s.repo.SetActive(ctx, userID, active); err != nil {
+		return mapRepoError(err)
+	}
+	s.memberships.Delete(userID)
+	return nil
+}
+
+// DeleteAccount melakukan soft delete akun (dipakai saat siswa dihapus).
+func (s *Service) DeleteAccount(ctx context.Context, userID uuid.UUID) error {
+	if err := s.repo.Delete(ctx, userID); err != nil {
+		return mapRepoError(err)
+	}
+	s.memberships.Delete(userID)
+	return nil
+}
+
+func (s *Service) ensureNISNFree(ctx context.Context, nisn string, excludeID uuid.UUID) error {
+	exists, err := s.repo.UsernameExists(ctx, strings.TrimSpace(nisn), excludeID)
+	if err != nil {
+		return apperror.Internal(err)
+	}
+	if exists {
+		return apperror.Conflict("NISN " + strings.TrimSpace(nisn) + " sudah dipakai akun lain")
+	}
+	return nil
+}
+
 func (s *Service) create(ctx context.Context, actor identity.Identity, req CreateUserRequest, mustChangePassword bool) (*UserResponse, error) {
 	in := userInput{
 		SchoolID: req.SchoolID, Name: req.Name, Username: req.Username, Email: req.Email,
