@@ -11,6 +11,7 @@ import (
 
 	"github.com/go-playground/validator/v10"
 	"github.com/gofiber/fiber/v2"
+	"github.com/google/uuid"
 
 	"github.com/USERNAME/exam-api/internal/shared/apperror"
 )
@@ -117,4 +118,26 @@ func dateLayoutLabel(layout string) string {
 		return "YYYY-MM-DD"
 	}
 	return layout
+}
+
+// QueryUUID membaca query string berisi UUID (opsional). Nilai kosong menghasilkan nil.
+func QueryUUID(c *fiber.Ctx, key string) (*uuid.UUID, error) {
+	raw := c.Query(key)
+	if raw == "" {
+		return nil, nil
+	}
+	id, err := uuid.Parse(raw)
+	if err != nil {
+		return nil, apperror.Validation([]apperror.FieldError{{Field: key, Message: "harus berupa UUID yang valid"}})
+	}
+	return &id, nil
+}
+
+// ParamUUID membaca path parameter berisi UUID (wajib), atau 400 "ID tidak valid".
+func ParamUUID(c *fiber.Ctx, key string) (uuid.UUID, error) {
+	id, err := uuid.Parse(c.Params(key))
+	if err != nil {
+		return uuid.Nil, apperror.BadRequest("ID tidak valid")
+	}
+	return id, nil
 }
