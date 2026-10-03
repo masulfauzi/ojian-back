@@ -13,6 +13,7 @@ CREATE TABLE semesters (
     CONSTRAINT ux_semesters_year_term UNIQUE (academic_year_id, term),
     CONSTRAINT ux_semesters_id_year UNIQUE (id, academic_year_id),   -- target FK gabungan
     CONSTRAINT ux_semesters_id_school UNIQUE (id, school_id),        -- dipakai tabel lain (penugasan mengajar)
+    CONSTRAINT ux_semesters_scope UNIQUE (id, school_id, academic_year_id),   -- target FK jadwal ujian
     CONSTRAINT fk_semesters_year FOREIGN KEY (academic_year_id, school_id)
         REFERENCES academic_years (id, school_id) ON DELETE RESTRICT,
     -- tidak boleh ada dua semester beririsan dalam satu sekolah

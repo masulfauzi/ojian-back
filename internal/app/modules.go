@@ -9,6 +9,7 @@ import (
 	"github.com/USERNAME/exam-api/internal/modules/academic"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
 	"github.com/USERNAME/exam-api/internal/modules/classroom"
+	"github.com/USERNAME/exam-api/internal/modules/exam"
 	"github.com/USERNAME/exam-api/internal/modules/media"
 	"github.com/USERNAME/exam-api/internal/modules/menu"
 	"github.com/USERNAME/exam-api/internal/modules/question"
@@ -77,6 +78,9 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	questionService := question.NewService(question.NewRepository(db), subjectService, mediaService)
 	usage.questions = questionService
 
+	// Ujian: paket.
+	examService := exam.NewService(exam.NewRepository(db), examQuestions{questions: questionService}, subjectService, tx)
+
 	// Autentikasi (validasi role aktif per request) + otorisasi berbasis menu.
 	guard := middleware.NewGuard(tokens, activeRoleChecker{users: userService, access: access}, access)
 
@@ -92,6 +96,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		subject.New(subjectService, validate, guard),
 		media.New(mediaService, guard),
 		question.New(questionService, validate, guard),
+		exam.New(examService, validate, guard),
 	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)

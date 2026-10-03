@@ -12,6 +12,8 @@ CREATE TABLE schools (
     phone           varchar(30),
     email           varchar(255),
     logo_url        text,
+    -- zona waktu tampilan: Asia/Jakarta (WIB), Asia/Makassar (WITA), Asia/Jayapura (WIT)
+    timezone        varchar(40)  NOT NULL DEFAULT 'Asia/Jakarta',
     is_active       boolean      NOT NULL DEFAULT true,
     created_at      timestamptz  NOT NULL DEFAULT now(),
     updated_at      timestamptz  NOT NULL DEFAULT now(),

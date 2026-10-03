@@ -24,6 +24,7 @@ CREATE TABLE question_versions (
     ),
     CONSTRAINT ux_qv_question_version UNIQUE (question_id, version_no),
     CONSTRAINT ux_qv_id_question UNIQUE (id, question_id),     -- target FK penunjuk versi aktif
+    CONSTRAINT ux_qv_scope UNIQUE (id, question_id, school_id), -- target FK soal dalam paket ujian
     -- jenis soal versi harus sama dengan jenis soalnya (jenis tidak bisa diubah)
     CONSTRAINT fk_qv_question FOREIGN KEY (question_id, school_id, question_type)
         REFERENCES questions (id, school_id, type_code) ON DELETE RESTRICT,

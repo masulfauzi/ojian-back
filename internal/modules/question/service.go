@@ -407,6 +407,9 @@ func (s *Service) ExamCandidates(ctx context.Context, actor identity.Identity, s
 	out := make([]ExamCandidate, 0, len(rows))
 	for i := range rows {
 		r := &rows[i]
+		if r.CurrentVersionID == nil {
+			continue
+		}
 		_, supported := grader.Get(r.TypeCode)
 		out = append(out, ExamCandidate{
 			ID: r.ID, TypeCode: r.TypeCode, Status: r.Status, CurrentVersionID: *r.CurrentVersionID,

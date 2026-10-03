@@ -11,6 +11,7 @@ import (
 	"github.com/USERNAME/exam-api/internal/modules/academic"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
 	"github.com/USERNAME/exam-api/internal/modules/classroom"
+	"github.com/USERNAME/exam-api/internal/modules/exam"
 	"github.com/USERNAME/exam-api/internal/modules/question"
 	"github.com/USERNAME/exam-api/internal/modules/role"
 	"github.com/USERNAME/exam-api/internal/modules/school"
@@ -434,4 +435,22 @@ type mediaUsage struct {
 
 func (a *mediaUsage) MediaInUse(ctx context.Context, mediaID uuid.UUID) (bool, error) {
 	return a.questions.MediaInUse(ctx, mediaID)
+}
+
+// examQuestions menghubungkan exam.QuestionSource ke question.Service.
+type examQuestions struct {
+	questions *question.Service
+}
+
+func (a examQuestions) ExamCandidates(ctx context.Context, actor identity.Identity, schoolID uuid.UUID, ids []uuid.UUID) ([]exam.Candidate, error) {
+	items, err := a.questions.ExamCandidates(ctx, actor, schoolID, ids)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]exam.Candidate, 0, len(items))
+	for _, c := range items {
+		out = append(out, exam.Candidate{ID: c.ID, Status: c.Status, CurrentVersionID: c.CurrentVersionID,
+			DefaultPoints: c.DefaultPoints, Visible: c.Visible, Supported: c.Supported})
+	}
+	return out, nil
 }
