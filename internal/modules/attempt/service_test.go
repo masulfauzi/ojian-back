@@ -341,6 +341,13 @@ func TestStartTokenAndResume(t *testing.T) {
 	_, err = f.svc.Start(ctx, f.actor, sched, StartRequest{Token: f.token()}, "10.0.0.1", "ua")
 	assert.True(t, apperror.HasCode(err, apperror.CodeTooManyRequests), "dibatasi setelah 5 kali salah")
 
+	// Siswa lain dari IP yang sama (NAT laboratorium) tidak ikut terblokir.
+	school := *f.actor.SchoolID
+	other := identity.Identity{UserID: uuid.New(), SchoolID: &school, RoleCode: identity.RoleStudent}
+	f.svc.students = fakeStudents{f.actor.UserID: f.student, other.UserID: {ID: uuid.New(), SchoolID: school}}
+	_, err = f.svc.Start(ctx, other, sched, StartRequest{Token: "AAAAAA"}, "10.0.0.1", "ua")
+	assert.True(t, apperror.HasCode(err, apperror.CodeValidation), "IP sama tidak langsung diblokir")
+
 	f.svc.limiter = newLimiter()
 	view, err := f.svc.Start(ctx, f.actor, sched, StartRequest{Token: f.token()}, "10.0.0.1", "ua")
 	require.NoError(t, err)

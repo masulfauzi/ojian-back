@@ -17,6 +17,19 @@ var (
 	ErrActiveExists = errors.New("pengerjaan aktif sudah ada")
 )
 
+// idRow menampung satu kolom id; GORM tidak dapat memindai kolom tunggal langsung ke uuid.UUID.
+type idRow struct {
+	ID uuid.UUID
+}
+
+func ids(rows []idRow) []uuid.UUID {
+	out := make([]uuid.UUID, len(rows))
+	for i, r := range rows {
+		out[i] = r.ID
+	}
+	return out
+}
+
 type QueueFilter struct {
 	SchoolID       uuid.UUID
 	ScheduleID     *uuid.UUID
@@ -139,7 +152,7 @@ func (r *gormRepository) ActiveAttempt(ctx context.Context, scheduleID, studentI
 }
 
 func (r *gormRepository) Start(ctx context.Context, scheduleID, studentID uuid.UUID, ip, userAgent *string) (*Attempt, error) {
-	var id uuid.UUID
+	var row idRow
 	res := r.conn(ctx).Raw(`
 		INSERT INTO exam_attempts
 		    (school_id, schedule_id, student_id, attempt_no, started_at, deadline_at, max_score, ip_address, user_agent)
@@ -164,7 +177,7 @@ func (r *gormRepository) Start(ctx context.Context, scheduleID, studentID uuid.U
 		  AND (SELECT count(*) FROM exam_attempts a
 		       WHERE a.schedule_id = es.id AND a.student_id = p.student_id AND a.status <> 'voided')
 		      < es.max_attempts + p.extra_attempts
-		RETURNING id`, ip, userAgent, studentID, scheduleID).Scan(&id)
+		RETURNING id`, ip, userAgent, studentID, scheduleID).Scan(&row)
 	if errors.Is(res.Error, gorm.ErrDuplicatedKey) {
 		return nil, ErrActiveExists
 	}
@@ -174,7 +187,7 @@ func (r *gormRepository) Start(ctx context.Context, scheduleID, studentID uuid.U
 	if res.RowsAffected == 0 {
 		return nil, ErrNotFound
 	}
-	return r.Find(ctx, id)
+	return r.Find(ctx, row.ID)
 }
 
 func (r *gormRepository) CreateAnswers(ctx context.Context, attemptID, examID uuid.UUID, shuffle bool) error {
@@ -259,7 +272,7 @@ func (r *gormRepository) Submit(ctx context.Context, id uuid.UUID, reason string
 }
 
 func (r *gormRepository) SweepTimeouts(ctx context.Context, tolerance time.Duration, limit int) ([]uuid.UUID, error) {
-	ids := []uuid.UUID{}
+	rows := []idRow{}
 	err := r.conn(ctx).Raw(`
 		UPDATE exam_attempts SET status = 'submitted', submitted_at = deadline_at, submit_reason = 'timeout'
 		WHERE id IN (
@@ -269,16 +282,16 @@ func (r *gormRepository) SweepTimeouts(ctx context.Context, tolerance time.Durat
 		    LIMIT ?
 		    FOR UPDATE SKIP LOCKED
 		)
-		RETURNING id`, int(tolerance.Seconds()), limit).Scan(&ids).Error
-	return ids, err
+		RETURNING id`, int(tolerance.Seconds()), limit).Scan(&rows).Error
+	return ids(rows), err
 }
 
 func (r *gormRepository) PendingGrading(ctx context.Context, olderThan time.Duration, limit int) ([]uuid.UUID, error) {
-	ids := []uuid.UUID{}
-	err := r.conn(ctx).Model(&Attempt{}).
+	rows := []idRow{}
+	err := r.conn(ctx).Model(&Attempt{}).Select("id").
 		Where("status = ? AND grading_status = ? AND submitted_at < ?", StatusSubmitted, GradingPending, time.Now().Add(-olderThan)).
-		Order("submitted_at").Limit(limit).Pluck("id", &ids).Error
-	return ids, err
+		Order("submitted_at").Limit(limit).Scan(&rows).Error
+	return ids(rows), err
 }
 
 func (r *gormRepository) SaveGrades(ctx context.Context, attemptID uuid.UUID, updates []GradeUpdate) error {
@@ -399,12 +412,12 @@ func (r *gormRepository) SetManualScore(ctx context.Context, attemptID, examQues
 }
 
 func (r *gormRepository) RegradeTargets(ctx context.Context, examQuestionID uuid.UUID) ([]uuid.UUID, error) {
-	ids := []uuid.UUID{}
-	err := r.conn(ctx).Table("answers a").
+	rows := []idRow{}
+	err := r.conn(ctx).Table("answers a").Select("a.attempt_id AS id").
 		Joins("JOIN exam_attempts att ON att.id = a.attempt_id").
 		Where("a.exam_question_id = ? AND att.status = ?", examQuestionID, StatusSubmitted).
-		Pluck("a.attempt_id", &ids).Error
-	return ids, err
+		Scan(&rows).Error
+	return ids(rows), err
 }
 
 func (r *gormRepository) OptionDistribution(ctx context.Context, examQuestionID uuid.UUID, multiple bool) ([]OptionCount, error) {

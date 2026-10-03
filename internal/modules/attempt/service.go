@@ -128,14 +128,17 @@ type Service struct {
 	grader    Grader
 	tx        Transactor
 	queue     Queue
+	// limiter: token salah per siswa per jadwal (5/menit). ipLimiter lebih longgar karena satu
+	// laboratorium sekolah biasanya keluar lewat satu IP (NAT).
 	limiter   *ratelimit.Limiter
+	ipLimiter *ratelimit.Limiter
 	now       func() time.Time
 }
 
 func NewService(repo Repository, students StudentResolver, schedules Schedules, exams Exams, bank QuestionBank,
 	grader Grader, tx Transactor) *Service {
 	return &Service{repo: repo, students: students, schedules: schedules, exams: exams, bank: bank, grader: grader,
-		tx: tx, limiter: ratelimit.New(5, time.Minute), now: time.Now}
+		tx: tx, limiter: ratelimit.New(5, time.Minute), ipLimiter: ratelimit.New(100, time.Minute), now: time.Now}
 }
 
 // ---- siswa ----
@@ -250,21 +253,17 @@ func (s *Service) Start(ctx context.Context, actor identity.Identity, scheduleID
 // checkToken memverifikasi token dengan pembatas percobaan salah per siswa per jadwal dan per IP.
 // Token tidak pernah dicatat di log.
 func (s *Service) checkToken(info *ScheduleInfo, studentID uuid.UUID, ip, token string, now time.Time) error {
-	keys := []string{"s:" + info.ID.String() + ":" + studentID.String()}
-	if ip != "" {
-		keys = append(keys, "ip:"+ip)
-	}
-	for _, k := range keys {
-		if s.limiter.Exceeded(k) {
-			return apperror.TooManyRequests("Terlalu banyak percobaan token salah; coba lagi dalam satu menit")
-		}
+	key := info.ID.String() + ":" + studentID.String()
+	if s.limiter.Exceeded(key) || (ip != "" && s.ipLimiter.Exceeded(ip)) {
+		return apperror.TooManyRequests("Terlalu banyak percobaan token salah; coba lagi dalam satu menit")
 	}
 	if strings.TrimSpace(token) == "" {
 		return apperror.Validation([]apperror.FieldError{{Field: "token", Message: "token wajib diisi"}})
 	}
 	if !examtoken.Verify(info.TokenSecret, int(info.TokenLength), rotate(info.TokenRotateMinutes), token, now) {
-		for _, k := range keys {
-			s.limiter.Hit(k)
+		s.limiter.Hit(key)
+		if ip != "" {
+			s.ipLimiter.Hit(ip)
 		}
 		return apperror.Validation([]apperror.FieldError{{Field: "token", Message: "token salah"}})
 	}
