@@ -11,10 +11,12 @@ import (
 	"github.com/USERNAME/exam-api/internal/database"
 	"github.com/USERNAME/exam-api/internal/modules/academic"
 	"github.com/USERNAME/exam-api/internal/modules/attempt"
+	"github.com/USERNAME/exam-api/internal/modules/attendance"
 	holidaycal "github.com/USERNAME/exam-api/internal/modules/calendar"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
 	"github.com/USERNAME/exam-api/internal/modules/classroom"
 	"github.com/USERNAME/exam-api/internal/modules/exam"
+	"github.com/USERNAME/exam-api/internal/modules/leave"
 	"github.com/USERNAME/exam-api/internal/modules/media"
 	"github.com/USERNAME/exam-api/internal/modules/menu"
 	"github.com/USERNAME/exam-api/internal/modules/question"
@@ -26,6 +28,7 @@ import (
 	"github.com/USERNAME/exam-api/internal/modules/user"
 	"github.com/USERNAME/exam-api/internal/shared/clock"
 	"github.com/USERNAME/exam-api/internal/shared/middleware"
+	"github.com/USERNAME/exam-api/internal/shared/scheduler"
 	"github.com/USERNAME/exam-api/internal/shared/validator"
 	"github.com/USERNAME/exam-api/internal/storage"
 )
@@ -114,6 +117,33 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	// Autentikasi (validasi role aktif per request) + otorisasi berbasis menu.
 	guard := middleware.NewGuard(tokens, activeRoleChecker{users: userService, access: access}, access)
 
+	// Presensi dan izin.
+	perms := permissionAdapter{guard: guard}
+	attendanceService := attendance.NewService(attendance.NewRepository(db), attendanceMedia{media: mediaService}, perms, tx, clk)
+	leaveService := leave.NewService(leave.NewRepository(db), leaveEffects{attendance: attendanceService},
+		leaveProofs{media: mediaService}, perms, tx, clk)
+
+	jobs := []Background{worker}
+	if cfg.Jobs.Enabled {
+		jobs = append(jobs, scheduler.New(logger,
+			scheduler.Job{Name: "attendance:close_days", Interval: cfg.Jobs.CloseDaysInterval, Run: func(ctx context.Context) error {
+				days, absents, err := attendanceService.CloseDays(ctx)
+				if days > 0 {
+					logger.Info("hari presensi ditutup", slog.Int("hari", days), slog.Int("alpa", absents))
+				}
+				return err
+			}},
+			scheduler.Job{Name: "media:cleanup_expired", Interval: cfg.Jobs.CleanupInterval, Run: func(ctx context.Context) error {
+				_, err := mediaService.CleanupExpired(ctx)
+				return err
+			}},
+			scheduler.Job{Name: "media:cleanup_orphans", Interval: cfg.Jobs.CleanupInterval, Run: func(ctx context.Context) error {
+				_, err := mediaService.CleanupOrphans(ctx)
+				return err
+			}},
+		))
+	}
+
 	modules := []Module{
 		auth.New(authService, validate, guard),
 		school.New(schoolService, validate, guard),
@@ -130,9 +160,12 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		schedule.New(scheduleService, validate, guard),
 		attempt.New(attemptService, validate, guard),
 		holidaycal.New(holidaycal.NewService(holidaycal.NewRepository(db)), validate, guard),
+		attendance.New(attendanceService, validate, guard, attendance.Options{
+			MaxSelfieBytes: cfg.Attendance.MaxSelfieBytes, CheckinPerMinute: cfg.Attendance.CheckinPerMinute}),
+		leave.New(leaveService, validate, guard),
 	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)
 	}
-	return []Background{worker}
+	return jobs
 }

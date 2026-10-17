@@ -11,9 +11,12 @@ import (
 	"github.com/USERNAME/exam-api/internal/database"
 	"github.com/USERNAME/exam-api/internal/modules/academic"
 	"github.com/USERNAME/exam-api/internal/modules/attempt"
+	"github.com/USERNAME/exam-api/internal/modules/attendance"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
 	"github.com/USERNAME/exam-api/internal/modules/classroom"
 	"github.com/USERNAME/exam-api/internal/modules/exam"
+	"github.com/USERNAME/exam-api/internal/modules/leave"
+	"github.com/USERNAME/exam-api/internal/modules/media"
 	"github.com/USERNAME/exam-api/internal/modules/question"
 	"github.com/USERNAME/exam-api/internal/modules/question/grader"
 	"github.com/USERNAME/exam-api/internal/modules/role"
@@ -22,7 +25,9 @@ import (
 	"github.com/USERNAME/exam-api/internal/modules/student"
 	"github.com/USERNAME/exam-api/internal/modules/user"
 	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/USERNAME/exam-api/internal/shared/date"
 	"github.com/USERNAME/exam-api/internal/shared/identity"
+	"github.com/USERNAME/exam-api/internal/shared/middleware"
 )
 
 // Adapter di file ini memenuhi interface kecil yang didefinisikan tiap modul, sehingga modul
@@ -613,4 +618,79 @@ func (attemptGrader) Grade(typeCode string, content, key, scoring, answer json.R
 		return nil, err
 	}
 	return &attempt.GradeResult{Ratio: res.Ratio, Detail: res.Detail, NeedsReview: res.NeedsReview, Manual: res.Manual}, nil
+}
+
+// ---- presensi ----
+
+// permissionAdapter memenuhi attendance.PermissionChecker dan leave.PermissionChecker.
+type permissionAdapter struct {
+	guard *middleware.Guard
+}
+
+func (a permissionAdapter) HasPermission(ctx context.Context, roleID uuid.UUID, menuCode, action string) (bool, error) {
+	return a.guard.HasPermission(ctx, roleID, menuCode, middleware.Action(action))
+}
+
+// attendanceMedia memenuhi attendance.SelfieStore memakai media.Service.
+type attendanceMedia struct {
+	media *media.Service
+}
+
+func (a attendanceMedia) StoreSelfie(ctx context.Context, in attendance.SelfieInput) (uuid.UUID, error) {
+	return a.media.StoreSelfie(ctx, media.SelfieInput{SchoolID: in.SchoolID, StudentID: in.StudentID,
+		UploadedBy: in.UploadedBy, Date: in.Date, Data: in.Data, Size: in.Size, ExpiresAt: in.ExpiresAt})
+}
+
+func (a attendanceMedia) SignedURL(ctx context.Context, schoolID, mediaID uuid.UUID) (string, time.Time, error) {
+	return a.media.SignedURL(ctx, schoolID, mediaID)
+}
+
+// leaveProofs memenuhi leave.ProofStore memakai media.Service.
+type leaveProofs struct {
+	media *media.Service
+}
+
+func (a leaveProofs) LeaveProofs(ctx context.Context, schoolID, uploader uuid.UUID, ids []uuid.UUID) ([]uuid.UUID, error) {
+	items, err := a.media.LeaveProofs(ctx, schoolID, uploader, ids)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]uuid.UUID, len(items))
+	for i, p := range items {
+		out[i] = p.ID
+	}
+	return out, nil
+}
+
+func (a leaveProofs) SignedURL(ctx context.Context, schoolID, mediaID uuid.UUID) (string, time.Time, error) {
+	return a.media.SignedURL(ctx, schoolID, mediaID)
+}
+
+// leaveEffects memenuhi leave.AttendanceEffects memakai attendance.Service. Penulisan ke tabel
+// presensi hanya lewat modul attendance; transaksi berasal dari leave.Service (Transactor).
+type leaveEffects struct {
+	attendance *attendance.Service
+}
+
+func (a leaveEffects) Rules(ctx context.Context, schoolID uuid.UUID) (*leave.Rules, date.Date, error) {
+	r, today, err := a.attendance.LeaveRules(ctx, schoolID)
+	if err != nil {
+		return nil, date.Date{}, err
+	}
+	return &leave.Rules{ProofRequired: r.ProofRequired, MaxDays: r.MaxDays, BackdateDays: r.BackdateDays,
+		Timezone: r.Timezone}, today, nil
+}
+
+func (a leaveEffects) CountSchoolDays(ctx context.Context, schoolID uuid.UUID, from, to date.Date) (int, error) {
+	return a.attendance.CountSchoolDays(ctx, schoolID, from, to)
+}
+
+func (a leaveEffects) ApplyLeave(ctx context.Context, in leave.Effect) (int, error) {
+	return a.attendance.ApplyLeave(ctx, attendance.ApplyLeaveInput{SchoolID: in.SchoolID, LeaveID: in.LeaveID,
+		StudentID: in.StudentID, LeaveType: in.LeaveType, StartDate: in.StartDate, EndDate: in.EndDate, ActorID: in.ActorID})
+}
+
+func (a leaveEffects) RevokeLeave(ctx context.Context, in leave.Effect) (int, error) {
+	return a.attendance.RevokeLeave(ctx, attendance.RevokeLeaveInput{SchoolID: in.SchoolID, LeaveID: in.LeaveID,
+		StudentID: in.StudentID, ActorID: in.ActorID, Reason: in.Reason})
 }
