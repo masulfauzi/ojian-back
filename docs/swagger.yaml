@@ -667,6 +667,512 @@ definitions:
     required:
     - reason
     type: object
+  internal_modules_attendance.CheckInResponse:
+    properties:
+      already_checked_in:
+        example: false
+        type: boolean
+      checked_in_at:
+        example: "2026-10-19T07:12:03+07:00"
+        type: string
+      date:
+        example: "2026-10-19"
+        type: string
+      late_minutes:
+        example: 12
+        type: integer
+      status:
+        example: late
+        type: string
+      within_geofence:
+        example: true
+        type: boolean
+    type: object
+  internal_modules_attendance.ClassReportItem:
+    properties:
+      absent:
+        example: 1
+        type: integer
+      attendance_percent:
+        example: 80
+        type: number
+      excused:
+        example: 1
+        type: integer
+      late:
+        example: 2
+        type: integer
+      name:
+        example: Siti Aminah
+        type: string
+      nis:
+        example: "2026001"
+        type: string
+      present:
+        example: 10
+        type: integer
+      school_days:
+        example: 15
+        type: integer
+      sick:
+        example: 1
+        type: integer
+      student_id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_attendance.ClassReportResponse:
+    properties:
+      class_id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      class_name:
+        example: X-1
+        type: string
+      month:
+        example: 2026-10
+        type: string
+      students:
+        items:
+          $ref: '#/definitions/internal_modules_attendance.ClassReportItem'
+        type: array
+    type: object
+  internal_modules_attendance.ClassSummary:
+    properties:
+      absent:
+        example: 0
+        type: integer
+      class_id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      class_name:
+        example: X-1
+        type: string
+      excused:
+        example: 1
+        type: integer
+      late:
+        example: 3
+        type: integer
+      not_yet:
+        example: 2
+        type: integer
+      present:
+        example: 25
+        type: integer
+      sick:
+        example: 1
+        type: integer
+      total:
+        example: 32
+        type: integer
+    type: object
+  internal_modules_attendance.CorrectionRequest:
+    properties:
+      late_minutes:
+        description: LateMinutes wajib (minimal 1) bila status late.
+        example: 15
+        maximum: 1440
+        minimum: 1
+        type: integer
+      note:
+        example: Ponsel rusak, presensi dicatat manual
+        maxLength: 1000
+        type: string
+      reason:
+        example: Konfirmasi wali kelas
+        maxLength: 1000
+        minLength: 3
+        type: string
+      status:
+        enum:
+        - present
+        - late
+        - excused
+        - sick
+        - absent
+        example: late
+        type: string
+    required:
+    - reason
+    - status
+    type: object
+  internal_modules_attendance.DailyItem:
+    properties:
+      checked_in_at:
+        example: "2026-10-19T06:41:10+07:00"
+        type: string
+      class_id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      class_name:
+        example: X-1
+        type: string
+      has_selfie:
+        example: true
+        type: boolean
+      late_minutes:
+        example: 0
+        type: integer
+      name:
+        example: Siti Aminah
+        type: string
+      nis:
+        example: "2026001"
+        type: string
+      source:
+        example: selfie
+        type: string
+      status:
+        example: present
+        type: string
+      student_id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      within_geofence:
+        example: true
+        type: boolean
+    type: object
+  internal_modules_attendance.DeleteRequest:
+    properties:
+      reason:
+        example: Salah input
+        maxLength: 1000
+        minLength: 3
+        type: string
+    required:
+    - reason
+    type: object
+  internal_modules_attendance.LeaveView:
+    properties:
+      end_date:
+        example: "2026-10-21"
+        type: string
+      id:
+        example: 4c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      leave_type:
+        example: sick
+        type: string
+      start_date:
+        example: "2026-10-19"
+        type: string
+    type: object
+  internal_modules_attendance.MonthlyDay:
+    properties:
+      checked_in_at:
+        example: "2026-10-01T06:41:10+07:00"
+        type: string
+      date:
+        example: "2026-10-01"
+        type: string
+      late_minutes:
+        example: 10
+        type: integer
+      source:
+        example: selfie
+        type: string
+      status:
+        description: 'Status null: hari ini dan belum presensi.'
+        example: present
+        type: string
+    type: object
+  internal_modules_attendance.MonthlyResponse:
+    properties:
+      days:
+        items:
+          $ref: '#/definitions/internal_modules_attendance.MonthlyDay'
+        type: array
+      month:
+        example: 2026-10
+        type: string
+      student:
+        $ref: '#/definitions/internal_modules_attendance.StudentView'
+      summary:
+        $ref: '#/definitions/internal_modules_attendance.MonthlySummary'
+    type: object
+  internal_modules_attendance.MonthlySummary:
+    properties:
+      absent:
+        example: 1
+        type: integer
+      attendance_percent:
+        example: 80
+        type: number
+      excused:
+        example: 1
+        type: integer
+      late:
+        example: 2
+        type: integer
+      present:
+        example: 10
+        type: integer
+      school_days:
+        example: 15
+        type: integer
+      sick:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_attendance.RecordView:
+    properties:
+      checked_in_at:
+        example: "2026-10-19T07:12:03+07:00"
+        type: string
+      date:
+        example: "2026-10-19"
+        type: string
+      late_minutes:
+        example: 12
+        type: integer
+      source:
+        example: selfie
+        type: string
+      status:
+        example: late
+        type: string
+      within_geofence:
+        example: true
+        type: boolean
+    type: object
+  internal_modules_attendance.SettingsRequest:
+    properties:
+      closes_at:
+        example: "09:00"
+        type: string
+      geofence_mode:
+        enum:
+        - "off"
+        - flag
+        - enforce
+        example: enforce
+        type: string
+      geofence_radius_m:
+        example: 150
+        maximum: 5000
+        minimum: 10
+        type: integer
+      latitude:
+        example: -6.2
+        maximum: 90
+        minimum: -90
+        type: number
+      leave_backdate_days:
+        example: 3
+        maximum: 30
+        minimum: 0
+        type: integer
+      leave_max_days:
+        example: 14
+        maximum: 90
+        minimum: 1
+        type: integer
+      leave_proof_required:
+        example: true
+        type: boolean
+      longitude:
+        example: 106.816666
+        maximum: 180
+        minimum: -180
+        type: number
+      max_gps_accuracy_m:
+        example: 100
+        maximum: 1000
+        minimum: 10
+        type: integer
+      on_time_until:
+        example: "07:00"
+        type: string
+      opens_at:
+        example: "05:30"
+        type: string
+      require_selfie:
+        example: true
+        type: boolean
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      selfie_retention_days:
+        example: 30
+        maximum: 365
+        minimum: 7
+        type: integer
+      work_days:
+        example:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        items:
+          type: integer
+        maxItems: 7
+        minItems: 1
+        type: array
+    required:
+    - closes_at
+    - geofence_mode
+    - leave_backdate_days
+    - leave_max_days
+    - max_gps_accuracy_m
+    - on_time_until
+    - opens_at
+    - selfie_retention_days
+    - work_days
+    type: object
+  internal_modules_attendance.SettingsResponse:
+    properties:
+      closes_at:
+        example: "09:00"
+        type: string
+      geofence_mode:
+        example: "off"
+        type: string
+      geofence_radius_m:
+        example: 150
+        type: integer
+      latitude:
+        example: -6.2
+        type: number
+      leave_backdate_days:
+        example: 3
+        type: integer
+      leave_max_days:
+        example: 14
+        type: integer
+      leave_proof_required:
+        example: true
+        type: boolean
+      longitude:
+        example: 106.816666
+        type: number
+      max_gps_accuracy_m:
+        example: 100
+        type: integer
+      on_time_until:
+        example: "07:00"
+        type: string
+      opens_at:
+        example: "05:30"
+        type: string
+      require_selfie:
+        example: true
+        type: boolean
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      selfie_retention_days:
+        example: 30
+        type: integer
+      timezone:
+        example: Asia/Jakarta
+        type: string
+      updated_at:
+        example: "2026-10-01T08:00:00+07:00"
+        type: string
+      work_days:
+        example:
+        - 1
+        - 2
+        - 3
+        - 4
+        - 5
+        items:
+          type: integer
+        type: array
+    type: object
+  internal_modules_attendance.SignedURLResponse:
+    properties:
+      expires_at:
+        example: "2026-10-19T07:20:00Z"
+        type: string
+      url:
+        example: http://localhost:9000/exam-media/selfie/...&X-Amz-Signature=...
+        type: string
+    type: object
+  internal_modules_attendance.StudentView:
+    properties:
+      class_name:
+        example: X-1
+        type: string
+      id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Siti Aminah
+        type: string
+      nis:
+        example: "2026001"
+        type: string
+    type: object
+  internal_modules_attendance.SummaryResponse:
+    properties:
+      classes:
+        items:
+          $ref: '#/definitions/internal_modules_attendance.ClassSummary'
+        type: array
+      date:
+        example: "2026-10-19"
+        type: string
+      is_school_day:
+        example: true
+        type: boolean
+    type: object
+  internal_modules_attendance.TodayResponse:
+    properties:
+      date:
+        example: "2026-10-19"
+        type: string
+      geofence_mode:
+        example: enforce
+        type: string
+      is_school_day:
+        example: true
+        type: boolean
+      leave:
+        $ref: '#/definitions/internal_modules_attendance.LeaveView'
+      record:
+        $ref: '#/definitions/internal_modules_attendance.RecordView'
+      require_selfie:
+        example: true
+        type: boolean
+      server_time:
+        example: "2026-10-19T06:45:00+07:00"
+        type: string
+      state:
+        example: open
+        type: string
+      window:
+        $ref: '#/definitions/internal_modules_attendance.WindowView'
+    type: object
+  internal_modules_attendance.UnassignedItem:
+    properties:
+      name:
+        example: Siti Aminah
+        type: string
+      nis:
+        example: "2026001"
+        type: string
+      nisn:
+        example: "0012345678"
+        type: string
+      student_id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_attendance.WindowView:
+    properties:
+      closes_at:
+        example: "09:00"
+        type: string
+      on_time_until:
+        example: "07:00"
+        type: string
+      opens_at:
+        example: "05:30"
+        type: string
+    type: object
   internal_modules_auth.AuthResponse:
     properties:
       access_token:
@@ -945,6 +1451,59 @@ definitions:
         $ref: '#/definitions/internal_modules_auth.SchoolBrief'
       username:
         example: budi
+        type: string
+    type: object
+  internal_modules_calendar.HolidayRequest:
+    properties:
+      end_date:
+        example: "2026-09-04"
+        type: string
+      name:
+        example: Libur Maulid Nabi
+        maxLength: 150
+        minLength: 2
+        type: string
+      school_id:
+        description: SchoolID wajib untuk pengguna platform saat melihat; membuat
+          hanya oleh pengguna sekolah.
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      start_date:
+        example: "2026-09-04"
+        type: string
+    required:
+    - end_date
+    - name
+    - start_date
+    type: object
+  internal_modules_calendar.HolidayResponse:
+    properties:
+      created_at:
+        example: "2026-08-01T08:00:00Z"
+        type: string
+      created_by:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      days:
+        example: 1
+        type: integer
+      end_date:
+        example: "2026-09-04"
+        type: string
+      id:
+        example: 7d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Libur Maulid Nabi
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      start_date:
+        example: "2026-09-04"
+        type: string
+      updated_at:
+        example: "2026-08-01T08:00:00Z"
         type: string
     type: object
   internal_modules_classroom.ClassMapping:
@@ -1333,6 +1892,142 @@ definitions:
           $ref: '#/definitions/internal_modules_exam.QuestionItem'
         maxItems: 300
         type: array
+    type: object
+  internal_modules_leave.CreateRequest:
+    properties:
+      end_date:
+        example: "2026-10-22"
+        type: string
+      leave_type:
+        enum:
+        - permission
+        - sick
+        example: sick
+        type: string
+      media_ids:
+        example:
+        - 00000000-0000-0000-0000-000000000001
+        items:
+          type: string
+        maxItems: 3
+        type: array
+      reason:
+        example: Demam, sesuai surat dokter terlampir.
+        maxLength: 1000
+        type: string
+      start_date:
+        example: "2026-10-20"
+        type: string
+    required:
+    - end_date
+    - leave_type
+    - reason
+    - start_date
+    type: object
+  internal_modules_leave.DecisionRequest:
+    properties:
+      note:
+        example: Surat dokter sesuai
+        maxLength: 1000
+        type: string
+    type: object
+  internal_modules_leave.FileURLResponse:
+    properties:
+      expires_at:
+        example: "2026-10-20T07:35:00Z"
+        type: string
+      url:
+        example: http://localhost:9000/exam-media/...&X-Amz-Signature=...
+        type: string
+    type: object
+  internal_modules_leave.FileView:
+    properties:
+      media_id:
+        example: 00000000-0000-0000-0000-000000000001
+        type: string
+      mime_type:
+        example: application/pdf
+        type: string
+      original_name:
+        example: surat-dokter.pdf
+        type: string
+      size_bytes:
+        example: 204800
+        type: integer
+    type: object
+  internal_modules_leave.LeaveResponse:
+    properties:
+      applied_days:
+        description: 'AppliedDays: jumlah hari presensi yang diwujudkan (hanya pada
+          respons persetujuan).'
+        example: 3
+        type: integer
+      cancel_note:
+        example: Salah tanggal
+        type: string
+      cancelled_at:
+        example: "2026-10-20T07:30:00+07:00"
+        type: string
+      cancelled_by:
+        example: Siti Aminah
+        type: string
+      days:
+        example: 3
+        type: integer
+      decided_at:
+        example: "2026-10-20T07:30:00+07:00"
+        type: string
+      decided_by:
+        example: Bu Ani (Admin Presensi)
+        type: string
+      decision_note:
+        example: Surat dokter sesuai
+        type: string
+      end_date:
+        example: "2026-10-22"
+        type: string
+      file_count:
+        example: 1
+        type: integer
+      files:
+        items:
+          $ref: '#/definitions/internal_modules_leave.FileView'
+        type: array
+      id:
+        example: 4c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      leave_type:
+        example: sick
+        type: string
+      reason:
+        example: Demam, sesuai surat dokter terlampir.
+        type: string
+      start_date:
+        example: "2026-10-20"
+        type: string
+      status:
+        example: pending
+        type: string
+      student:
+        $ref: '#/definitions/internal_modules_leave.StudentView'
+      submitted_at:
+        example: "2026-10-19T19:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_leave.StudentView:
+    properties:
+      class_name:
+        example: X-1
+        type: string
+      id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Siti Aminah
+        type: string
+      nis:
+        example: "2026001"
+        type: string
     type: object
   internal_modules_media.MediaResponse:
     properties:
@@ -3975,6 +4670,653 @@ paths:
       summary: Batalkan pengerjaan
       tags:
       - Pengawasan Ujian
+  /attendance/check-in:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 'Sekali per hari sekolah, status hadir/terlambat ditentukan jam
+        server menurut zona waktu sekolah. Selfie diproses ulang (EXIF dibuang, diperkecil).
+        Lokasi wajib bila geofence aktif. Mengulang setelah berhasil mengembalikan
+        data yang ada dengan already_checked_in = true. Kode error: NOT_SCHOOL_DAY,
+        NO_CLASS, ATTENDANCE_NOT_OPEN, ATTENDANCE_CLOSED, LOCATION_REQUIRED, LOCATION_INACCURATE,
+        OUTSIDE_GEOFENCE, SELFIE_REQUIRED, SELFIE_DUPLICATE, INVALID_IMAGE (422);
+        FILE_TOO_LARGE (413); UNSUPPORTED_FILE_TYPE (415); RATE_LIMITED (429). Izin:
+        my_attendance.create.'
+      parameters:
+      - description: Foto selfie (JPEG/PNG/WebP), wajib bila require_selfie
+        in: formData
+        name: selfie
+        type: file
+      - description: Lintang
+        in: formData
+        name: latitude
+        type: number
+      - description: Bujur
+        in: formData
+        name: longitude
+        type: number
+      - description: Akurasi GPS (meter)
+        in: formData
+        name: accuracy
+        type: number
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attendance.CheckInResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "415":
+          description: Unsupported Media Type
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Presensi selfie
+      tags:
+      - Presensi Siswa
+  /attendance/me/monthly:
+    get:
+      description: 'Setiap hari sekolah pada bulan itu (status null = hari ini dan
+        belum presensi; hari lalu tanpa data dihitung alpa) beserta ringkasan dan
+        persentase kehadiran. Izin: my_attendance.view.'
+      parameters:
+      - description: 'YYYY-MM (bawaan: bulan berjalan)'
+        in: query
+        name: month
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attendance.MonthlyResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Rekap presensi bulanan saya
+      tags:
+      - Presensi Siswa
+  /attendance/records:
+    get:
+      description: 'Seluruh siswa berkelas pada tanggal itu (status null = belum presensi).
+        Izin: attendance_records.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'YYYY-MM-DD (bawaan: hari ini)'
+        in: query
+        name: date
+        type: string
+      - description: Filter kelas
+        in: query
+        name: class_id
+        type: string
+      - description: present | late | excused | sick | absent | none
+        in: query
+        name: status
+        type: string
+      - description: Cari nama atau NIS
+        in: query
+        name: search
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_attendance.DailyItem'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Data presensi harian
+      tags:
+      - Admin Presensi
+  /attendance/records/{studentId}/{date}:
+    delete:
+      consumes:
+      - application/json
+      description: 'Hari yang sudah ditutup: baris diganti alpa (sistem). Hari yang
+        belum ditutup: baris dihapus. reason wajib. Izin: attendance_records.delete.'
+      parameters:
+      - description: Student ID (UUID)
+        in: path
+        name: studentId
+        required: true
+        type: string
+      - description: Tanggal (YYYY-MM-DD)
+        in: path
+        name: date
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Alasan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_attendance.DeleteRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus presensi
+      tags:
+      - Admin Presensi
+    put:
+      consumes:
+      - application/json
+      description: 'Hanya hari sekolah sampai hari ini. reason wajib, source = admin,
+        late_minutes wajib bila late. Dicatat di riwayat. Menambah baris baru juga
+        butuh attendance_records.create. Izin: attendance_records.update.'
+      parameters:
+      - description: Student ID (UUID)
+        in: path
+        name: studentId
+        required: true
+        type: string
+      - description: Tanggal (YYYY-MM-DD)
+        in: path
+        name: date
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data koreksi
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_attendance.CorrectionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attendance.RecordView'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Koreksi atau tambah presensi manual
+      tags:
+      - Admin Presensi
+  /attendance/records/{studentId}/{date}/selfie:
+    get:
+      description: 'URL bertanda tangan berumur pendek (SIGNED_URL_TTL_SECONDS). Guru
+        biasa tidak dapat membuka. Izin: attendance_records.view.'
+      parameters:
+      - description: Student ID (UUID)
+        in: path
+        name: studentId
+        required: true
+        type: string
+      - description: Tanggal (YYYY-MM-DD)
+        in: path
+        name: date
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attendance.SignedURLResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: URL selfie presensi
+      tags:
+      - Admin Presensi
+  /attendance/reports/class:
+    get:
+      description: 'Per siswa: jumlah hadir, terlambat, izin, sakit, alpa, dan persentase.
+        Guru hanya untuk kelas perwaliannya (lainnya 403). Izin: attendance_reports.view.'
+      parameters:
+      - description: Class ID (UUID)
+        in: query
+        name: class_id
+        required: true
+        type: string
+      - description: 'YYYY-MM (bawaan: bulan berjalan)'
+        in: query
+        name: month
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attendance.ClassReportResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Rekap bulanan kelas
+      tags:
+      - Rekap Presensi
+  /attendance/reports/students/{id}:
+    get:
+      description: 'Sama dengan rekap siswa sendiri. Guru hanya untuk siswa di kelas
+        perwaliannya. Izin: attendance_reports.view.'
+      parameters:
+      - description: Student ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 'YYYY-MM (bawaan: bulan berjalan)'
+        in: query
+        name: month
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attendance.MonthlyResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Rekap bulanan satu siswa
+      tags:
+      - Rekap Presensi
+  /attendance/settings:
+    get:
+      description: 'Jam (HH:MM menurut zona waktu sekolah), hari kerja, selfie, geofence,
+        dan aturan izin. Izin: attendance_settings.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attendance.SettingsResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pengaturan presensi
+      tags:
+      - Admin Presensi
+    put:
+      consumes:
+      - application/json
+      description: 'opens_at < on_time_until <= closes_at; work_days 1 (Senin) sampai
+        7 tanpa duplikat; geofence (flag/enforce) membutuhkan latitude, longitude,
+        dan radius. Zona waktu diubah lewat profil sekolah. Izin: attendance_settings.update.'
+      parameters:
+      - description: Pengaturan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_attendance.SettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attendance.SettingsResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah pengaturan presensi
+      tags:
+      - Admin Presensi
+  /attendance/summary/today:
+    get:
+      description: 'Per kelas: hadir, terlambat, izin, sakit, alpa, belum presensi.
+        Guru (tanpa attendance_records.view) hanya melihat kelas perwaliannya. Izin:
+        attendance_reports.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attendance.SummaryResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ringkasan presensi hari ini
+      tags:
+      - Rekap Presensi
+  /attendance/today:
+    get:
+      description: 'Keadaan hari ini untuk siswa: hari sekolah atau bukan, jendela
+        jam, state (not_school_day | not_open | open | closed | done), presensi, dan
+        izin yang berlaku. Waktu memakai zona waktu sekolah. Izin: my_attendance.view.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_attendance.TodayResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Presensi hari ini
+      tags:
+      - Presensi Siswa
+  /attendance/unassigned-students:
+    get:
+      description: 'Siswa aktif yang belum punya kelas pada semester hari ini: tidak
+        bisa presensi dan tidak dibuatkan alpa. Izin: attendance_records.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_attendance.UnassignedItem'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Siswa aktif tanpa kelas
+      tags:
+      - Admin Presensi
   /auth/change-password:
     post:
       consumes:
@@ -6517,19 +7859,708 @@ paths:
       summary: Antrian penilaian
       tags:
       - Penilaian
+  /holidays:
+    get:
+      description: 'Hari libur sekolah, urut tanggal. Filter from/to memilih libur
+        yang beririsan dengan rentang. Izin: school_holidays.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Tanggal awal (YYYY-MM-DD)
+        in: query
+        name: from
+        type: string
+      - description: Tanggal akhir (YYYY-MM-DD)
+        in: query
+        name: to
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_calendar.HolidayResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar hari libur
+      tags:
+      - Hari Libur
+    post:
+      consumes:
+      - application/json
+      description: 'Libur satu hari: start_date = end_date. Libur panjang cukup satu
+        baris (maks 367 hari). Tidak mengubah presensi yang sudah tercatat. Izin:
+        school_holidays.create.'
+      parameters:
+      - description: Data hari libur
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_calendar.HolidayRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_calendar.HolidayResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah hari libur
+      tags:
+      - Hari Libur
+  /holidays/{id}:
+    delete:
+      description: 'Izin: school_holidays.delete.'
+      parameters:
+      - description: Holiday ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus hari libur
+      tags:
+      - Hari Libur
+    put:
+      consumes:
+      - application/json
+      description: 'Izin: school_holidays.update.'
+      parameters:
+      - description: Holiday ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data hari libur
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_calendar.HolidayRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_calendar.HolidayResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah hari libur
+      tags:
+      - Hari Libur
+  /leaves:
+    get:
+      description: 'Status pending diurutkan dari yang paling lama diajukan. Izin:
+        attendance_leaves.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: pending | approved | rejected | cancelled
+        in: query
+        name: status
+        type: string
+      - description: Filter kelas
+        in: query
+        name: class_id
+        type: string
+      - description: Cari nama atau NIS
+        in: query
+        name: search
+        type: string
+      - description: Izin yang berakhir pada/sesudah tanggal ini (YYYY-MM-DD)
+        in: query
+        name: date_from
+        type: string
+      - description: Izin yang mulai pada/sebelum tanggal ini (YYYY-MM-DD)
+        in: query
+        name: date_to
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_leave.LeaveResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Antrean dan riwayat izin
+      tags:
+      - Persetujuan Izin
+    post:
+      consumes:
+      - application/json
+      description: 'Unggah bukti dulu lewat POST /media (purpose=leave_proof), lalu
+        kirim media_ids (maks 3). Rentang harus memuat hari sekolah, tidak melebihi
+        leave_max_days, dan tidak lebih mundur dari leave_backdate_days. Kode error:
+        LEAVE_NO_SCHOOL_DAY, LEAVE_RANGE_TOO_LONG, LEAVE_BACKDATE_EXCEEDED, LEAVE_PROOF_REQUIRED
+        (422); LEAVE_OVERLAP (409). Izin: my_leaves.create.'
+      parameters:
+      - description: Pengajuan izin
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_leave.CreateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_leave.LeaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ajukan izin atau sakit
+      tags:
+      - Izin Siswa
+  /leaves/{id}:
+    get:
+      description: 'Siswa hanya izin miliknya; admin presensi semua izin di sekolahnya.
+        Izin: my_leaves.view atau attendance_leaves.view.'
+      parameters:
+      - description: Leave ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_leave.LeaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail izin
+      tags:
+      - Izin Siswa
+  /leaves/{id}/approve:
+    post:
+      consumes:
+      - application/json
+      description: 'Mewujudkan presensi izin/sakit untuk setiap hari sekolah dalam
+        rentang (hari yang sudah hadir/terlambat tidak diubah); applied_days = jumlah
+        hari yang diwujudkan. Izin yang sudah diputuskan: LEAVE_NOT_PENDING (409).
+        Izin: attendance_leaves.update.'
+      parameters:
+      - description: Leave ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Catatan (opsional)
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_leave.DecisionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_leave.LeaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Setujui izin
+      tags:
+      - Persetujuan Izin
+  /leaves/{id}/cancel:
+    post:
+      description: 'Hanya izin milik sendiri yang masih pending (LEAVE_NOT_PENDING
+        409). Izin: my_leaves.update.'
+      parameters:
+      - description: Leave ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_leave.LeaveResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Batalkan izin saya
+      tags:
+      - Izin Siswa
+  /leaves/{id}/files/{mediaId}:
+    get:
+      description: 'URL bertanda tangan berumur pendek; PDF dipaksa diunduh (Content-Disposition:
+        attachment). Izin: my_leaves.view (pemilik) atau attendance_leaves.view.'
+      parameters:
+      - description: Leave ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Media ID (UUID)
+        in: path
+        name: mediaId
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_leave.FileURLResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: URL berkas bukti izin
+      tags:
+      - Izin Siswa
+  /leaves/{id}/reject:
+    post:
+      consumes:
+      - application/json
+      description: 'note wajib. Tidak mengubah data presensi. Izin: attendance_leaves.update.'
+      parameters:
+      - description: Leave ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Alasan penolakan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_leave.DecisionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_leave.LeaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tolak izin
+      tags:
+      - Persetujuan Izin
+  /leaves/{id}/revoke:
+    post:
+      consumes:
+      - application/json
+      description: 'note wajib. Hari yang sudah ditutup menjadi alpa, hari yang belum
+        ditutup dihapus. Izin: attendance_leaves.update.'
+      parameters:
+      - description: Leave ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Alasan pembatalan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_leave.DecisionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_leave.LeaveResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Batalkan izin yang sudah disetujui
+      tags:
+      - Persetujuan Izin
+  /leaves/me:
+    get:
+      description: 'Daftar izin milik siswa yang login, terbaru dulu. Izin: my_leaves.view.'
+      parameters:
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_leave.LeaveResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Izin saya
+      tags:
+      - Izin Siswa
   /media:
     post:
       consumes:
       - multipart/form-data
-      description: 'Unggah gambar/audio/video/PDF untuk soal (png, jpg, gif, webp,
-        mp3, ogg, wav, mp4, webm, pdf; SVG ditolak). Tipe divalidasi dari isi file.
-        Soal mereferensikan media lewat media_id. Hanya pengguna sekolah. Izin: question_bank.create.'
+      description: 'purpose kosong/question: media soal (png, jpg, gif, webp, mp3,
+        ogg, wav, mp4, webm, pdf; SVG ditolak), izin question_bank.create. purpose=leave_proof:
+        bukti izin siswa (JPEG, PNG, WebP diproses ulang tanpa metadata; PDF disimpan
+        apa adanya; maks MAX_LEAVE_FILE_MB), izin my_leaves.create. Tipe divalidasi
+        dari isi file. Kode error: FILE_TOO_LARGE (413), UNSUPPORTED_FILE_TYPE (415),
+        INVALID_IMAGE (422), RATE_LIMITED (429).'
       parameters:
       - description: File media
         in: formData
         name: file
         required: true
         type: file
+      - description: question (bawaan) | leave_proof
+        in: formData
+        name: purpose
+        type: string
       produces:
       - application/json
       responses:
@@ -6554,9 +8585,25 @@ paths:
           description: Forbidden
           schema:
             $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "415":
+          description: Unsupported Media Type
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
       security:
       - BearerAuth: []
-      summary: Unggah media soal
+      summary: Unggah media soal atau bukti izin
       tags:
       - Media
   /media/{id}:

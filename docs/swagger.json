@@ -1085,6 +1085,1027 @@
                 }
             }
         },
+        "/attendance/check-in": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Sekali per hari sekolah, status hadir/terlambat ditentukan jam server menurut zona waktu sekolah. Selfie diproses ulang (EXIF dibuang, diperkecil). Lokasi wajib bila geofence aktif. Mengulang setelah berhasil mengembalikan data yang ada dengan already_checked_in = true. Kode error: NOT_SCHOOL_DAY, NO_CLASS, ATTENDANCE_NOT_OPEN, ATTENDANCE_CLOSED, LOCATION_REQUIRED, LOCATION_INACCURATE, OUTSIDE_GEOFENCE, SELFIE_REQUIRED, SELFIE_DUPLICATE, INVALID_IMAGE (422); FILE_TOO_LARGE (413); UNSUPPORTED_FILE_TYPE (415); RATE_LIMITED (429). Izin: my_attendance.create.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Presensi Siswa"
+                ],
+                "summary": "Presensi selfie",
+                "parameters": [
+                    {
+                        "type": "file",
+                        "description": "Foto selfie (JPEG/PNG/WebP), wajib bila require_selfie",
+                        "name": "selfie",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "number",
+                        "description": "Lintang",
+                        "name": "latitude",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "number",
+                        "description": "Bujur",
+                        "name": "longitude",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "number",
+                        "description": "Akurasi GPS (meter)",
+                        "name": "accuracy",
+                        "in": "formData"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_attendance.CheckInResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "415": {
+                        "description": "Unsupported Media Type",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/attendance/me/monthly": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Setiap hari sekolah pada bulan itu (status null = hari ini dan belum presensi; hari lalu tanpa data dihitung alpa) beserta ringkasan dan persentase kehadiran. Izin: my_attendance.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Presensi Siswa"
+                ],
+                "summary": "Rekap presensi bulanan saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM (bawaan: bulan berjalan)",
+                        "name": "month",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_attendance.MonthlyResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/attendance/records": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Seluruh siswa berkelas pada tanggal itu (status null = belum presensi). Izin: attendance_records.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Presensi"
+                ],
+                "summary": "Data presensi harian",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM-DD (bawaan: hari ini)",
+                        "name": "date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter kelas",
+                        "name": "class_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "present | late | excused | sick | absent | none",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari nama atau NIS",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_attendance.DailyItem"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/attendance/records/{studentId}/{date}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hanya hari sekolah sampai hari ini. reason wajib, source = admin, late_minutes wajib bila late. Dicatat di riwayat. Menambah baris baru juga butuh attendance_records.create. Izin: attendance_records.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Presensi"
+                ],
+                "summary": "Koreksi atau tambah presensi manual",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Student ID (UUID)",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Tanggal (YYYY-MM-DD)",
+                        "name": "date",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Data koreksi",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_attendance.CorrectionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_attendance.RecordView"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hari yang sudah ditutup: baris diganti alpa (sistem). Hari yang belum ditutup: baris dihapus. reason wajib. Izin: attendance_records.delete.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Presensi"
+                ],
+                "summary": "Hapus presensi",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Student ID (UUID)",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Tanggal (YYYY-MM-DD)",
+                        "name": "date",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Alasan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_attendance.DeleteRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/attendance/records/{studentId}/{date}/selfie": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "URL bertanda tangan berumur pendek (SIGNED_URL_TTL_SECONDS). Guru biasa tidak dapat membuka. Izin: attendance_records.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Presensi"
+                ],
+                "summary": "URL selfie presensi",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Student ID (UUID)",
+                        "name": "studentId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Tanggal (YYYY-MM-DD)",
+                        "name": "date",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_attendance.SignedURLResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/attendance/reports/class": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Per siswa: jumlah hadir, terlambat, izin, sakit, alpa, dan persentase. Guru hanya untuk kelas perwaliannya (lainnya 403). Izin: attendance_reports.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rekap Presensi"
+                ],
+                "summary": "Rekap bulanan kelas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Class ID (UUID)",
+                        "name": "class_id",
+                        "in": "query",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM (bawaan: bulan berjalan)",
+                        "name": "month",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_attendance.ClassReportResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/attendance/reports/students/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Sama dengan rekap siswa sendiri. Guru hanya untuk siswa di kelas perwaliannya. Izin: attendance_reports.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rekap Presensi"
+                ],
+                "summary": "Rekap bulanan satu siswa",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Student ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM (bawaan: bulan berjalan)",
+                        "name": "month",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_attendance.MonthlyResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/attendance/settings": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jam (HH:MM menurut zona waktu sekolah), hari kerja, selfie, geofence, dan aturan izin. Izin: attendance_settings.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Presensi"
+                ],
+                "summary": "Pengaturan presensi",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_attendance.SettingsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "opens_at \u003c on_time_until \u003c= closes_at; work_days 1 (Senin) sampai 7 tanpa duplikat; geofence (flag/enforce) membutuhkan latitude, longitude, dan radius. Zona waktu diubah lewat profil sekolah. Izin: attendance_settings.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Presensi"
+                ],
+                "summary": "Ubah pengaturan presensi",
+                "parameters": [
+                    {
+                        "description": "Pengaturan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_attendance.SettingsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_attendance.SettingsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/attendance/summary/today": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Per kelas: hadir, terlambat, izin, sakit, alpa, belum presensi. Guru (tanpa attendance_records.view) hanya melihat kelas perwaliannya. Izin: attendance_reports.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rekap Presensi"
+                ],
+                "summary": "Ringkasan presensi hari ini",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_attendance.SummaryResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/attendance/today": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Keadaan hari ini untuk siswa: hari sekolah atau bukan, jendela jam, state (not_school_day | not_open | open | closed | done), presensi, dan izin yang berlaku. Waktu memakai zona waktu sekolah. Izin: my_attendance.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Presensi Siswa"
+                ],
+                "summary": "Presensi hari ini",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_attendance.TodayResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/attendance/unassigned-students": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Siswa aktif yang belum punya kelas pada semester hari ini: tidak bisa presensi dan tidak dibuatkan alpa. Izin: attendance_records.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Admin Presensi"
+                ],
+                "summary": "Siswa aktif tanpa kelas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_attendance.UnassignedItem"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/auth/change-password": {
             "post": {
                 "security": [
@@ -5136,6 +6157,1091 @@
                 }
             }
         },
+        "/holidays": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hari libur sekolah, urut tanggal. Filter from/to memilih libur yang beririsan dengan rentang. Izin: school_holidays.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Hari Libur"
+                ],
+                "summary": "Daftar hari libur",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Tanggal awal (YYYY-MM-DD)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Tanggal akhir (YYYY-MM-DD)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_calendar.HolidayResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Libur satu hari: start_date = end_date. Libur panjang cukup satu baris (maks 367 hari). Tidak mengubah presensi yang sudah tercatat. Izin: school_holidays.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Hari Libur"
+                ],
+                "summary": "Tambah hari libur",
+                "parameters": [
+                    {
+                        "description": "Data hari libur",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_calendar.HolidayRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_calendar.HolidayResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/holidays/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Izin: school_holidays.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Hari Libur"
+                ],
+                "summary": "Ubah hari libur",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Holiday ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Data hari libur",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_calendar.HolidayRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_calendar.HolidayResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Izin: school_holidays.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Hari Libur"
+                ],
+                "summary": "Hapus hari libur",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Holiday ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/leaves": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Status pending diurutkan dari yang paling lama diajukan. Izin: attendance_leaves.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Persetujuan Izin"
+                ],
+                "summary": "Antrean dan riwayat izin",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "pending | approved | rejected | cancelled",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter kelas",
+                        "name": "class_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari nama atau NIS",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Izin yang berakhir pada/sesudah tanggal ini (YYYY-MM-DD)",
+                        "name": "date_from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Izin yang mulai pada/sebelum tanggal ini (YYYY-MM-DD)",
+                        "name": "date_to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_leave.LeaveResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Unggah bukti dulu lewat POST /media (purpose=leave_proof), lalu kirim media_ids (maks 3). Rentang harus memuat hari sekolah, tidak melebihi leave_max_days, dan tidak lebih mundur dari leave_backdate_days. Kode error: LEAVE_NO_SCHOOL_DAY, LEAVE_RANGE_TOO_LONG, LEAVE_BACKDATE_EXCEEDED, LEAVE_PROOF_REQUIRED (422); LEAVE_OVERLAP (409). Izin: my_leaves.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Izin Siswa"
+                ],
+                "summary": "Ajukan izin atau sakit",
+                "parameters": [
+                    {
+                        "description": "Pengajuan izin",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_leave.CreateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_leave.LeaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/leaves/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Daftar izin milik siswa yang login, terbaru dulu. Izin: my_leaves.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Izin Siswa"
+                ],
+                "summary": "Izin saya",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_leave.LeaveResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/leaves/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Siswa hanya izin miliknya; admin presensi semua izin di sekolahnya. Izin: my_leaves.view atau attendance_leaves.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Izin Siswa"
+                ],
+                "summary": "Detail izin",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Leave ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_leave.LeaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/leaves/{id}/approve": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mewujudkan presensi izin/sakit untuk setiap hari sekolah dalam rentang (hari yang sudah hadir/terlambat tidak diubah); applied_days = jumlah hari yang diwujudkan. Izin yang sudah diputuskan: LEAVE_NOT_PENDING (409). Izin: attendance_leaves.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Persetujuan Izin"
+                ],
+                "summary": "Setujui izin",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Leave ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Catatan (opsional)",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_leave.DecisionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_leave.LeaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/leaves/{id}/cancel": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hanya izin milik sendiri yang masih pending (LEAVE_NOT_PENDING 409). Izin: my_leaves.update.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Izin Siswa"
+                ],
+                "summary": "Batalkan izin saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Leave ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_leave.LeaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/leaves/{id}/files/{mediaId}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "URL bertanda tangan berumur pendek; PDF dipaksa diunduh (Content-Disposition: attachment). Izin: my_leaves.view (pemilik) atau attendance_leaves.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Izin Siswa"
+                ],
+                "summary": "URL berkas bukti izin",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Leave ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Media ID (UUID)",
+                        "name": "mediaId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_leave.FileURLResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/leaves/{id}/reject": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "note wajib. Tidak mengubah data presensi. Izin: attendance_leaves.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Persetujuan Izin"
+                ],
+                "summary": "Tolak izin",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Leave ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Alasan penolakan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_leave.DecisionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_leave.LeaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/leaves/{id}/revoke": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "note wajib. Hari yang sudah ditutup menjadi alpa, hari yang belum ditutup dihapus. Izin: attendance_leaves.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Persetujuan Izin"
+                ],
+                "summary": "Batalkan izin yang sudah disetujui",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Leave ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Alasan pembatalan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_leave.DecisionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_leave.LeaveResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/media": {
             "post": {
                 "security": [
@@ -5143,7 +7249,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Unggah gambar/audio/video/PDF untuk soal (png, jpg, gif, webp, mp3, ogg, wav, mp4, webm, pdf; SVG ditolak). Tipe divalidasi dari isi file. Soal mereferensikan media lewat media_id. Hanya pengguna sekolah. Izin: question_bank.create.",
+                "description": "purpose kosong/question: media soal (png, jpg, gif, webp, mp3, ogg, wav, mp4, webm, pdf; SVG ditolak), izin question_bank.create. purpose=leave_proof: bukti izin siswa (JPEG, PNG, WebP diproses ulang tanpa metadata; PDF disimpan apa adanya; maks MAX_LEAVE_FILE_MB), izin my_leaves.create. Tipe divalidasi dari isi file. Kode error: FILE_TOO_LARGE (413), UNSUPPORTED_FILE_TYPE (415), INVALID_IMAGE (422), RATE_LIMITED (429).",
                 "consumes": [
                     "multipart/form-data"
                 ],
@@ -5153,7 +7259,7 @@
                 "tags": [
                     "Media"
                 ],
-                "summary": "Unggah media soal",
+                "summary": "Unggah media soal atau bukti izin",
                 "parameters": [
                     {
                         "type": "file",
@@ -5161,6 +7267,12 @@
                         "name": "file",
                         "in": "formData",
                         "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "question (bawaan) | leave_proof",
+                        "name": "purpose",
+                        "in": "formData"
                     }
                 ],
                 "responses": {
@@ -5196,6 +7308,30 @@
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "415": {
+                        "description": "Unsupported Media Type",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
                         "schema": {
                             "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
                         }
@@ -10862,6 +12998,692 @@
                 }
             }
         },
+        "internal_modules_attendance.CheckInResponse": {
+            "type": "object",
+            "properties": {
+                "already_checked_in": {
+                    "type": "boolean",
+                    "example": false
+                },
+                "checked_in_at": {
+                    "type": "string",
+                    "example": "2026-10-19T07:12:03+07:00"
+                },
+                "date": {
+                    "type": "string",
+                    "example": "2026-10-19"
+                },
+                "late_minutes": {
+                    "type": "integer",
+                    "example": 12
+                },
+                "status": {
+                    "type": "string",
+                    "example": "late"
+                },
+                "within_geofence": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "internal_modules_attendance.ClassReportItem": {
+            "type": "object",
+            "properties": {
+                "absent": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "attendance_percent": {
+                    "type": "number",
+                    "example": 80
+                },
+                "excused": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "late": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Siti Aminah"
+                },
+                "nis": {
+                    "type": "string",
+                    "example": "2026001"
+                },
+                "present": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "school_days": {
+                    "type": "integer",
+                    "example": 15
+                },
+                "sick": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "student_id": {
+                    "type": "string",
+                    "example": "8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_attendance.ClassReportResponse": {
+            "type": "object",
+            "properties": {
+                "class_id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "class_name": {
+                    "type": "string",
+                    "example": "X-1"
+                },
+                "month": {
+                    "type": "string",
+                    "example": "2026-10"
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_attendance.ClassReportItem"
+                    }
+                }
+            }
+        },
+        "internal_modules_attendance.ClassSummary": {
+            "type": "object",
+            "properties": {
+                "absent": {
+                    "type": "integer",
+                    "example": 0
+                },
+                "class_id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "class_name": {
+                    "type": "string",
+                    "example": "X-1"
+                },
+                "excused": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "late": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "not_yet": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "present": {
+                    "type": "integer",
+                    "example": 25
+                },
+                "sick": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 32
+                }
+            }
+        },
+        "internal_modules_attendance.CorrectionRequest": {
+            "type": "object",
+            "required": [
+                "reason",
+                "status"
+            ],
+            "properties": {
+                "late_minutes": {
+                    "description": "LateMinutes wajib (minimal 1) bila status late.",
+                    "type": "integer",
+                    "maximum": 1440,
+                    "minimum": 1,
+                    "example": 15
+                },
+                "note": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Ponsel rusak, presensi dicatat manual"
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "minLength": 3,
+                    "example": "Konfirmasi wali kelas"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "present",
+                        "late",
+                        "excused",
+                        "sick",
+                        "absent"
+                    ],
+                    "example": "late"
+                }
+            }
+        },
+        "internal_modules_attendance.DailyItem": {
+            "type": "object",
+            "properties": {
+                "checked_in_at": {
+                    "type": "string",
+                    "example": "2026-10-19T06:41:10+07:00"
+                },
+                "class_id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "class_name": {
+                    "type": "string",
+                    "example": "X-1"
+                },
+                "has_selfie": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "late_minutes": {
+                    "type": "integer",
+                    "example": 0
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Siti Aminah"
+                },
+                "nis": {
+                    "type": "string",
+                    "example": "2026001"
+                },
+                "source": {
+                    "type": "string",
+                    "example": "selfie"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "present"
+                },
+                "student_id": {
+                    "type": "string",
+                    "example": "8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "within_geofence": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "internal_modules_attendance.DeleteRequest": {
+            "type": "object",
+            "required": [
+                "reason"
+            ],
+            "properties": {
+                "reason": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "minLength": 3,
+                    "example": "Salah input"
+                }
+            }
+        },
+        "internal_modules_attendance.LeaveView": {
+            "type": "object",
+            "properties": {
+                "end_date": {
+                    "type": "string",
+                    "example": "2026-10-21"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "4c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "leave_type": {
+                    "type": "string",
+                    "example": "sick"
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-10-19"
+                }
+            }
+        },
+        "internal_modules_attendance.MonthlyDay": {
+            "type": "object",
+            "properties": {
+                "checked_in_at": {
+                    "type": "string",
+                    "example": "2026-10-01T06:41:10+07:00"
+                },
+                "date": {
+                    "type": "string",
+                    "example": "2026-10-01"
+                },
+                "late_minutes": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "source": {
+                    "type": "string",
+                    "example": "selfie"
+                },
+                "status": {
+                    "description": "Status null: hari ini dan belum presensi.",
+                    "type": "string",
+                    "example": "present"
+                }
+            }
+        },
+        "internal_modules_attendance.MonthlyResponse": {
+            "type": "object",
+            "properties": {
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_attendance.MonthlyDay"
+                    }
+                },
+                "month": {
+                    "type": "string",
+                    "example": "2026-10"
+                },
+                "student": {
+                    "$ref": "#/definitions/internal_modules_attendance.StudentView"
+                },
+                "summary": {
+                    "$ref": "#/definitions/internal_modules_attendance.MonthlySummary"
+                }
+            }
+        },
+        "internal_modules_attendance.MonthlySummary": {
+            "type": "object",
+            "properties": {
+                "absent": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "attendance_percent": {
+                    "type": "number",
+                    "example": 80
+                },
+                "excused": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "late": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "present": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "school_days": {
+                    "type": "integer",
+                    "example": 15
+                },
+                "sick": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_attendance.RecordView": {
+            "type": "object",
+            "properties": {
+                "checked_in_at": {
+                    "type": "string",
+                    "example": "2026-10-19T07:12:03+07:00"
+                },
+                "date": {
+                    "type": "string",
+                    "example": "2026-10-19"
+                },
+                "late_minutes": {
+                    "type": "integer",
+                    "example": 12
+                },
+                "source": {
+                    "type": "string",
+                    "example": "selfie"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "late"
+                },
+                "within_geofence": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "internal_modules_attendance.SettingsRequest": {
+            "type": "object",
+            "required": [
+                "closes_at",
+                "geofence_mode",
+                "leave_backdate_days",
+                "leave_max_days",
+                "max_gps_accuracy_m",
+                "on_time_until",
+                "opens_at",
+                "selfie_retention_days",
+                "work_days"
+            ],
+            "properties": {
+                "closes_at": {
+                    "type": "string",
+                    "example": "09:00"
+                },
+                "geofence_mode": {
+                    "type": "string",
+                    "enum": [
+                        "off",
+                        "flag",
+                        "enforce"
+                    ],
+                    "example": "enforce"
+                },
+                "geofence_radius_m": {
+                    "type": "integer",
+                    "maximum": 5000,
+                    "minimum": 10,
+                    "example": 150
+                },
+                "latitude": {
+                    "type": "number",
+                    "maximum": 90,
+                    "minimum": -90,
+                    "example": -6.2
+                },
+                "leave_backdate_days": {
+                    "type": "integer",
+                    "maximum": 30,
+                    "minimum": 0,
+                    "example": 3
+                },
+                "leave_max_days": {
+                    "type": "integer",
+                    "maximum": 90,
+                    "minimum": 1,
+                    "example": 14
+                },
+                "leave_proof_required": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "longitude": {
+                    "type": "number",
+                    "maximum": 180,
+                    "minimum": -180,
+                    "example": 106.816666
+                },
+                "max_gps_accuracy_m": {
+                    "type": "integer",
+                    "maximum": 1000,
+                    "minimum": 10,
+                    "example": 100
+                },
+                "on_time_until": {
+                    "type": "string",
+                    "example": "07:00"
+                },
+                "opens_at": {
+                    "type": "string",
+                    "example": "05:30"
+                },
+                "require_selfie": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "selfie_retention_days": {
+                    "type": "integer",
+                    "maximum": 365,
+                    "minimum": 7,
+                    "example": 30
+                },
+                "work_days": {
+                    "type": "array",
+                    "maxItems": 7,
+                    "minItems": 1,
+                    "items": {
+                        "type": "integer"
+                    },
+                    "example": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5
+                    ]
+                }
+            }
+        },
+        "internal_modules_attendance.SettingsResponse": {
+            "type": "object",
+            "properties": {
+                "closes_at": {
+                    "type": "string",
+                    "example": "09:00"
+                },
+                "geofence_mode": {
+                    "type": "string",
+                    "example": "off"
+                },
+                "geofence_radius_m": {
+                    "type": "integer",
+                    "example": 150
+                },
+                "latitude": {
+                    "type": "number",
+                    "example": -6.2
+                },
+                "leave_backdate_days": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "leave_max_days": {
+                    "type": "integer",
+                    "example": 14
+                },
+                "leave_proof_required": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "longitude": {
+                    "type": "number",
+                    "example": 106.816666
+                },
+                "max_gps_accuracy_m": {
+                    "type": "integer",
+                    "example": 100
+                },
+                "on_time_until": {
+                    "type": "string",
+                    "example": "07:00"
+                },
+                "opens_at": {
+                    "type": "string",
+                    "example": "05:30"
+                },
+                "require_selfie": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "selfie_retention_days": {
+                    "type": "integer",
+                    "example": 30
+                },
+                "timezone": {
+                    "type": "string",
+                    "example": "Asia/Jakarta"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-10-01T08:00:00+07:00"
+                },
+                "work_days": {
+                    "type": "array",
+                    "items": {
+                        "type": "integer"
+                    },
+                    "example": [
+                        1,
+                        2,
+                        3,
+                        4,
+                        5
+                    ]
+                }
+            }
+        },
+        "internal_modules_attendance.SignedURLResponse": {
+            "type": "object",
+            "properties": {
+                "expires_at": {
+                    "type": "string",
+                    "example": "2026-10-19T07:20:00Z"
+                },
+                "url": {
+                    "type": "string",
+                    "example": "http://localhost:9000/exam-media/selfie/...\u0026X-Amz-Signature=..."
+                }
+            }
+        },
+        "internal_modules_attendance.StudentView": {
+            "type": "object",
+            "properties": {
+                "class_name": {
+                    "type": "string",
+                    "example": "X-1"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Siti Aminah"
+                },
+                "nis": {
+                    "type": "string",
+                    "example": "2026001"
+                }
+            }
+        },
+        "internal_modules_attendance.SummaryResponse": {
+            "type": "object",
+            "properties": {
+                "classes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_attendance.ClassSummary"
+                    }
+                },
+                "date": {
+                    "type": "string",
+                    "example": "2026-10-19"
+                },
+                "is_school_day": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "internal_modules_attendance.TodayResponse": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "type": "string",
+                    "example": "2026-10-19"
+                },
+                "geofence_mode": {
+                    "type": "string",
+                    "example": "enforce"
+                },
+                "is_school_day": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "leave": {
+                    "$ref": "#/definitions/internal_modules_attendance.LeaveView"
+                },
+                "record": {
+                    "$ref": "#/definitions/internal_modules_attendance.RecordView"
+                },
+                "require_selfie": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "server_time": {
+                    "type": "string",
+                    "example": "2026-10-19T06:45:00+07:00"
+                },
+                "state": {
+                    "type": "string",
+                    "example": "open"
+                },
+                "window": {
+                    "$ref": "#/definitions/internal_modules_attendance.WindowView"
+                }
+            }
+        },
+        "internal_modules_attendance.UnassignedItem": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "example": "Siti Aminah"
+                },
+                "nis": {
+                    "type": "string",
+                    "example": "2026001"
+                },
+                "nisn": {
+                    "type": "string",
+                    "example": "0012345678"
+                },
+                "student_id": {
+                    "type": "string",
+                    "example": "8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_attendance.WindowView": {
+            "type": "object",
+            "properties": {
+                "closes_at": {
+                    "type": "string",
+                    "example": "09:00"
+                },
+                "on_time_until": {
+                    "type": "string",
+                    "example": "07:00"
+                },
+                "opens_at": {
+                    "type": "string",
+                    "example": "05:30"
+                }
+            }
+        },
         "internal_modules_auth.AuthResponse": {
             "type": "object",
             "properties": {
@@ -11238,6 +14060,76 @@
                 "username": {
                     "type": "string",
                     "example": "budi"
+                }
+            }
+        },
+        "internal_modules_calendar.HolidayRequest": {
+            "type": "object",
+            "required": [
+                "end_date",
+                "name",
+                "start_date"
+            ],
+            "properties": {
+                "end_date": {
+                    "type": "string",
+                    "example": "2026-09-04"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 2,
+                    "example": "Libur Maulid Nabi"
+                },
+                "school_id": {
+                    "description": "SchoolID wajib untuk pengguna platform saat melihat; membuat hanya oleh pengguna sekolah.",
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-09-04"
+                }
+            }
+        },
+        "internal_modules_calendar.HolidayResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-08-01T08:00:00Z"
+                },
+                "created_by": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "days": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "end_date": {
+                    "type": "string",
+                    "example": "2026-09-04"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "7d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Libur Maulid Nabi"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-09-04"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-08-01T08:00:00Z"
                 }
             }
         },
@@ -11762,6 +14654,192 @@
                     "items": {
                         "$ref": "#/definitions/internal_modules_exam.QuestionItem"
                     }
+                }
+            }
+        },
+        "internal_modules_leave.CreateRequest": {
+            "type": "object",
+            "required": [
+                "end_date",
+                "leave_type",
+                "reason",
+                "start_date"
+            ],
+            "properties": {
+                "end_date": {
+                    "type": "string",
+                    "example": "2026-10-22"
+                },
+                "leave_type": {
+                    "type": "string",
+                    "enum": [
+                        "permission",
+                        "sick"
+                    ],
+                    "example": "sick"
+                },
+                "media_ids": {
+                    "type": "array",
+                    "maxItems": 3,
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "00000000-0000-0000-0000-000000000001"
+                    ]
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Demam, sesuai surat dokter terlampir."
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-10-20"
+                }
+            }
+        },
+        "internal_modules_leave.DecisionRequest": {
+            "type": "object",
+            "properties": {
+                "note": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Surat dokter sesuai"
+                }
+            }
+        },
+        "internal_modules_leave.FileURLResponse": {
+            "type": "object",
+            "properties": {
+                "expires_at": {
+                    "type": "string",
+                    "example": "2026-10-20T07:35:00Z"
+                },
+                "url": {
+                    "type": "string",
+                    "example": "http://localhost:9000/exam-media/...\u0026X-Amz-Signature=..."
+                }
+            }
+        },
+        "internal_modules_leave.FileView": {
+            "type": "object",
+            "properties": {
+                "media_id": {
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000001"
+                },
+                "mime_type": {
+                    "type": "string",
+                    "example": "application/pdf"
+                },
+                "original_name": {
+                    "type": "string",
+                    "example": "surat-dokter.pdf"
+                },
+                "size_bytes": {
+                    "type": "integer",
+                    "example": 204800
+                }
+            }
+        },
+        "internal_modules_leave.LeaveResponse": {
+            "type": "object",
+            "properties": {
+                "applied_days": {
+                    "description": "AppliedDays: jumlah hari presensi yang diwujudkan (hanya pada respons persetujuan).",
+                    "type": "integer",
+                    "example": 3
+                },
+                "cancel_note": {
+                    "type": "string",
+                    "example": "Salah tanggal"
+                },
+                "cancelled_at": {
+                    "type": "string",
+                    "example": "2026-10-20T07:30:00+07:00"
+                },
+                "cancelled_by": {
+                    "type": "string",
+                    "example": "Siti Aminah"
+                },
+                "days": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "decided_at": {
+                    "type": "string",
+                    "example": "2026-10-20T07:30:00+07:00"
+                },
+                "decided_by": {
+                    "type": "string",
+                    "example": "Bu Ani (Admin Presensi)"
+                },
+                "decision_note": {
+                    "type": "string",
+                    "example": "Surat dokter sesuai"
+                },
+                "end_date": {
+                    "type": "string",
+                    "example": "2026-10-22"
+                },
+                "file_count": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "files": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_leave.FileView"
+                    }
+                },
+                "id": {
+                    "type": "string",
+                    "example": "4c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "leave_type": {
+                    "type": "string",
+                    "example": "sick"
+                },
+                "reason": {
+                    "type": "string",
+                    "example": "Demam, sesuai surat dokter terlampir."
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-10-20"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "pending"
+                },
+                "student": {
+                    "$ref": "#/definitions/internal_modules_leave.StudentView"
+                },
+                "submitted_at": {
+                    "type": "string",
+                    "example": "2026-10-19T19:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_leave.StudentView": {
+            "type": "object",
+            "properties": {
+                "class_name": {
+                    "type": "string",
+                    "example": "X-1"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Siti Aminah"
+                },
+                "nis": {
+                    "type": "string",
+                    "example": "2026001"
                 }
             }
         },
