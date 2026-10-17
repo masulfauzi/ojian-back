@@ -11,6 +11,7 @@ import (
 	"github.com/USERNAME/exam-api/internal/database"
 	"github.com/USERNAME/exam-api/internal/modules/academic"
 	"github.com/USERNAME/exam-api/internal/modules/attempt"
+	holidaycal "github.com/USERNAME/exam-api/internal/modules/calendar"
 	"github.com/USERNAME/exam-api/internal/modules/auth"
 	"github.com/USERNAME/exam-api/internal/modules/classroom"
 	"github.com/USERNAME/exam-api/internal/modules/exam"
@@ -128,6 +129,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		exam.New(examService, validate, guard),
 		schedule.New(scheduleService, validate, guard),
 		attempt.New(attemptService, validate, guard),
+		holidaycal.New(holidaycal.NewService(holidaycal.NewRepository(db)), validate, guard),
 	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)
