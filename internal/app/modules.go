@@ -23,6 +23,7 @@ import (
 	"github.com/USERNAME/exam-api/internal/modules/student"
 	"github.com/USERNAME/exam-api/internal/modules/subject"
 	"github.com/USERNAME/exam-api/internal/modules/user"
+	"github.com/USERNAME/exam-api/internal/shared/clock"
 	"github.com/USERNAME/exam-api/internal/shared/middleware"
 	"github.com/USERNAME/exam-api/internal/shared/validator"
 	"github.com/USERNAME/exam-api/internal/storage"
@@ -86,6 +87,14 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	subjectService := subject.NewService(subject.NewRepository(db))
 	usage := &mediaUsage{}
 	mediaService := media.NewService(media.NewRepository(db), store, usage, cfg.Storage.URLTTL, cfg.Storage.MaxSizeBytes)
+	clk := clock.Real{}
+	mediaService.ConfigureAttendance(media.AttendanceOptions{
+		Clock: clk, SignedURLTTL: cfg.Attendance.SignedURLTTL,
+		MaxSelfieBytes: cfg.Attendance.MaxSelfieBytes, MaxProofBytes: cfg.Attendance.MaxLeaveFileBytes,
+		Selfie: media.ImageLimits{MaxPixels: cfg.Attendance.MaxImagePixels, MaxDimension: cfg.Attendance.SelfieMaxDimension,
+			Quality: cfg.Attendance.SelfieJPEGQuality},
+		Concurrency: cfg.Attendance.ImageConcurrency,
+	})
 	questionService := question.NewService(question.NewRepository(db), subjectService, mediaService)
 	usage.questions = questionService
 
@@ -114,7 +123,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		student.New(studentService, validate, guard),
 		classroom.New(classroomService, validate, guard),
 		subject.New(subjectService, validate, guard),
-		media.New(mediaService, guard),
+		media.New(mediaService, guard, cfg.Attendance.UploadPerMinute),
 		question.New(questionService, validate, guard),
 		exam.New(examService, validate, guard),
 		schedule.New(scheduleService, validate, guard),

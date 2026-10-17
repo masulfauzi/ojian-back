@@ -26,6 +26,29 @@ type Config struct {
 	BcryptCost int
 	Seed       SeedConfig
 	Storage    StorageConfig
+	Attendance AttendanceConfig
+	Jobs       JobsConfig
+}
+
+// AttendanceConfig mengatur unggahan selfie dan bukti izin serta pembatasan laju presensi.
+type AttendanceConfig struct {
+	// SignedURLTTL: umur URL bertanda tangan selfie dan bukti izin (data pribadi, sengaja pendek).
+	SignedURLTTL       time.Duration
+	MaxSelfieBytes     int64
+	MaxLeaveFileBytes  int64
+	SelfieMaxDimension int
+	SelfieJPEGQuality  int
+	MaxImagePixels     int
+	ImageConcurrency   int
+	CheckinPerMinute   int
+	UploadPerMinute    int
+}
+
+// JobsConfig mengatur pekerjaan latar belakang berinterval (internal/shared/scheduler).
+type JobsConfig struct {
+	Enabled           bool
+	CloseDaysInterval time.Duration
+	CleanupInterval   time.Duration
 }
 
 // StorageConfig mengatur penyimpanan objek (MinIO/S3) untuk media soal.
@@ -125,6 +148,22 @@ func Load() (*Config, error) {
 			URLTTL:       time.Duration(l.int("MEDIA_URL_TTL_MINUTES", 15)) * time.Minute,
 			MaxSizeBytes: int64(l.int("MEDIA_MAX_SIZE_MB", 20)) * 1024 * 1024,
 		},
+		Attendance: AttendanceConfig{
+			SignedURLTTL:       time.Duration(l.int("SIGNED_URL_TTL_SECONDS", 300)) * time.Second,
+			MaxSelfieBytes:     int64(l.int("MAX_SELFIE_UPLOAD_MB", 3)) * 1024 * 1024,
+			MaxLeaveFileBytes:  int64(l.int("MAX_LEAVE_FILE_MB", 5)) * 1024 * 1024,
+			SelfieMaxDimension: l.int("SELFIE_MAX_DIMENSION", 640),
+			SelfieJPEGQuality:  l.int("SELFIE_JPEG_QUALITY", 65),
+			MaxImagePixels:     l.int("MAX_IMAGE_PIXELS", 16000000),
+			ImageConcurrency:   l.int("IMAGE_PROCESSING_CONCURRENCY", 4),
+			CheckinPerMinute:   l.int("RATE_LIMIT_CHECKIN_PER_MINUTE", 5),
+			UploadPerMinute:    l.int("RATE_LIMIT_UPLOAD_PER_MINUTE", 20),
+		},
+		Jobs: JobsConfig{
+			Enabled:           l.bool("JOBS_ENABLED", true),
+			CloseDaysInterval: time.Duration(l.int("JOB_CLOSE_DAYS_INTERVAL_SECONDS", 300)) * time.Second,
+			CleanupInterval:   time.Duration(l.int("JOB_CLEANUP_INTERVAL_MINUTES", 60)) * time.Minute,
+		},
 		Seed: SeedConfig{
 			AdminName:     l.str("SEED_ADMIN_NAME", "Administrator"),
 			AdminUsername: l.str("SEED_ADMIN_USERNAME", "admin"),
@@ -149,6 +188,25 @@ func Load() (*Config, error) {
 	cfg.Storage.PublicEndpoint = l.str("MINIO_PUBLIC_ENDPOINT", cfg.Storage.Endpoint)
 	if cfg.Storage.URLTTL <= 0 || cfg.Storage.MaxSizeBytes <= 0 {
 		l.errs = append(l.errs, "MEDIA_URL_TTL_MINUTES dan MEDIA_MAX_SIZE_MB harus lebih dari 0")
+	}
+
+	a := cfg.Attendance
+	switch {
+	case a.SignedURLTTL < 10*time.Second:
+		l.errs = append(l.errs, "SIGNED_URL_TTL_SECONDS minimal 10")
+	case a.MaxSelfieBytes <= 0 || a.MaxLeaveFileBytes <= 0:
+		l.errs = append(l.errs, "MAX_SELFIE_UPLOAD_MB dan MAX_LEAVE_FILE_MB harus lebih dari 0")
+	case a.SelfieMaxDimension < 64 || a.SelfieMaxDimension > 4096:
+		l.errs = append(l.errs, "SELFIE_MAX_DIMENSION harus 64 sampai 4096")
+	case a.SelfieJPEGQuality < 1 || a.SelfieJPEGQuality > 100:
+		l.errs = append(l.errs, "SELFIE_JPEG_QUALITY harus 1 sampai 100")
+	case a.MaxImagePixels < 1000000:
+		l.errs = append(l.errs, "MAX_IMAGE_PIXELS minimal 1000000")
+	case a.ImageConcurrency < 1 || a.CheckinPerMinute < 1 || a.UploadPerMinute < 1:
+		l.errs = append(l.errs, "IMAGE_PROCESSING_CONCURRENCY dan RATE_LIMIT_* minimal 1")
+	}
+	if cfg.Jobs.CloseDaysInterval < 10*time.Second || cfg.Jobs.CleanupInterval < time.Minute {
+		l.errs = append(l.errs, "JOB_CLOSE_DAYS_INTERVAL_SECONDS minimal 10 dan JOB_CLEANUP_INTERVAL_MINUTES minimal 1")
 	}
 
 	if len(l.errs) > 0 {

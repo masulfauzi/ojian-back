@@ -48,12 +48,50 @@ func (r *fakeRepo) Delete(_ context.Context, _, id uuid.UUID) error {
 	return nil
 }
 
+func (r *fakeRepo) HashExists(_ context.Context, uploader uuid.UUID, sha string) (bool, error) {
+	for _, m := range r.items {
+		if m.UploadedBy == uploader && m.SHA256 != nil && *m.SHA256 == sha {
+			return true, nil
+		}
+	}
+	return false, nil
+}
+
+func (r *fakeRepo) LeaveProofs(_ context.Context, schoolID, uploader uuid.UUID, ids []uuid.UUID) ([]MediaFile, error) {
+	out := []MediaFile{}
+	for _, id := range ids {
+		if m, ok := r.items[id]; ok && m.SchoolID == schoolID && m.UploadedBy == uploader && m.Purpose == PurposeLeaveProof {
+			out = append(out, *m)
+		}
+	}
+	return out, nil
+}
+
+func (r *fakeRepo) SweepExpired(_ context.Context, now time.Time, _ int, remove func(MediaFile) error) (int, error) {
+	n := 0
+	for id, m := range r.items {
+		if m.ExpiresAt != nil && m.ExpiresAt.Before(now) && remove(*m) == nil {
+			delete(r.items, id)
+			n++
+		}
+	}
+	return n, nil
+}
+
+func (r *fakeRepo) SweepOrphanProofs(context.Context, time.Time, int, func(MediaFile) error) (int, error) {
+	return 0, nil
+}
+
 type fakeStorage struct{ objects map[string][]byte }
 
 func (s *fakeStorage) Put(_ context.Context, key string, r io.Reader, _ int64, _ string) error {
 	b, _ := io.ReadAll(r)
 	s.objects[key] = b
 	return nil
+}
+
+func (s *fakeStorage) PresignDownload(ctx context.Context, key string, ttl time.Duration, name string) (string, error) {
+	return s.PresignGet(ctx, key, ttl, name)
 }
 
 func (s *fakeStorage) PresignGet(_ context.Context, key string, _ time.Duration, _ string) (string, error) {

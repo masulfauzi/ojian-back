@@ -94,6 +94,41 @@ func (g *Guard) Can(menuCode string, action Action) fiber.Handler {
 	}
 }
 
+// CanAny mewajibkan role aktif punya hak `action` pada salah satu menu (mis. halaman milik siswa
+// atau halaman admin). Service tetap memeriksa kepemilikan data.
+func (g *Guard) CanAny(action Action, menuCodes ...string) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		id, err := MustCurrentUser(c)
+		if err != nil {
+			return err
+		}
+		for _, menu := range menuCodes {
+			ok, err := g.perms.HasPermission(c.UserContext(), id.RoleID, menu, action)
+			if err != nil {
+				return apperror.Internal(err)
+			}
+			if ok {
+				return c.Next()
+			}
+		}
+		return apperror.Forbidden("Anda tidak memiliki akses ke resource ini")
+	}
+}
+
+// CanFunc seperti Can, tetapi menu dan aksi ditentukan dari request (mis. dari field purpose).
+func (g *Guard) CanFunc(resolve func(c *fiber.Ctx) (menuCode string, action Action)) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		menu, action := resolve(c)
+		return g.Can(menu, action)(c)
+	}
+}
+
+// HasPermission dipakai lewat adapter oleh service yang aturan datanya bergantung pada hak akses
+// role aktif (mis. wali kelas vs admin presensi).
+func (g *Guard) HasPermission(ctx context.Context, roleID uuid.UUID, menuCode string, action Action) (bool, error) {
+	return g.perms.HasPermission(ctx, roleID, menuCode, action)
+}
+
 // CurrentUser mengambil identitas user yang disimpan oleh Authenticated.
 func CurrentUser(c *fiber.Ctx) (identity.Identity, bool) {
 	id, ok := c.Locals(identityKey{}).(identity.Identity)

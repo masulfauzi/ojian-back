@@ -8,8 +8,10 @@ import (
 )
 
 const (
-	PurposeQuestion = "question"
-	PurposeAnswer   = "answer"
+	PurposeQuestion   = "question"
+	PurposeAnswer     = "answer"
+	PurposeSelfie     = "selfie"
+	PurposeLeaveProof = "leave_proof"
 )
 
 // MediaFile adalah entity GORM untuk tabel media_files. File-nya sendiri ada di penyimpanan
@@ -26,7 +28,11 @@ type MediaFile struct {
 	Height          *int
 	DurationSeconds *int
 	UploadedBy      uuid.UUID `gorm:"type:uuid"`
-	CreatedAt       time.Time
+	// SHA256 adalah hash berkas asli (sebelum diproses); dipakai mendeteksi selfie yang diunggah ulang.
+	SHA256 *string `gorm:"column:sha256"`
+	// ExpiresAt: berkas dihapus otomatis oleh job pembersihan setelah waktu ini (selfie).
+	ExpiresAt *time.Time
+	CreatedAt time.Time
 	DeletedAt       gorm.DeletedAt
 }
 

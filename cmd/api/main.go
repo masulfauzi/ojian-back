@@ -19,6 +19,7 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	_ "time/tzdata" // data zona waktu tertanam agar time.LoadLocation jalan di container minimal
 
 	_ "github.com/USERNAME/exam-api/docs"
 	"github.com/USERNAME/exam-api/internal/app"

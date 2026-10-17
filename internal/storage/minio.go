@@ -21,6 +21,9 @@ const region = "us-east-1"
 type Storage interface {
 	Put(ctx context.Context, key string, r io.Reader, size int64, contentType string) error
 	PresignGet(ctx context.Context, key string, ttl time.Duration, downloadName string) (string, error)
+	// PresignDownload seperti PresignGet tetapi memaksa unduh (Content-Disposition: attachment),
+	// dipakai untuk berkas yang tidak boleh dirender inline (mis. PDF bukti izin).
+	PresignDownload(ctx context.Context, key string, ttl time.Duration, downloadName string) (string, error)
 	Remove(ctx context.Context, key string) error
 }
 
@@ -70,6 +73,16 @@ func (m *MinIO) PresignGet(ctx context.Context, key string, ttl time.Duration, d
 	if downloadName != "" {
 		params.Set("response-content-disposition", fmt.Sprintf("inline; filename=%q", downloadName))
 	}
+	u, err := m.presigner.PresignedGetObject(ctx, m.bucket, key, ttl, params)
+	if err != nil {
+		return "", err
+	}
+	return u.String(), nil
+}
+
+func (m *MinIO) PresignDownload(ctx context.Context, key string, ttl time.Duration, downloadName string) (string, error) {
+	params := url.Values{}
+	params.Set("response-content-disposition", fmt.Sprintf("attachment; filename=%q", downloadName))
 	u, err := m.presigner.PresignedGetObject(ctx, m.bucket, key, ttl, params)
 	if err != nil {
 		return "", err

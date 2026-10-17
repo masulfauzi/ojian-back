@@ -35,6 +35,8 @@ type Error struct {
 	Code    Code
 	Message string
 	Fields  []FieldError
+	// Status (opsional) menimpa pemetaan HTTP status bawaan; dipakai kode domain (lihat Coded).
+	Status int
 	// Err adalah penyebab asli (opsional), tidak pernah dikirim ke klien.
 	Err error
 }
@@ -50,6 +52,9 @@ func (e *Error) Unwrap() error { return e.Err }
 
 // HTTPStatus memetakan kode error aplikasi ke HTTP status.
 func (e *Error) HTTPStatus() int {
+	if e.Status != 0 {
+		return e.Status
+	}
 	switch e.Code {
 	case CodeBadRequest, CodeValidation:
 		return http.StatusBadRequest
@@ -82,15 +87,22 @@ func Validation(fields []FieldError) *Error {
 	return &Error{Code: CodeValidation, Message: "Validasi gagal", Fields: fields}
 }
 
+// Coded membuat error domain dengan kode stabil yang dikirim ke klien (mis. NOT_SCHOOL_DAY)
+// dan HTTP status tertentu (mis. 422, 413, 415).
+func Coded(code Code, status int, message string) *Error {
+	return &Error{Code: code, Message: message, Status: status}
+}
+
 // Internal membungkus error tak terduga. Pesan ke klien selalu generik.
 func Internal(err error) *Error {
 	return &Error{Code: CodeInternal, Message: InternalMessage, Err: err}
 }
 
 // PublicCode mengembalikan kode yang perlu dikirim ke klien agar bisa ditangani khusus
-// (mis. ROLE_NOT_ACTIVE). Kode lain cukup diwakili HTTP status sehingga dikosongkan.
+// (mis. ROLE_NOT_ACTIVE dan kode domain dari Coded). Kode lain cukup diwakili HTTP status
+// sehingga dikosongkan.
 func (e *Error) PublicCode() string {
-	if e.Code == CodeRoleNotActive {
+	if e.Code == CodeRoleNotActive || e.Status != 0 {
 		return string(e.Code)
 	}
 	return ""

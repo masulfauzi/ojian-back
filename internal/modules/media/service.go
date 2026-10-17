@@ -6,8 +6,6 @@ import (
 	"errors"
 	"image"
 	_ "image/gif" // registrasi decoder untuk image.DecodeConfig
-	_ "image/jpeg"
-	_ "image/png"
 	"io"
 	"net/http"
 	"path/filepath"
@@ -26,6 +24,7 @@ import (
 type Storage interface {
 	Put(ctx context.Context, key string, r io.Reader, size int64, contentType string) error
 	PresignGet(ctx context.Context, key string, ttl time.Duration, downloadName string) (string, error)
+	PresignDownload(ctx context.Context, key string, ttl time.Duration, downloadName string) (string, error)
 	Remove(ctx context.Context, key string) error
 }
 
@@ -42,10 +41,14 @@ type Service struct {
 	urlTTL   time.Duration
 	maxBytes int64
 	now      func() time.Time
+	// att dan images diisi ConfigureAttendance (presensi selfie dan bukti izin).
+	att    AttendanceOptions
+	images *imagePipeline
 }
 
 func NewService(repo Repository, storage Storage, usage UsageChecker, urlTTL time.Duration, maxBytes int64) *Service {
-	return &Service{repo: repo, storage: storage, usage: usage, urlTTL: urlTTL, maxBytes: maxBytes, now: time.Now}
+	return &Service{repo: repo, storage: storage, usage: usage, urlTTL: urlTTL, maxBytes: maxBytes, now: time.Now,
+		images: newImagePipeline(1)}
 }
 
 // Upload menyimpan file soal. Tipe divalidasi dari ekstensi dan isi file (bukan dari klien).
