@@ -36,3 +36,18 @@ func ExamGuardMessage(err error) (string, bool) {
 	}
 	return "", false
 }
+
+// pgCodeJournalDate adalah kode error kustom trigger tanggal jurnal di luar semester.
+const pgCodeJournalDate = "JR001"
+
+// IsJournalDateGuard memeriksa apakah err berasal dari trigger guard_teaching_journals_date (JR001).
+func IsJournalDateGuard(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == pgCodeJournalDate
+}
+
+// IsFKViolation memeriksa pelanggaran foreign key (23503) pada error yang belum diterjemahkan GORM.
+func IsFKViolation(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "23503"
+}

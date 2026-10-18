@@ -28,6 +28,13 @@ type Config struct {
 	Storage    StorageConfig
 	Attendance AttendanceConfig
 	Jobs       JobsConfig
+	Journal    JournalConfig
+}
+
+// JournalConfig mengatur ekspor Excel jurnal mengajar.
+type JournalConfig struct {
+	ExportMaxRows   int
+	ExportPerMinute int
 }
 
 // AttendanceConfig mengatur unggahan selfie dan bukti izin serta pembatasan laju presensi.
@@ -164,6 +171,10 @@ func Load() (*Config, error) {
 			CloseDaysInterval: time.Duration(l.int("JOB_CLOSE_DAYS_INTERVAL_SECONDS", 300)) * time.Second,
 			CleanupInterval:   time.Duration(l.int("JOB_CLEANUP_INTERVAL_MINUTES", 60)) * time.Minute,
 		},
+		Journal: JournalConfig{
+			ExportMaxRows:   l.int("EXPORT_MAX_ROWS", 50000),
+			ExportPerMinute: l.int("RATE_LIMIT_EXPORT_PER_MINUTE", 5),
+		},
 		Seed: SeedConfig{
 			AdminName:     l.str("SEED_ADMIN_NAME", "Administrator"),
 			AdminUsername: l.str("SEED_ADMIN_USERNAME", "admin"),
@@ -207,6 +218,10 @@ func Load() (*Config, error) {
 	}
 	if cfg.Jobs.CloseDaysInterval < 10*time.Second || cfg.Jobs.CleanupInterval < time.Minute {
 		l.errs = append(l.errs, "JOB_CLOSE_DAYS_INTERVAL_SECONDS minimal 10 dan JOB_CLEANUP_INTERVAL_MINUTES minimal 1")
+	}
+
+	if cfg.Journal.ExportMaxRows < 100 || cfg.Journal.ExportPerMinute < 1 {
+		l.errs = append(l.errs, "EXPORT_MAX_ROWS minimal 100 dan RATE_LIMIT_EXPORT_PER_MINUTE minimal 1")
 	}
 
 	if len(l.errs) > 0 {

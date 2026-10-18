@@ -143,4 +143,3 @@ func (r *gormRepository) SweepOrphanProofs(ctx context.Context, before time.Time
 		LIMIT ?
 		FOR UPDATE OF m SKIP LOCKED`, before, limit, remove)
 }
-

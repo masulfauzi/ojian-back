@@ -114,7 +114,9 @@ func (r *fakeRepo) Submit(_ context.Context, id uuid.UUID, reason string) (bool,
 	return true, nil
 }
 
-func (r *fakeRepo) SweepTimeouts(context.Context, time.Duration, int) ([]uuid.UUID, error) { return nil, nil }
+func (r *fakeRepo) SweepTimeouts(context.Context, time.Duration, int) ([]uuid.UUID, error) {
+	return nil, nil
+}
 func (r *fakeRepo) PendingGrading(context.Context, time.Duration, int) ([]uuid.UUID, error) {
 	return nil, nil
 }
@@ -188,7 +190,9 @@ func (r *fakeRepo) RegradeTargets(context.Context, uuid.UUID) ([]uuid.UUID, erro
 func (r *fakeRepo) OptionDistribution(context.Context, uuid.UUID, bool) ([]OptionCount, error) {
 	return nil, nil
 }
-func (r *fakeRepo) ItemStats(context.Context, uuid.UUID) (*ItemStats, error) { return &ItemStats{}, nil }
+func (r *fakeRepo) ItemStats(context.Context, uuid.UUID) (*ItemStats, error) {
+	return &ItemStats{}, nil
+}
 
 type fakeStudents map[uuid.UUID]*StudentRef
 
@@ -229,8 +233,10 @@ func (f fakeBank) Present(_ context.Context, id uuid.UUID, _ int32, _ bool) (*Pr
 	return &PresentedQuestion{Type: v.Type, Content: v.Content}, nil
 }
 
-func (f fakeBank) Keyed(_ context.Context, id uuid.UUID) (*KeyedVersion, error) { return f.versions[id], nil }
-func (f fakeBank) Lock(context.Context, []uuid.UUID) error                      { return nil }
+func (f fakeBank) Keyed(_ context.Context, id uuid.UUID) (*KeyedVersion, error) {
+	return f.versions[id], nil
+}
+func (f fakeBank) Lock(context.Context, []uuid.UUID) error { return nil }
 
 // fakeGrader: single_choice cocok dengan kunci {"correct":"x"}; essay manual; short_answer
 // hibrida (tidak cocok → needs_review).

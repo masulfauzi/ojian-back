@@ -185,7 +185,9 @@ func (r *fakeRepo) ResetToAbsent(_ context.Context, studentID uuid.UUID, d date.
 func (r *fakeRepo) CloseTargets(context.Context, time.Time, time.Duration) ([]CloseTarget, error) {
 	return nil, nil
 }
-func (r *fakeRepo) CloseDay(context.Context, uuid.UUID, date.Date) (int, bool, error) { return 0, false, nil }
+func (r *fakeRepo) CloseDay(context.Context, uuid.UUID, date.Date) (int, bool, error) {
+	return 0, false, nil
+}
 func (r *fakeRepo) ApplyLeave(_ context.Context, in ApplyLeaveInput, status string) ([]LeaveDay, error) {
 	out := []LeaveDay{}
 	for d := in.StartDate; !d.After(in.EndDate); d = date.Of(d.AddDate(0, 0, 1)) {
@@ -290,7 +292,9 @@ func (f *fixture) at(day string, h, m, s int) time.Time {
 	return d.Add(time.Duration(h)*time.Hour + time.Duration(m)*time.Minute + time.Duration(s)*time.Second)
 }
 
-func selfie() CheckInInput { return CheckInInput{Selfie: []byte("jpeg"), SelfieSize: 4, IP: "10.0.0.1"} }
+func selfie() CheckInInput {
+	return CheckInInput{Selfie: []byte("jpeg"), SelfieSize: 4, IP: "10.0.0.1"}
+}
 
 func code(t *testing.T, err error) string {
 	t.Helper()

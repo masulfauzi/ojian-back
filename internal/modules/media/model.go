@@ -33,7 +33,7 @@ type MediaFile struct {
 	// ExpiresAt: berkas dihapus otomatis oleh job pembersihan setelah waktu ini (selfie).
 	ExpiresAt *time.Time
 	CreatedAt time.Time
-	DeletedAt       gorm.DeletedAt
+	DeletedAt gorm.DeletedAt
 }
 
 func (MediaFile) TableName() string { return "media_files" }

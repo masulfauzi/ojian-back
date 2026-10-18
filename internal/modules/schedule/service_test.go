@@ -47,7 +47,9 @@ func (r *fakeRepo) FindForUpdate(ctx context.Context, schoolID, id uuid.UUID) (*
 	return r.Find(ctx, schoolID, id)
 }
 
-func (r *fakeRepo) List(context.Context, ListFilter) ([]ScheduleRow, int64, error) { return nil, 0, nil }
+func (r *fakeRepo) List(context.Context, ListFilter) ([]ScheduleRow, int64, error) {
+	return nil, 0, nil
+}
 
 func (r *fakeRepo) Update(_ context.Context, s *Schedule) error {
 	cp := *s
@@ -78,8 +80,10 @@ func (r *fakeRepo) Delete(_ context.Context, _, id uuid.UUID) error {
 	return nil
 }
 
-func (r *fakeRepo) AttemptCount(_ context.Context, id uuid.UUID) (int64, error) { return r.attempts[id], nil }
-func (r *fakeRepo) QuestionCount(context.Context, uuid.UUID) (int, error)       { return 10, nil }
+func (r *fakeRepo) AttemptCount(_ context.Context, id uuid.UUID) (int64, error) {
+	return r.attempts[id], nil
+}
+func (r *fakeRepo) QuestionCount(context.Context, uuid.UUID) (int, error) { return 10, nil }
 
 func (r *fakeRepo) Classes(_ context.Context, id uuid.UUID) ([]ClassRef, error) {
 	out := []ClassRef{}
