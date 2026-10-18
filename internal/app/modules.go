@@ -16,6 +16,7 @@ import (
 	holidaycal "github.com/USERNAME/exam-api/internal/modules/calendar"
 	"github.com/USERNAME/exam-api/internal/modules/classroom"
 	"github.com/USERNAME/exam-api/internal/modules/exam"
+	"github.com/USERNAME/exam-api/internal/modules/journal"
 	"github.com/USERNAME/exam-api/internal/modules/leave"
 	"github.com/USERNAME/exam-api/internal/modules/media"
 	"github.com/USERNAME/exam-api/internal/modules/menu"
@@ -123,6 +124,9 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	leaveService := leave.NewService(leave.NewRepository(db), leaveEffects{attendance: attendanceService},
 		leaveProofs{media: mediaService}, perms, tx, clk)
 
+	// Jurnal mengajar.
+	journalService := journal.NewService(journal.NewRepository(db), subjectService, perms, clk, cfg.Journal.ExportMaxRows)
+
 	jobs := []Background{worker}
 	if cfg.Jobs.Enabled {
 		jobs = append(jobs, scheduler.New(logger,
@@ -163,6 +167,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		attendance.New(attendanceService, validate, guard, attendance.Options{
 			MaxSelfieBytes: cfg.Attendance.MaxSelfieBytes, CheckinPerMinute: cfg.Attendance.CheckinPerMinute}),
 		leave.New(leaveService, validate, guard),
+		journal.New(journalService, validate, guard, cfg.Journal.ExportPerMinute),
 	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)
