@@ -165,6 +165,14 @@ func TestJournalServiceStudentsAndExport(t *testing.T) {
 	_, err = svc.Update(ctx, teacher2, "", "", today.ID, req("2026-10-19", 3, 3, "x x x"))
 	assert.True(t, apperror.HasCode(err, apperror.CodeNotFound))
 
+	sum, err := svc.Summary(ctx, teacher, "", "")
+	require.NoError(t, err)
+	assert.Equal(t, 2, sum.Meetings)
+	assert.Equal(t, 3, sum.Periods)
+	require.Len(t, sum.ByMonth, 1)
+	assert.Equal(t, "2026-10", sum.ByMonth[0].Month)
+	require.Len(t, sum.ByClasses, 1)
+
 	// Ekspor dari database lalu dibuka kembali.
 	file, err := svc.Export(ctx, teacher, journal.ExportQuery{IncludeAttendance: true}, true)
 	require.NoError(t, err)

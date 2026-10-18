@@ -288,8 +288,9 @@ const periods = "sum(j.period_to - j.period_from + 1)"
 
 func (r *gormRepository) SummaryByMonth(ctx context.Context, f ListFilter) ([]SummaryRow, error) {
 	rows := []SummaryRow{}
-	err := r.filtered(ctx, f).Select("to_char(j.journal_date, 'YYYY-MM') AS key, count(*) AS meetings, " + periods + " AS periods").
-		Group("1").Order("1").Scan(&rows).Error
+	const month = "to_char(j.journal_date, 'YYYY-MM')"
+	err := r.filtered(ctx, f).Select(month + " AS key, count(*) AS meetings, " + periods + " AS periods").
+		Group(month).Order(month).Scan(&rows).Error
 	return rows, err
 }
 
