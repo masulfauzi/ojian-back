@@ -6469,6 +6469,1094 @@
                 }
             }
         },
+        "/journal-settings": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Nilai bawaan dipakai bila sekolah belum menyimpan pengaturan. Izin: journal_settings.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rekap Jurnal"
+                ],
+                "summary": "Pengaturan jurnal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_journal.SettingsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "max_period, edit_window_days, schedule_min_occurrences, serta data tanda tangan laporan (kepala sekolah, NIP, kota). Izin: journal_settings.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rekap Jurnal"
+                ],
+                "summary": "Ubah pengaturan jurnal",
+                "parameters": [
+                    {
+                        "description": "Pengaturan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_journal.SettingsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_journal.SettingsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/journals": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jurnal semua guru di sekolah pada semester kerja. Filter teacher_id, class_id, subject_id, month atau from/to, search. Izin: journal_reports.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Rekap Jurnal"
+                ],
+                "summary": "Rekap jurnal semua guru",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter guru",
+                        "name": "teacher_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter kelas",
+                        "name": "class_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter mapel",
+                        "name": "subject_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM",
+                        "name": "month",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM-DD",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM-DD",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari materi",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "attendance_summary",
+                        "name": "include",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 50,
+                        "description": "Jumlah per halaman (maks 200)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_journal.ListResponse"
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jurnal milik guru yang login (teacher_id tidak diterima dari body). Tanggal tidak setelah hari ini, paling lama edit_window_days ke belakang, di dalam semester kerja, dan hari sekolah. Kode error: JOURNAL_DATE_FUTURE, JOURNAL_DATE_TOO_OLD, JOURNAL_DATE_OUTSIDE_SEMESTER, NOT_SCHOOL_DAY, JOURNAL_PERIOD_INVALID, CLASS_NOT_IN_SEMESTER (422); JOURNAL_PERIOD_OVERLAP (409). Izin: my_journals.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jurnal Mengajar"
+                ],
+                "summary": "Tambah jurnal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Data jurnal",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_journal.JournalRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_journal.JournalResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/journals/export": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Dengan teacher_id: format sama dengan ekspor guru. Tanpa teacher_id: sheet \"Jurnal\" (kolom Guru, urut guru lalu tanggal) dan \"Rekap Guru\". EXPORT_TOO_LARGE (422), RATE_LIMITED (429). Izin: journal_reports.view.",
+                "produces": [
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ],
+                "tags": [
+                    "Rekap Jurnal"
+                ],
+                "summary": "Unduh rekap jurnal (Excel, admin)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Satu guru (kosong = semua guru)",
+                        "name": "teacher_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM-DD (di dalam semester)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM-DD (di dalam semester)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Sertakan kolom kehadiran",
+                        "name": "include_attendance",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/journals/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jurnal milik guru yang login pada semester kerja (semester_id atau header X-Semester-ID; kosong = semester aktif). Filter month (YYYY-MM) atau from/to, class_id, subject_id, search (materi), include=attendance_summary. Paginasi bawaan 50, maks 200. Izin: my_journals.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jurnal Mengajar"
+                ],
+                "summary": "Jurnal mengajar saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM",
+                        "name": "month",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM-DD (di dalam semester)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM-DD (di dalam semester)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter kelas",
+                        "name": "class_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter mapel",
+                        "name": "subject_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari materi",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "attendance_summary",
+                        "name": "include",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 50,
+                        "description": "Jumlah per halaman (maks 200)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_journal.ListResponse"
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "SEMESTER_NOT_FOUND",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "NO_ACTIVE_SEMESTER",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/journals/me/export": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Berkas .xlsx: sheet \"Jurnal Mengajar\" (judul, identitas, tabel, total JP, tanda tangan) dan \"Rekap\" per kelas+mapel. include_attendance=false menghilangkan kolom kehadiran. Lebih dari EXPORT_MAX_ROWS baris: EXPORT_TOO_LARGE (422); terlalu sering: RATE_LIMITED (429). Izin: my_journals.view.",
+                "produces": [
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ],
+                "tags": [
+                    "Jurnal Mengajar"
+                ],
+                "summary": "Unduh jurnal saya (Excel)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM-DD (di dalam semester)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "YYYY-MM-DD (di dalam semester)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "default": true,
+                        "description": "Sertakan kolom kehadiran",
+                        "name": "include_attendance",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "429": {
+                        "description": "Too Many Requests",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/journals/me/summary": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jumlah pertemuan, total jam pelajaran, per bulan, dan per kelas+mapel pada semester kerja. Izin: my_journals.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jurnal Mengajar"
+                ],
+                "summary": "Ringkasan jurnal saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_journal.SummaryResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/journals/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hanya jurnal milik sendiri (lainnya 404), beserta ringkasan kehadiran kelas. Izin: my_journals.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jurnal Mengajar"
+                ],
+                "summary": "Detail jurnal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Journal ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_journal.JournalResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hanya milik sendiri dan selama masih dalam jendela edit (JOURNAL_LOCKED 409). Perubahan divalidasi ulang seperti saat membuat. Izin: my_journals.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jurnal Mengajar"
+                ],
+                "summary": "Ubah jurnal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Journal ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Data jurnal",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_journal.JournalRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_journal.JournalResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hanya milik sendiri dan selama masih dalam jendela edit (JOURNAL_LOCKED 409). Izin: my_journals.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jurnal Mengajar"
+                ],
+                "summary": "Hapus jurnal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Journal ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/journals/{id}/students": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Siswa aktif kelas pada semester jurnal dengan status presensi PAGI pada tanggal jurnal (bukan kehadiran per jam pelajaran). Hari lampau tanpa presensi = absent, hari ini tanpa presensi = null. Tanpa selfie dan lokasi. Pemilik jurnal (my_journals.view) atau admin (journal_reports.view); lainnya 404.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jurnal Mengajar"
+                ],
+                "summary": "Siswa dan kehadiran pada jurnal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Journal ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_journal.StudentsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/leaves": {
             "get": {
                 "security": [
@@ -9470,6 +10558,1166 @@
                                     }
                                 }
                             ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/schedules": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jadwal semua guru pada semester kerja, filter teacher_id, class_id, day_of_week. Izin: teaching_schedules.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Jadwal guru",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter guru",
+                        "name": "teacher_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter kelas",
+                        "name": "class_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "1 Senin ... 7 Minggu",
+                        "name": "day_of_week",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingschedule.ListResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "teacher_id wajib dan harus memegang role teacher. Izin: teaching_schedules.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Tambah slot jadwal (admin)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Data",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingschedule.SlotRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingschedule.SlotResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/schedules/class/{classId}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jadwal semua guru untuk satu kelas pada semester kerja, dikelompokkan per hari. Dua guru pada jam yang sama ditampilkan apa adanya. Izin: teaching_schedules.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Jadwal per kelas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Class ID (UUID)",
+                        "name": "classId",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingschedule.ClassScheduleResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/schedules/generate": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Per guru dalam transaksi dengan advisory lock; slot manual dan terkunci dipertahankan. Izin: teaching_schedules.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Bentuk jadwal dari jurnal (admin)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Data",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingschedule.GenerateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingschedule.GenerateResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/schedules/generate/preview": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "teacher_ids kosong = semua guru yang punya jurnal. Izin: teaching_schedules.view.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Pratinjau jadwal dari jurnal (admin)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Data",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingschedule.GenerateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingschedule.PreviewResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/schedules/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jadwal guru yang login pada semester kerja. Izin: my_schedule.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Jadwal mengajar saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingschedule.ListResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Slot manual (source manual). Beririsan: SCHEDULE_OVERLAP (409). Izin: my_schedule.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Tambah slot jadwal saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Data",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingschedule.SlotRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingschedule.SlotResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/schedules/me/generate": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengganti slot generated yang tidak terkunci; slot manual dan terkunci dipertahankan. Izin: my_schedule.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Bentuk jadwal saya dari jurnal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Data",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingschedule.GenerateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingschedule.GenerateResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/schedules/me/generate/preview": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menghitung jadwal dari pola jurnal tanpa menyimpan: sesi bersambung digabung, pola dengan occurrences \u003c min_occurrences ditolak (below_threshold), bentrok diselesaikan per hari (conflict / conflict_with_manual). Izin: my_schedule.view.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Pratinjau jadwal dari jurnal saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Data",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingschedule.GenerateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingschedule.PreviewResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/schedules/me/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengubah kelas/mapel/hari/jam menjadikan slot manual; hanya mengubah is_locked mempertahankan sumbernya. Slot milik guru lain 404. Izin: my_schedule.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Ubah atau kunci slot jadwal saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Schedule ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Data",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingschedule.UpdateSlotRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingschedule.SlotResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Izin: my_schedule.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Hapus slot jadwal saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Schedule ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/schedules/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Izin: teaching_schedules.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Ubah slot jadwal (admin)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Schedule ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Data",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingschedule.UpdateSlotRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingschedule.SlotResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Izin: teaching_schedules.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jadwal Mengajar"
+                ],
+                "summary": "Hapus slot jadwal (admin)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Schedule ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody"
                         }
                     },
                     "400": {
@@ -14657,6 +16905,399 @@
                 }
             }
         },
+        "internal_modules_journal.AttendanceSummary": {
+            "type": "object",
+            "properties": {
+                "absent": {
+                    "type": "integer",
+                    "example": 0
+                },
+                "excused": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "late": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "not_yet": {
+                    "type": "integer",
+                    "example": 0
+                },
+                "present": {
+                    "type": "integer",
+                    "example": 28
+                },
+                "sick": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 32
+                }
+            }
+        },
+        "internal_modules_journal.ClassSubjectSummary": {
+            "type": "object",
+            "properties": {
+                "class": {
+                    "$ref": "#/definitions/internal_modules_journal.Ref"
+                },
+                "meetings": {
+                    "type": "integer",
+                    "example": 8
+                },
+                "periods": {
+                    "type": "integer",
+                    "example": 16
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_journal.Ref"
+                }
+            }
+        },
+        "internal_modules_journal.JournalRequest": {
+            "type": "object",
+            "required": [
+                "class_id",
+                "journal_date",
+                "period_from",
+                "period_to",
+                "subject_id",
+                "topic"
+            ],
+            "properties": {
+                "class_id": {
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000001"
+                },
+                "journal_date": {
+                    "type": "string",
+                    "example": "2026-10-19"
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "example": "Praktikum dilanjutkan pertemuan berikutnya."
+                },
+                "period_from": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "period_to": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000002"
+                },
+                "topic": {
+                    "type": "string",
+                    "maxLength": 4000,
+                    "example": "Pengantar basis data relasional: tabel, baris, dan kunci utama."
+                }
+            }
+        },
+        "internal_modules_journal.JournalResponse": {
+            "type": "object",
+            "properties": {
+                "attendance_summary": {
+                    "$ref": "#/definitions/internal_modules_journal.AttendanceSummary"
+                },
+                "class": {
+                    "$ref": "#/definitions/internal_modules_journal.Ref"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-10-19T09:00:00+07:00"
+                },
+                "day_name": {
+                    "type": "string",
+                    "example": "Senin"
+                },
+                "day_of_week": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "editable": {
+                    "description": "Editable: masih dalam jendela edit (edit_window_days).",
+                    "type": "boolean",
+                    "example": true
+                },
+                "id": {
+                    "type": "string",
+                    "example": "7e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "journal_date": {
+                    "type": "string",
+                    "example": "2026-10-19"
+                },
+                "notes": {
+                    "type": "string",
+                    "example": "Praktikum dilanjutkan"
+                },
+                "period_from": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "period_to": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "periods": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_journal.Ref"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_journal.Ref"
+                },
+                "topic": {
+                    "type": "string",
+                    "example": "Pengantar basis data relasional"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-10-19T09:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_journal.ListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_journal.JournalResponse"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_journal.SemesterRef"
+                }
+            }
+        },
+        "internal_modules_journal.MonthSummary": {
+            "type": "object",
+            "properties": {
+                "meetings": {
+                    "type": "integer",
+                    "example": 12
+                },
+                "month": {
+                    "type": "string",
+                    "example": "2026-10"
+                },
+                "periods": {
+                    "type": "integer",
+                    "example": 24
+                }
+            }
+        },
+        "internal_modules_journal.Ref": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000001"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "XI RPL 1"
+                }
+            }
+        },
+        "internal_modules_journal.SemesterRef": {
+            "type": "object",
+            "properties": {
+                "academic_year": {
+                    "type": "string",
+                    "example": "2026/2027"
+                },
+                "end_date": {
+                    "type": "string",
+                    "example": "2026-12-19"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "start_date": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                },
+                "term": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_journal.SettingsRequest": {
+            "type": "object",
+            "required": [
+                "edit_window_days",
+                "max_period",
+                "schedule_min_occurrences"
+            ],
+            "properties": {
+                "edit_window_days": {
+                    "type": "integer",
+                    "maximum": 120,
+                    "minimum": 0,
+                    "example": 14
+                },
+                "max_period": {
+                    "type": "integer",
+                    "maximum": 20,
+                    "minimum": 1,
+                    "example": 12
+                },
+                "principal_name": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "example": "Drs. Budi Santoso, M.Pd."
+                },
+                "principal_nip": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "example": "196801011990031001"
+                },
+                "report_city": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Semarang"
+                },
+                "schedule_min_occurrences": {
+                    "type": "integer",
+                    "maximum": 20,
+                    "minimum": 1,
+                    "example": 2
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_journal.SettingsResponse": {
+            "type": "object",
+            "properties": {
+                "edit_window_days": {
+                    "type": "integer",
+                    "example": 14
+                },
+                "max_period": {
+                    "type": "integer",
+                    "example": 12
+                },
+                "principal_name": {
+                    "type": "string",
+                    "example": "Drs. Budi Santoso, M.Pd."
+                },
+                "principal_nip": {
+                    "type": "string",
+                    "example": "196801011990031001"
+                },
+                "report_city": {
+                    "type": "string",
+                    "example": "Semarang"
+                },
+                "schedule_min_occurrences": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_journal.StudentItem": {
+            "type": "object",
+            "properties": {
+                "checked_in_at": {
+                    "type": "string",
+                    "example": "2026-10-19T06:41:10+07:00"
+                },
+                "late_minutes": {
+                    "type": "integer",
+                    "example": 0
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Ahmad"
+                },
+                "nis": {
+                    "type": "string",
+                    "example": "12345"
+                },
+                "source": {
+                    "type": "string",
+                    "example": "selfie"
+                },
+                "status": {
+                    "description": "Status: present | late | excused | sick | absent | null (belum presensi).",
+                    "type": "string",
+                    "example": "present"
+                },
+                "student_id": {
+                    "type": "string",
+                    "example": "8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_journal.StudentsResponse": {
+            "type": "object",
+            "properties": {
+                "journal": {
+                    "$ref": "#/definitions/internal_modules_journal.JournalResponse"
+                },
+                "students": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_journal.StudentItem"
+                    }
+                },
+                "summary": {
+                    "$ref": "#/definitions/internal_modules_journal.AttendanceSummary"
+                }
+            }
+        },
+        "internal_modules_journal.SummaryResponse": {
+            "type": "object",
+            "properties": {
+                "by_class_subject": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_journal.ClassSubjectSummary"
+                    }
+                },
+                "by_month": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_journal.MonthSummary"
+                    }
+                },
+                "meetings": {
+                    "type": "integer",
+                    "example": 40
+                },
+                "periods": {
+                    "type": "integer",
+                    "example": 80
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_journal.SemesterRef"
+                }
+            }
+        },
         "internal_modules_leave.CreateRequest": {
             "type": "object",
             "required": [
@@ -17242,6 +19883,397 @@
                     "maxLength": 150,
                     "minLength": 2,
                     "example": "Matematika"
+                }
+            }
+        },
+        "internal_modules_teachingschedule.CandidateView": {
+            "type": "object",
+            "properties": {
+                "class_id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "class_name": {
+                    "type": "string",
+                    "example": "XI RPL 1"
+                },
+                "conflict_with": {
+                    "description": "ConflictWith: slot pemenang (conflict) atau slot manual/terkunci (conflict_with_manual).",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_modules_teachingschedule.ConflictRef"
+                        }
+                    ]
+                },
+                "day_name": {
+                    "type": "string",
+                    "example": "Senin"
+                },
+                "day_of_week": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "first_date": {
+                    "type": "string",
+                    "example": "2026-07-20"
+                },
+                "last_date": {
+                    "type": "string",
+                    "example": "2026-10-12"
+                },
+                "occurrences": {
+                    "type": "integer",
+                    "example": 8
+                },
+                "period_from": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "period_to": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "reason": {
+                    "description": "Reason (hanya rejected): below_threshold | conflict | conflict_with_manual.",
+                    "type": "string",
+                    "example": "conflict"
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "subject_name": {
+                    "type": "string",
+                    "example": "Basis Data"
+                },
+                "teacher_id": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "teacher_name": {
+                    "type": "string",
+                    "example": "Bu Sari"
+                }
+            }
+        },
+        "internal_modules_teachingschedule.ClassScheduleResponse": {
+            "type": "object",
+            "properties": {
+                "class": {
+                    "$ref": "#/definitions/internal_modules_teachingschedule.Ref"
+                },
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingschedule.DayGroup"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingschedule.SemesterRef"
+                }
+            }
+        },
+        "internal_modules_teachingschedule.ConflictRef": {
+            "type": "object",
+            "properties": {
+                "class_name": {
+                    "type": "string",
+                    "example": "XI RPL 1"
+                },
+                "period_from": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "period_to": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "schedule_id": {
+                    "type": "string",
+                    "example": "5d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_teachingschedule.DayGroup": {
+            "type": "object",
+            "properties": {
+                "day_name": {
+                    "type": "string",
+                    "example": "Senin"
+                },
+                "day_of_week": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "slots": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingschedule.SlotResponse"
+                    }
+                }
+            }
+        },
+        "internal_modules_teachingschedule.GenerateRequest": {
+            "type": "object",
+            "properties": {
+                "min_occurrences": {
+                    "type": "integer",
+                    "maximum": 20,
+                    "minimum": 1,
+                    "example": 2
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "teacher_ids": {
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                    ]
+                }
+            }
+        },
+        "internal_modules_teachingschedule.GenerateResponse": {
+            "type": "object",
+            "properties": {
+                "created": {
+                    "type": "integer",
+                    "example": 6
+                },
+                "min_occurrences": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "rejected_below_threshold": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "rejected_conflict": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "removed": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingschedule.SemesterRef"
+                },
+                "teachers": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_teachingschedule.ListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingschedule.SlotResponse"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingschedule.SemesterRef"
+                }
+            }
+        },
+        "internal_modules_teachingschedule.PreviewResponse": {
+            "type": "object",
+            "properties": {
+                "accepted": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingschedule.CandidateView"
+                    }
+                },
+                "min_occurrences": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "rejected": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingschedule.CandidateView"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingschedule.SemesterRef"
+                }
+            }
+        },
+        "internal_modules_teachingschedule.Ref": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000001"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "XI RPL 1"
+                }
+            }
+        },
+        "internal_modules_teachingschedule.SemesterRef": {
+            "type": "object",
+            "properties": {
+                "academic_year": {
+                    "type": "string",
+                    "example": "2026/2027"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "term": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_teachingschedule.SlotRequest": {
+            "type": "object",
+            "required": [
+                "class_id",
+                "day_of_week",
+                "period_from",
+                "period_to",
+                "subject_id"
+            ],
+            "properties": {
+                "class_id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "day_of_week": {
+                    "type": "integer",
+                    "maximum": 7,
+                    "minimum": 1,
+                    "example": 1
+                },
+                "is_locked": {
+                    "type": "boolean",
+                    "example": false
+                },
+                "period_from": {
+                    "type": "integer",
+                    "maximum": 20,
+                    "minimum": 1,
+                    "example": 1
+                },
+                "period_to": {
+                    "type": "integer",
+                    "maximum": 20,
+                    "minimum": 1,
+                    "example": 2
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "teacher_id": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_teachingschedule.SlotResponse": {
+            "type": "object",
+            "properties": {
+                "class": {
+                    "$ref": "#/definitions/internal_modules_teachingschedule.Ref"
+                },
+                "day_name": {
+                    "type": "string",
+                    "example": "Senin"
+                },
+                "day_of_week": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "first_date": {
+                    "type": "string",
+                    "example": "2026-07-20"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "5d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_locked": {
+                    "type": "boolean",
+                    "example": false
+                },
+                "last_date": {
+                    "type": "string",
+                    "example": "2026-10-12"
+                },
+                "occurrences": {
+                    "type": "integer",
+                    "example": 8
+                },
+                "period_from": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "period_to": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "source": {
+                    "type": "string",
+                    "example": "generated"
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_teachingschedule.Ref"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_teachingschedule.Ref"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-10-19T09:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_teachingschedule.UpdateSlotRequest": {
+            "type": "object",
+            "properties": {
+                "class_id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "day_of_week": {
+                    "type": "integer",
+                    "maximum": 7,
+                    "minimum": 1,
+                    "example": 1
+                },
+                "is_locked": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "period_from": {
+                    "type": "integer",
+                    "maximum": 20,
+                    "minimum": 1,
+                    "example": 1
+                },
+                "period_to": {
+                    "type": "integer",
+                    "maximum": 20,
+                    "minimum": 1,
+                    "example": 2
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
                 }
             }
         },

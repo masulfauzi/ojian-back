@@ -1893,6 +1893,292 @@ definitions:
         maxItems: 300
         type: array
     type: object
+  internal_modules_journal.AttendanceSummary:
+    properties:
+      absent:
+        example: 0
+        type: integer
+      excused:
+        example: 1
+        type: integer
+      late:
+        example: 2
+        type: integer
+      not_yet:
+        example: 0
+        type: integer
+      present:
+        example: 28
+        type: integer
+      sick:
+        example: 1
+        type: integer
+      total:
+        example: 32
+        type: integer
+    type: object
+  internal_modules_journal.ClassSubjectSummary:
+    properties:
+      class:
+        $ref: '#/definitions/internal_modules_journal.Ref'
+      meetings:
+        example: 8
+        type: integer
+      periods:
+        example: 16
+        type: integer
+      subject:
+        $ref: '#/definitions/internal_modules_journal.Ref'
+    type: object
+  internal_modules_journal.JournalRequest:
+    properties:
+      class_id:
+        example: 00000000-0000-0000-0000-000000000001
+        type: string
+      journal_date:
+        example: "2026-10-19"
+        type: string
+      notes:
+        example: Praktikum dilanjutkan pertemuan berikutnya.
+        maxLength: 4000
+        type: string
+      period_from:
+        example: 1
+        type: integer
+      period_to:
+        example: 2
+        type: integer
+      subject_id:
+        example: 00000000-0000-0000-0000-000000000002
+        type: string
+      topic:
+        example: 'Pengantar basis data relasional: tabel, baris, dan kunci utama.'
+        maxLength: 4000
+        type: string
+    required:
+    - class_id
+    - journal_date
+    - period_from
+    - period_to
+    - subject_id
+    - topic
+    type: object
+  internal_modules_journal.JournalResponse:
+    properties:
+      attendance_summary:
+        $ref: '#/definitions/internal_modules_journal.AttendanceSummary'
+      class:
+        $ref: '#/definitions/internal_modules_journal.Ref'
+      created_at:
+        example: "2026-10-19T09:00:00+07:00"
+        type: string
+      day_name:
+        example: Senin
+        type: string
+      day_of_week:
+        example: 1
+        type: integer
+      editable:
+        description: 'Editable: masih dalam jendela edit (edit_window_days).'
+        example: true
+        type: boolean
+      id:
+        example: 7e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      journal_date:
+        example: "2026-10-19"
+        type: string
+      notes:
+        example: Praktikum dilanjutkan
+        type: string
+      period_from:
+        example: 1
+        type: integer
+      period_to:
+        example: 2
+        type: integer
+      periods:
+        example: 2
+        type: integer
+      subject:
+        $ref: '#/definitions/internal_modules_journal.Ref'
+      teacher:
+        $ref: '#/definitions/internal_modules_journal.Ref'
+      topic:
+        example: Pengantar basis data relasional
+        type: string
+      updated_at:
+        example: "2026-10-19T09:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_journal.ListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_journal.JournalResponse'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_journal.SemesterRef'
+    type: object
+  internal_modules_journal.MonthSummary:
+    properties:
+      meetings:
+        example: 12
+        type: integer
+      month:
+        example: 2026-10
+        type: string
+      periods:
+        example: 24
+        type: integer
+    type: object
+  internal_modules_journal.Ref:
+    properties:
+      id:
+        example: 00000000-0000-0000-0000-000000000001
+        type: string
+      name:
+        example: XI RPL 1
+        type: string
+    type: object
+  internal_modules_journal.SemesterRef:
+    properties:
+      academic_year:
+        example: 2026/2027
+        type: string
+      end_date:
+        example: "2026-12-19"
+        type: string
+      id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      start_date:
+        example: "2026-07-13"
+        type: string
+      term:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_journal.SettingsRequest:
+    properties:
+      edit_window_days:
+        example: 14
+        maximum: 120
+        minimum: 0
+        type: integer
+      max_period:
+        example: 12
+        maximum: 20
+        minimum: 1
+        type: integer
+      principal_name:
+        example: Drs. Budi Santoso, M.Pd.
+        maxLength: 150
+        type: string
+      principal_nip:
+        example: "196801011990031001"
+        maxLength: 30
+        type: string
+      report_city:
+        example: Semarang
+        maxLength: 100
+        type: string
+      schedule_min_occurrences:
+        example: 2
+        maximum: 20
+        minimum: 1
+        type: integer
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - edit_window_days
+    - max_period
+    - schedule_min_occurrences
+    type: object
+  internal_modules_journal.SettingsResponse:
+    properties:
+      edit_window_days:
+        example: 14
+        type: integer
+      max_period:
+        example: 12
+        type: integer
+      principal_name:
+        example: Drs. Budi Santoso, M.Pd.
+        type: string
+      principal_nip:
+        example: "196801011990031001"
+        type: string
+      report_city:
+        example: Semarang
+        type: string
+      schedule_min_occurrences:
+        example: 2
+        type: integer
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_journal.StudentItem:
+    properties:
+      checked_in_at:
+        example: "2026-10-19T06:41:10+07:00"
+        type: string
+      late_minutes:
+        example: 0
+        type: integer
+      name:
+        example: Ahmad
+        type: string
+      nis:
+        example: "12345"
+        type: string
+      source:
+        example: selfie
+        type: string
+      status:
+        description: 'Status: present | late | excused | sick | absent | null (belum
+          presensi).'
+        example: present
+        type: string
+      student_id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_journal.StudentsResponse:
+    properties:
+      journal:
+        $ref: '#/definitions/internal_modules_journal.JournalResponse'
+      students:
+        items:
+          $ref: '#/definitions/internal_modules_journal.StudentItem'
+        type: array
+      summary:
+        $ref: '#/definitions/internal_modules_journal.AttendanceSummary'
+    type: object
+  internal_modules_journal.SummaryResponse:
+    properties:
+      by_class_subject:
+        items:
+          $ref: '#/definitions/internal_modules_journal.ClassSubjectSummary'
+        type: array
+      by_month:
+        items:
+          $ref: '#/definitions/internal_modules_journal.MonthSummary'
+        type: array
+      meetings:
+        example: 40
+        type: integer
+      periods:
+        example: 80
+        type: integer
+      semester:
+        $ref: '#/definitions/internal_modules_journal.SemesterRef'
+    type: object
   internal_modules_leave.CreateRequest:
     properties:
       end_date:
@@ -3833,6 +4119,288 @@ definitions:
     - code
     - is_active
     - name
+    type: object
+  internal_modules_teachingschedule.CandidateView:
+    properties:
+      class_id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      class_name:
+        example: XI RPL 1
+        type: string
+      conflict_with:
+        allOf:
+        - $ref: '#/definitions/internal_modules_teachingschedule.ConflictRef'
+        description: 'ConflictWith: slot pemenang (conflict) atau slot manual/terkunci
+          (conflict_with_manual).'
+      day_name:
+        example: Senin
+        type: string
+      day_of_week:
+        example: 1
+        type: integer
+      first_date:
+        example: "2026-07-20"
+        type: string
+      last_date:
+        example: "2026-10-12"
+        type: string
+      occurrences:
+        example: 8
+        type: integer
+      period_from:
+        example: 1
+        type: integer
+      period_to:
+        example: 2
+        type: integer
+      reason:
+        description: 'Reason (hanya rejected): below_threshold | conflict | conflict_with_manual.'
+        example: conflict
+        type: string
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      subject_name:
+        example: Basis Data
+        type: string
+      teacher_id:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      teacher_name:
+        example: Bu Sari
+        type: string
+    type: object
+  internal_modules_teachingschedule.ClassScheduleResponse:
+    properties:
+      class:
+        $ref: '#/definitions/internal_modules_teachingschedule.Ref'
+      days:
+        items:
+          $ref: '#/definitions/internal_modules_teachingschedule.DayGroup'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_teachingschedule.SemesterRef'
+    type: object
+  internal_modules_teachingschedule.ConflictRef:
+    properties:
+      class_name:
+        example: XI RPL 1
+        type: string
+      period_from:
+        example: 1
+        type: integer
+      period_to:
+        example: 2
+        type: integer
+      schedule_id:
+        example: 5d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_teachingschedule.DayGroup:
+    properties:
+      day_name:
+        example: Senin
+        type: string
+      day_of_week:
+        example: 1
+        type: integer
+      slots:
+        items:
+          $ref: '#/definitions/internal_modules_teachingschedule.SlotResponse'
+        type: array
+    type: object
+  internal_modules_teachingschedule.GenerateRequest:
+    properties:
+      min_occurrences:
+        example: 2
+        maximum: 20
+        minimum: 1
+        type: integer
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      teacher_ids:
+        example:
+        - 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        items:
+          type: string
+        maxItems: 500
+        type: array
+    type: object
+  internal_modules_teachingschedule.GenerateResponse:
+    properties:
+      created:
+        example: 6
+        type: integer
+      min_occurrences:
+        example: 2
+        type: integer
+      rejected_below_threshold:
+        example: 2
+        type: integer
+      rejected_conflict:
+        example: 1
+        type: integer
+      removed:
+        example: 5
+        type: integer
+      semester:
+        $ref: '#/definitions/internal_modules_teachingschedule.SemesterRef'
+      teachers:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_teachingschedule.ListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_teachingschedule.SlotResponse'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_teachingschedule.SemesterRef'
+    type: object
+  internal_modules_teachingschedule.PreviewResponse:
+    properties:
+      accepted:
+        items:
+          $ref: '#/definitions/internal_modules_teachingschedule.CandidateView'
+        type: array
+      min_occurrences:
+        example: 2
+        type: integer
+      rejected:
+        items:
+          $ref: '#/definitions/internal_modules_teachingschedule.CandidateView'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_teachingschedule.SemesterRef'
+    type: object
+  internal_modules_teachingschedule.Ref:
+    properties:
+      id:
+        example: 00000000-0000-0000-0000-000000000001
+        type: string
+      name:
+        example: XI RPL 1
+        type: string
+    type: object
+  internal_modules_teachingschedule.SemesterRef:
+    properties:
+      academic_year:
+        example: 2026/2027
+        type: string
+      id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      term:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_teachingschedule.SlotRequest:
+    properties:
+      class_id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      day_of_week:
+        example: 1
+        maximum: 7
+        minimum: 1
+        type: integer
+      is_locked:
+        example: false
+        type: boolean
+      period_from:
+        example: 1
+        maximum: 20
+        minimum: 1
+        type: integer
+      period_to:
+        example: 2
+        maximum: 20
+        minimum: 1
+        type: integer
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      teacher_id:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - class_id
+    - day_of_week
+    - period_from
+    - period_to
+    - subject_id
+    type: object
+  internal_modules_teachingschedule.SlotResponse:
+    properties:
+      class:
+        $ref: '#/definitions/internal_modules_teachingschedule.Ref'
+      day_name:
+        example: Senin
+        type: string
+      day_of_week:
+        example: 1
+        type: integer
+      first_date:
+        example: "2026-07-20"
+        type: string
+      id:
+        example: 5d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_locked:
+        example: false
+        type: boolean
+      last_date:
+        example: "2026-10-12"
+        type: string
+      occurrences:
+        example: 8
+        type: integer
+      period_from:
+        example: 1
+        type: integer
+      period_to:
+        example: 2
+        type: integer
+      source:
+        example: generated
+        type: string
+      subject:
+        $ref: '#/definitions/internal_modules_teachingschedule.Ref'
+      teacher:
+        $ref: '#/definitions/internal_modules_teachingschedule.Ref'
+      updated_at:
+        example: "2026-10-19T09:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_teachingschedule.UpdateSlotRequest:
+    properties:
+      class_id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      day_of_week:
+        example: 1
+        maximum: 7
+        minimum: 1
+        type: integer
+      is_locked:
+        example: true
+        type: boolean
+      period_from:
+        example: 1
+        maximum: 20
+        minimum: 1
+        type: integer
+      period_to:
+        example: 2
+        maximum: 20
+        minimum: 1
+        type: integer
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
     type: object
   internal_modules_user.CreateUserRequest:
     properties:
@@ -8055,6 +8623,708 @@ paths:
       summary: Ubah hari libur
       tags:
       - Hari Libur
+  /journal-settings:
+    get:
+      description: 'Nilai bawaan dipakai bila sekolah belum menyimpan pengaturan.
+        Izin: journal_settings.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_journal.SettingsResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pengaturan jurnal
+      tags:
+      - Rekap Jurnal
+    put:
+      consumes:
+      - application/json
+      description: 'max_period, edit_window_days, schedule_min_occurrences, serta
+        data tanda tangan laporan (kepala sekolah, NIP, kota). Izin: journal_settings.update.'
+      parameters:
+      - description: Pengaturan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_journal.SettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_journal.SettingsResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah pengaturan jurnal
+      tags:
+      - Rekap Jurnal
+  /journals:
+    get:
+      description: 'Jurnal semua guru di sekolah pada semester kerja. Filter teacher_id,
+        class_id, subject_id, month atau from/to, search. Izin: journal_reports.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Filter guru
+        in: query
+        name: teacher_id
+        type: string
+      - description: Filter kelas
+        in: query
+        name: class_id
+        type: string
+      - description: Filter mapel
+        in: query
+        name: subject_id
+        type: string
+      - description: YYYY-MM
+        in: query
+        name: month
+        type: string
+      - description: YYYY-MM-DD
+        in: query
+        name: from
+        type: string
+      - description: YYYY-MM-DD
+        in: query
+        name: to
+        type: string
+      - description: Cari materi
+        in: query
+        name: search
+        type: string
+      - description: attendance_summary
+        in: query
+        name: include
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 50
+        description: Jumlah per halaman (maks 200)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_journal.ListResponse'
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Rekap jurnal semua guru
+      tags:
+      - Rekap Jurnal
+    post:
+      consumes:
+      - application/json
+      description: 'Jurnal milik guru yang login (teacher_id tidak diterima dari body).
+        Tanggal tidak setelah hari ini, paling lama edit_window_days ke belakang,
+        di dalam semester kerja, dan hari sekolah. Kode error: JOURNAL_DATE_FUTURE,
+        JOURNAL_DATE_TOO_OLD, JOURNAL_DATE_OUTSIDE_SEMESTER, NOT_SCHOOL_DAY, JOURNAL_PERIOD_INVALID,
+        CLASS_NOT_IN_SEMESTER (422); JOURNAL_PERIOD_OVERLAP (409). Izin: my_journals.create.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Data jurnal
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_journal.JournalRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_journal.JournalResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah jurnal
+      tags:
+      - Jurnal Mengajar
+  /journals/{id}:
+    delete:
+      description: 'Hanya milik sendiri dan selama masih dalam jendela edit (JOURNAL_LOCKED
+        409). Izin: my_journals.delete.'
+      parameters:
+      - description: Journal ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus jurnal
+      tags:
+      - Jurnal Mengajar
+    get:
+      description: 'Hanya jurnal milik sendiri (lainnya 404), beserta ringkasan kehadiran
+        kelas. Izin: my_journals.view.'
+      parameters:
+      - description: Journal ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_journal.JournalResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail jurnal
+      tags:
+      - Jurnal Mengajar
+    put:
+      consumes:
+      - application/json
+      description: 'Hanya milik sendiri dan selama masih dalam jendela edit (JOURNAL_LOCKED
+        409). Perubahan divalidasi ulang seperti saat membuat. Izin: my_journals.update.'
+      parameters:
+      - description: Journal ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Data jurnal
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_journal.JournalRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_journal.JournalResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah jurnal
+      tags:
+      - Jurnal Mengajar
+  /journals/{id}/students:
+    get:
+      description: Siswa aktif kelas pada semester jurnal dengan status presensi PAGI
+        pada tanggal jurnal (bukan kehadiran per jam pelajaran). Hari lampau tanpa
+        presensi = absent, hari ini tanpa presensi = null. Tanpa selfie dan lokasi.
+        Pemilik jurnal (my_journals.view) atau admin (journal_reports.view); lainnya
+        404.
+      parameters:
+      - description: Journal ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_journal.StudentsResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Siswa dan kehadiran pada jurnal
+      tags:
+      - Jurnal Mengajar
+  /journals/export:
+    get:
+      description: 'Dengan teacher_id: format sama dengan ekspor guru. Tanpa teacher_id:
+        sheet "Jurnal" (kolom Guru, urut guru lalu tanggal) dan "Rekap Guru". EXPORT_TOO_LARGE
+        (422), RATE_LIMITED (429). Izin: journal_reports.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Satu guru (kosong = semua guru)
+        in: query
+        name: teacher_id
+        type: string
+      - description: YYYY-MM-DD (di dalam semester)
+        in: query
+        name: from
+        type: string
+      - description: YYYY-MM-DD (di dalam semester)
+        in: query
+        name: to
+        type: string
+      - default: true
+        description: Sertakan kolom kehadiran
+        in: query
+        name: include_attendance
+        type: boolean
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Unduh rekap jurnal (Excel, admin)
+      tags:
+      - Rekap Jurnal
+  /journals/me:
+    get:
+      description: 'Jurnal milik guru yang login pada semester kerja (semester_id
+        atau header X-Semester-ID; kosong = semester aktif). Filter month (YYYY-MM)
+        atau from/to, class_id, subject_id, search (materi), include=attendance_summary.
+        Paginasi bawaan 50, maks 200. Izin: my_journals.view.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: YYYY-MM
+        in: query
+        name: month
+        type: string
+      - description: YYYY-MM-DD (di dalam semester)
+        in: query
+        name: from
+        type: string
+      - description: YYYY-MM-DD (di dalam semester)
+        in: query
+        name: to
+        type: string
+      - description: Filter kelas
+        in: query
+        name: class_id
+        type: string
+      - description: Filter mapel
+        in: query
+        name: subject_id
+        type: string
+      - description: Cari materi
+        in: query
+        name: search
+        type: string
+      - description: attendance_summary
+        in: query
+        name: include
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 50
+        description: Jumlah per halaman (maks 200)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_journal.ListResponse'
+                meta:
+                  $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: SEMESTER_NOT_FOUND
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: NO_ACTIVE_SEMESTER
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Jurnal mengajar saya
+      tags:
+      - Jurnal Mengajar
+  /journals/me/export:
+    get:
+      description: 'Berkas .xlsx: sheet "Jurnal Mengajar" (judul, identitas, tabel,
+        total JP, tanda tangan) dan "Rekap" per kelas+mapel. include_attendance=false
+        menghilangkan kolom kehadiran. Lebih dari EXPORT_MAX_ROWS baris: EXPORT_TOO_LARGE
+        (422); terlalu sering: RATE_LIMITED (429). Izin: my_journals.view.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: YYYY-MM-DD (di dalam semester)
+        in: query
+        name: from
+        type: string
+      - description: YYYY-MM-DD (di dalam semester)
+        in: query
+        name: to
+        type: string
+      - default: true
+        description: Sertakan kolom kehadiran
+        in: query
+        name: include_attendance
+        type: boolean
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Unduh jurnal saya (Excel)
+      tags:
+      - Jurnal Mengajar
+  /journals/me/summary:
+    get:
+      description: 'Jumlah pertemuan, total jam pelajaran, per bulan, dan per kelas+mapel
+        pada semester kerja. Izin: my_journals.view.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_journal.SummaryResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ringkasan jurnal saya
+      tags:
+      - Jurnal Mengajar
   /leaves:
     get:
       description: 'Status pending diurutkan dari yang paling lama diajukan. Izin:
@@ -9960,6 +11230,730 @@ paths:
       summary: Simpan matriks hak akses role
       tags:
       - Roles
+  /schedules:
+    get:
+      description: 'Jadwal semua guru pada semester kerja, filter teacher_id, class_id,
+        day_of_week. Izin: teaching_schedules.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Filter guru
+        in: query
+        name: teacher_id
+        type: string
+      - description: Filter kelas
+        in: query
+        name: class_id
+        type: string
+      - description: 1 Senin ... 7 Minggu
+        in: query
+        name: day_of_week
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingschedule.ListResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Jadwal guru
+      tags:
+      - Jadwal Mengajar
+    post:
+      consumes:
+      - application/json
+      description: 'teacher_id wajib dan harus memegang role teacher. Izin: teaching_schedules.create.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingschedule.SlotRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingschedule.SlotResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah slot jadwal (admin)
+      tags:
+      - Jadwal Mengajar
+  /schedules/{id}:
+    delete:
+      description: 'Izin: teaching_schedules.delete.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus slot jadwal (admin)
+      tags:
+      - Jadwal Mengajar
+    put:
+      consumes:
+      - application/json
+      description: 'Izin: teaching_schedules.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingschedule.UpdateSlotRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingschedule.SlotResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah slot jadwal (admin)
+      tags:
+      - Jadwal Mengajar
+  /schedules/class/{classId}:
+    get:
+      description: 'Jadwal semua guru untuk satu kelas pada semester kerja, dikelompokkan
+        per hari. Dua guru pada jam yang sama ditampilkan apa adanya. Izin: teaching_schedules.view.'
+      parameters:
+      - description: Class ID (UUID)
+        in: path
+        name: classId
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingschedule.ClassScheduleResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Jadwal per kelas
+      tags:
+      - Jadwal Mengajar
+  /schedules/generate:
+    post:
+      consumes:
+      - application/json
+      description: 'Per guru dalam transaksi dengan advisory lock; slot manual dan
+        terkunci dipertahankan. Izin: teaching_schedules.create.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Data
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_teachingschedule.GenerateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingschedule.GenerateResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Bentuk jadwal dari jurnal (admin)
+      tags:
+      - Jadwal Mengajar
+  /schedules/generate/preview:
+    post:
+      consumes:
+      - application/json
+      description: 'teacher_ids kosong = semua guru yang punya jurnal. Izin: teaching_schedules.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Data
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_teachingschedule.GenerateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingschedule.PreviewResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pratinjau jadwal dari jurnal (admin)
+      tags:
+      - Jadwal Mengajar
+  /schedules/me:
+    get:
+      description: 'Jadwal guru yang login pada semester kerja. Izin: my_schedule.view.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingschedule.ListResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Jadwal mengajar saya
+      tags:
+      - Jadwal Mengajar
+    post:
+      consumes:
+      - application/json
+      description: 'Slot manual (source manual). Beririsan: SCHEDULE_OVERLAP (409).
+        Izin: my_schedule.create.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingschedule.SlotRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingschedule.SlotResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah slot jadwal saya
+      tags:
+      - Jadwal Mengajar
+  /schedules/me/{id}:
+    delete:
+      description: 'Izin: my_schedule.delete.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus slot jadwal saya
+      tags:
+      - Jadwal Mengajar
+    put:
+      consumes:
+      - application/json
+      description: 'Mengubah kelas/mapel/hari/jam menjadikan slot manual; hanya mengubah
+        is_locked mempertahankan sumbernya. Slot milik guru lain 404. Izin: my_schedule.update.'
+      parameters:
+      - description: Schedule ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Data
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingschedule.UpdateSlotRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingschedule.SlotResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah atau kunci slot jadwal saya
+      tags:
+      - Jadwal Mengajar
+  /schedules/me/generate:
+    post:
+      consumes:
+      - application/json
+      description: 'Mengganti slot generated yang tidak terkunci; slot manual dan
+        terkunci dipertahankan. Izin: my_schedule.create.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Data
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_teachingschedule.GenerateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingschedule.GenerateResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Bentuk jadwal saya dari jurnal
+      tags:
+      - Jadwal Mengajar
+  /schedules/me/generate/preview:
+    post:
+      consumes:
+      - application/json
+      description: 'Menghitung jadwal dari pola jurnal tanpa menyimpan: sesi bersambung
+        digabung, pola dengan occurrences < min_occurrences ditolak (below_threshold),
+        bentrok diselesaikan per hari (conflict / conflict_with_manual). Izin: my_schedule.view.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Data
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_teachingschedule.GenerateRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingschedule.PreviewResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_USERNAME_exam-api_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pratinjau jadwal dari jurnal saya
+      tags:
+      - Jadwal Mengajar
   /schools:
     get:
       description: 'User platform melihat semua sekolah; user sekolah hanya sekolahnya
