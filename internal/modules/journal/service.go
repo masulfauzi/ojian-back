@@ -16,6 +16,7 @@ import (
 	"github.com/USERNAME/exam-api/internal/shared/clock"
 	"github.com/USERNAME/exam-api/internal/shared/date"
 	"github.com/USERNAME/exam-api/internal/shared/identity"
+	"github.com/USERNAME/exam-api/internal/shared/idtime"
 	"github.com/USERNAME/exam-api/internal/shared/semesterctx"
 )
 
@@ -560,7 +561,7 @@ func (s *Service) UpdateSettings(ctx context.Context, actor identity.Identity, r
 // ---- helper ----
 
 func toResponse(r *Row, w *workCtx, withTeacher bool) JournalResponse {
-	res := JournalResponse{ID: r.ID, JournalDate: r.JournalDate, DayOfWeek: r.DayOfWeek, DayName: DayName(int(r.DayOfWeek)),
+	res := JournalResponse{ID: r.ID, JournalDate: r.JournalDate, DayOfWeek: r.DayOfWeek, DayName: idtime.DayName(int(r.DayOfWeek)),
 		PeriodFrom: r.PeriodFrom, PeriodTo: r.PeriodTo, Periods: int(r.PeriodTo-r.PeriodFrom) + 1,
 		Class: Ref{ID: r.ClassID, Name: r.ClassName}, Subject: Ref{ID: r.SubjectID, Name: r.SubjectName},
 		Topic: r.Topic, Notes: r.Notes, Editable: editable(r.JournalDate, w.Today, w.Settings.EditWindowDays),

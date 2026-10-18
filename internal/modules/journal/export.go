@@ -13,6 +13,7 @@ import (
 
 	"github.com/USERNAME/exam-api/internal/shared/apperror"
 	"github.com/USERNAME/exam-api/internal/shared/identity"
+	"github.com/USERNAME/exam-api/internal/shared/idtime"
 )
 
 // Format tampilan tanggal Indonesia (locale 0421) untuk sel bertipe tanggal sungguhan.
@@ -74,7 +75,7 @@ func (s *Service) Export(ctx context.Context, actor identity.Identity, q ExportQ
 	if f.To != nil {
 		to = *f.To
 	}
-	d.Period = ShortDate(from.Time) + " s.d. " + ShortDate(to.Time)
+	d.Period = idtime.ShortDate(from.Time) + " s.d. " + idtime.ShortDate(to.Time)
 	if d.Attendance {
 		ids := make([]uuid.UUID, len(rows))
 		for i := range rows {
@@ -250,7 +251,7 @@ func buildTeacherWorkbook(d exportData) ([]byte, error) {
 		col := 1
 		_ = f.SetCellInt(sheet, cell(col, row), i+1)
 		col++
-		_ = f.SetCellStr(sheet, cell(col, row), DayName(int(r.DayOfWeek)))
+		_ = f.SetCellStr(sheet, cell(col, row), idtime.DayName(int(r.DayOfWeek)))
 		col++
 		_ = f.SetCellValue(sheet, cell(col, row), r.JournalDate.Time)
 		_ = f.SetCellStyle(sheet, cell(col, row), cell(col, row), st.date)
@@ -341,7 +342,7 @@ func signature(f *excelize.File, sheet string, row, last int, d exportData) {
 	_ = f.SetCellStr(sheet, cell(2, row+1), "Kepala Sekolah")
 	_ = f.SetCellStr(sheet, cell(2, row+5), principal)
 	_ = f.SetCellStr(sheet, cell(2, row+6), "NIP. "+nip)
-	_ = f.SetCellStr(sheet, cell(right, row), city+ShortDate(d.PrintDate))
+	_ = f.SetCellStr(sheet, cell(right, row), city+idtime.ShortDate(d.PrintDate))
 	_ = f.SetCellStr(sheet, cell(right, row+1), "Guru Mata Pelajaran")
 	_ = f.SetCellStr(sheet, cell(right, row+5), d.Teacher)
 	_ = f.SetCellStr(sheet, cell(right, row+6), "NIP.")
@@ -401,7 +402,7 @@ func buildSchoolWorkbook(d exportData) ([]byte, error) {
 		r := &d.Rows[i]
 		jp := int(r.PeriodTo-r.PeriodFrom) + 1
 		total += jp
-		vals := []interface{}{num(i+1, st.number), str(r.TeacherName, st.text), str(DayName(int(r.DayOfWeek)), st.text),
+		vals := []interface{}{num(i+1, st.number), str(r.TeacherName, st.text), str(idtime.DayName(int(r.DayOfWeek)), st.text),
 			excelize.Cell{Value: r.JournalDate.Time, StyleID: st.date}, str(periodLabel(r), st.number),
 			str(r.ClassName, st.text), str(r.SubjectName, st.text), str(r.Topic, st.wrap), num(jp, st.number)}
 		if d.Attendance {

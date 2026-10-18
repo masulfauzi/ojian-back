@@ -1,0 +1,32 @@
+package teachingschedule
+
+import (
+	"github.com/gofiber/fiber/v2"
+
+	"github.com/USERNAME/exam-api/internal/shared/middleware"
+)
+
+// Kode menu yang menjadi dasar hak akses endpoint modul ini.
+const (
+	menuMine  = "my_schedule"
+	menuAdmin = "teaching_schedules"
+)
+
+func (m *Module) RegisterRoutes(router fiber.Router) {
+	can := func(menu string, a middleware.Action) fiber.Handler { return m.guard.Can(menu, a) }
+	g := router.Group("/schedules", m.guard.Authenticated())
+	g.Get("/me", can(menuMine, middleware.ActionView), m.handler.Mine)
+	g.Post("/me/generate/preview", can(menuMine, middleware.ActionView), m.handler.PreviewMine)
+	g.Post("/me/generate", can(menuMine, middleware.ActionCreate), m.handler.GenerateMine)
+	g.Post("/me", can(menuMine, middleware.ActionCreate), m.handler.CreateMine)
+	g.Put("/me/:id", can(menuMine, middleware.ActionUpdate), m.handler.UpdateMine)
+	g.Delete("/me/:id", can(menuMine, middleware.ActionDelete), m.handler.DeleteMine)
+
+	g.Get("/", can(menuAdmin, middleware.ActionView), m.handler.List)
+	g.Get("/class/:classId", can(menuAdmin, middleware.ActionView), m.handler.ClassSchedule)
+	g.Post("/generate/preview", can(menuAdmin, middleware.ActionView), m.handler.Preview)
+	g.Post("/generate", can(menuAdmin, middleware.ActionCreate), m.handler.Generate)
+	g.Post("/", can(menuAdmin, middleware.ActionCreate), m.handler.Create)
+	g.Put("/:id", can(menuAdmin, middleware.ActionUpdate), m.handler.Update)
+	g.Delete("/:id", can(menuAdmin, middleware.ActionDelete), m.handler.Delete)
+}

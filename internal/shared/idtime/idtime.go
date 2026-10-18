@@ -1,4 +1,5 @@
-package journal
+// Package idtime berisi nama hari dan bulan bahasa Indonesia tanpa bergantung pada locale sistem.
+package idtime
 
 import (
 	"strconv"

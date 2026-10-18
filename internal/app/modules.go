@@ -26,6 +26,7 @@ import (
 	"github.com/USERNAME/exam-api/internal/modules/school"
 	"github.com/USERNAME/exam-api/internal/modules/student"
 	"github.com/USERNAME/exam-api/internal/modules/subject"
+	"github.com/USERNAME/exam-api/internal/modules/teachingschedule"
 	"github.com/USERNAME/exam-api/internal/modules/user"
 	"github.com/USERNAME/exam-api/internal/shared/clock"
 	"github.com/USERNAME/exam-api/internal/shared/middleware"
@@ -126,6 +127,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 
 	// Jurnal mengajar.
 	journalService := journal.NewService(journal.NewRepository(db), subjectService, perms, clk, cfg.Journal.ExportMaxRows)
+	teachingScheduleService := teachingschedule.NewService(teachingschedule.NewRepository(db), subjectService, tx, clk)
 
 	jobs := []Background{worker}
 	if cfg.Jobs.Enabled {
@@ -168,6 +170,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 			MaxSelfieBytes: cfg.Attendance.MaxSelfieBytes, CheckinPerMinute: cfg.Attendance.CheckinPerMinute}),
 		leave.New(leaveService, validate, guard),
 		journal.New(journalService, validate, guard, cfg.Journal.ExportPerMinute),
+		teachingschedule.New(teachingScheduleService, validate, guard),
 	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)

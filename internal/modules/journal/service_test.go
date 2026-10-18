@@ -16,6 +16,7 @@ import (
 	"github.com/USERNAME/exam-api/internal/shared/clock"
 	"github.com/USERNAME/exam-api/internal/shared/date"
 	"github.com/USERNAME/exam-api/internal/shared/identity"
+	"github.com/USERNAME/exam-api/internal/shared/idtime"
 	"github.com/USERNAME/exam-api/internal/shared/semesterctx"
 )
 
@@ -33,16 +34,20 @@ func (r *fakeRepo) SemesterByID(_ context.Context, _, id uuid.UUID) (*semesterct
 	}
 	return nil, nil
 }
-func (r *fakeRepo) ActiveSemester(context.Context, uuid.UUID) (*semesterctx.Semester, error) { return r.sem, nil }
+func (r *fakeRepo) ActiveSemester(context.Context, uuid.UUID) (*semesterctx.Semester, error) {
+	return r.sem, nil
+}
 func (r *fakeRepo) School(context.Context, uuid.UUID) (*SchoolInfo, error) {
 	return &SchoolInfo{Name: "SMK Uji", Timezone: "Asia/Jakarta"}, nil
 }
 func (r *fakeRepo) Settings(context.Context, uuid.UUID) (*Settings, error) { return r.settings, nil }
-func (r *fakeRepo) UpsertSettings(_ context.Context, s *Settings) error  { r.settings = s; return nil }
+func (r *fakeRepo) UpsertSettings(_ context.Context, s *Settings) error    { r.settings = s; return nil }
 func (r *fakeRepo) IsSchoolDay(_ context.Context, _ uuid.UUID, d date.Date) (bool, error) {
 	return r.schoolDays[d.String()], nil
 }
-func (r *fakeRepo) UserName(context.Context, uuid.UUID, uuid.UUID) (string, error) { return "Bu Sari", nil }
+func (r *fakeRepo) UserName(context.Context, uuid.UUID, uuid.UUID) (string, error) {
+	return "Bu Sari", nil
+}
 
 // Create meniru EXCLUDE ex_tj_teacher_no_overlap.
 func (r *fakeRepo) Create(_ context.Context, j *Journal) error {
@@ -54,7 +59,7 @@ func (r *fakeRepo) Create(_ context.Context, j *Journal) error {
 	}
 	j.ID = uuid.New()
 	cp := *j
-	cp.DayOfWeek = int16(ISODow(j.JournalDate.Time))
+	cp.DayOfWeek = int16(idtime.ISODow(j.JournalDate.Time))
 	r.items[j.ID] = &Row{Journal: cp, ClassName: "XI RPL 1", SubjectName: "Basis Data"}
 	return nil
 }
@@ -124,7 +129,7 @@ func newFixture() *fixture {
 			StartDate: date.MustParse("2026-07-13"), EndDate: date.MustParse("2026-12-19")},
 		schoolDays: map[string]bool{}, items: map[uuid.UUID]*Row{}}
 	for d := date.MustParse("2026-09-01"); !d.After(date.MustParse("2026-10-20")); d = date.Of(d.AddDate(0, 0, 1)) {
-		if dow := ISODow(d.Time); dow <= 5 {
+		if dow := idtime.ISODow(d.Time); dow <= 5 {
 			f.repo.schoolDays[d.String()] = true
 		}
 	}
@@ -259,14 +264,6 @@ func TestStudentsAttendanceAndAccess(t *testing.T) {
 
 	_, err = f.svc.Students(ctx, f.other, nil, today.ID)
 	assert.True(t, apperror.HasCode(err, apperror.CodeNotFound), "guru lain 404")
-}
-
-func TestIDTime(t *testing.T) {
-	d := time.Date(2026, 10, 19, 0, 0, 0, 0, time.UTC)
-	assert.Equal(t, "Senin, 19 Oktober 2026", LongDate(d))
-	assert.Equal(t, "Minggu", DayName(ISODow(time.Date(2026, 10, 18, 0, 0, 0, 0, time.UTC))))
-	assert.Equal(t, "Agustus", MonthName(time.August))
-	assert.Equal(t, "", DayName(8))
 }
 
 func TestSanitizeFilename(t *testing.T) {
