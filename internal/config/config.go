@@ -178,9 +178,9 @@ func Load() (*Config, error) {
 			ConnMaxLifetime: time.Duration(l.int("DB_CONN_MAX_LIFETIME_MINUTES", 30)) * time.Minute,
 		},
 		JWT: JWTConfig{
-			Secret:     l.required("JWT_SECRET"),
-			AccessTTL:  time.Duration(l.int("JWT_ACCESS_TTL_MINUTES", 15)) * time.Minute,
-			RefreshTTL: time.Duration(l.int("JWT_REFRESH_TTL_HOURS", 168)) * time.Hour,
+			Secret:           l.required("JWT_SECRET"),
+			AccessTTL:        time.Duration(l.int("JWT_ACCESS_TTL_MINUTES", 15)) * time.Minute,
+			RefreshTTL:       time.Duration(l.int("JWT_REFRESH_TTL_HOURS", 168)) * time.Hour,
 			ImpersonationTTL: time.Duration(l.int("JWT_IMPERSONATION_TTL_MINUTES", 30)) * time.Minute,
 		},
 		BcryptCost: l.int("BCRYPT_COST", 10),

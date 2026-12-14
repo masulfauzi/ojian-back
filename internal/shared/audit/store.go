@@ -24,11 +24,11 @@ const (
 
 // Log adalah satu baris audit_logs.
 type Log struct {
-	ID                 uuid.UUID     `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
-	SchoolID           *uuid.UUID    `gorm:"type:uuid"`
-	ActorUserID        *uuid.UUID    `gorm:"type:uuid"`
+	ID                 uuid.UUID  `gorm:"type:uuid;primaryKey;default:gen_random_uuid()"`
+	SchoolID           *uuid.UUID `gorm:"type:uuid"`
+	ActorUserID        *uuid.UUID `gorm:"type:uuid"`
 	ActorRole          string
-	ImpersonatorUserID *uuid.UUID    `gorm:"type:uuid"`
+	ImpersonatorUserID *uuid.UUID `gorm:"type:uuid"`
 	Action             string
 	EntityType         string
 	EntityID           *string

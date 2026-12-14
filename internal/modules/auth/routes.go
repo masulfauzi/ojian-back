@@ -52,7 +52,6 @@ func (m *Module) RegisterRoutes(router fiber.Router) {
 // menuPlatformSchools: hak update pada halaman Sekolah konsol platform mengizinkan impersonasi.
 const menuPlatformSchools = "platform_schools"
 
-
 // rateLimiter membatasi jumlah permintaan per IP dalam satu jendela waktu
 // (penyimpanan in-memory per instance).
 func rateLimiter(max int, window time.Duration, message string) fiber.Handler {
