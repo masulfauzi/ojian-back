@@ -4,6 +4,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
+	"github.com/masulfauzi/ojian-back/internal/shared/product"
 )
 
 // Kode menu yang menjadi dasar hak akses endpoint modul ini.
@@ -12,9 +13,10 @@ const (
 	menuSettings     = "attendance_settings"
 )
 
+// Produk Pembelajaran: tanpa langganan aktif modul ini read-only (guard.Product).
 func (m *Module) RegisterRoutes(router fiber.Router) {
 	can := func(menu string, a middleware.Action) fiber.Handler { return m.guard.Can(menu, a) }
-	g := router.Group("/attendance", m.guard.Authenticated())
+	g := router.Group("/attendance", m.guard.Authenticated(), m.guard.Product(product.Learning))
 
 	g.Get("/today", can(menuMyAttendance, middleware.ActionView), m.handler.Today)
 	g.Post("/check-in", can(menuMyAttendance, middleware.ActionCreate), m.checkInLimit, m.handler.CheckIn)

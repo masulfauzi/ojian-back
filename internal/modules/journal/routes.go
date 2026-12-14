@@ -4,6 +4,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
+	"github.com/masulfauzi/ojian-back/internal/shared/product"
 )
 
 // Kode menu yang menjadi dasar hak akses endpoint modul ini.
@@ -12,9 +13,10 @@ const (
 	menuSettings = "journal_settings"
 )
 
+// Produk Pembelajaran: tanpa langganan aktif modul ini read-only (guard.Product).
 func (m *Module) RegisterRoutes(router fiber.Router) {
 	can := func(menu string, a middleware.Action) fiber.Handler { return m.guard.Can(menu, a) }
-	g := router.Group("/journals", m.guard.Authenticated())
+	g := router.Group("/journals", m.guard.Authenticated(), m.guard.Product(product.Learning))
 	g.Get("/me", can(menuMine, middleware.ActionView), m.handler.Mine)
 	g.Get("/me/summary", can(menuMine, middleware.ActionView), m.handler.Summary)
 	g.Get("/me/export", can(menuMine, middleware.ActionView), m.exportLimit, m.handler.ExportMine)
@@ -26,7 +28,7 @@ func (m *Module) RegisterRoutes(router fiber.Router) {
 	g.Put("/:id", can(menuMine, middleware.ActionUpdate), m.handler.Update)
 	g.Delete("/:id", can(menuMine, middleware.ActionDelete), m.handler.Delete)
 
-	s := router.Group("/journal-settings", m.guard.Authenticated())
+	s := router.Group("/journal-settings", m.guard.Authenticated(), m.guard.Product(product.Learning))
 	s.Get("/", can(menuSettings, middleware.ActionView), m.handler.GetSettings)
 	s.Put("/", can(menuSettings, middleware.ActionUpdate), m.handler.UpdateSettings)
 }

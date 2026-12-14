@@ -19,7 +19,10 @@ const (
 	CodeTooManyRequests Code = "TOO_MANY_REQUESTS"
 	// CodeRoleNotActive: role aktif di token sudah dicabut/nonaktif. Frontend harus memanggil refresh.
 	CodeRoleNotActive Code = "ROLE_NOT_ACTIVE"
-	CodeInternal      Code = "INTERNAL_ERROR"
+	// CodeProductInactive: produk berbayar sekolah belum aktif atau masa langganannya habis; modul
+	// produk hanya bisa dibaca (403).
+	CodeProductInactive Code = "PRODUCT_INACTIVE"
+	CodeInternal        Code = "INTERNAL_ERROR"
 )
 
 // InternalMessage adalah pesan generik untuk error 500; detail asli hanya dicatat di log.

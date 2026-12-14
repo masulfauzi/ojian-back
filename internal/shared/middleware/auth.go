@@ -44,6 +44,8 @@ type Guard struct {
 	verifier AccessTokenVerifier
 	roles    ActiveRoleChecker
 	perms    PermissionChecker
+	// products dipasang lewat UseProducts (modul billing dirakit setelah guard).
+	products ProductChecker
 }
 
 func NewGuard(verifier AccessTokenVerifier, roles ActiveRoleChecker, perms PermissionChecker) *Guard {
