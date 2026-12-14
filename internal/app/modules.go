@@ -25,6 +25,7 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/modules/leave"
 	"github.com/masulfauzi/ojian-back/internal/modules/media"
 	"github.com/masulfauzi/ojian-back/internal/modules/menu"
+	"github.com/masulfauzi/ojian-back/internal/modules/platform"
 	"github.com/masulfauzi/ojian-back/internal/modules/question"
 	"github.com/masulfauzi/ojian-back/internal/modules/role"
 	"github.com/masulfauzi/ojian-back/internal/modules/schedule"
@@ -245,6 +246,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		teachingassignment.New(teachingAssignmentService, validate, guard),
 		learningdoc.New(learningDocService, validate, guard),
 		auditlog.New(auditService, guard),
+		platform.New(platform.NewService(platform.NewRepository(db), tx, clk, auditRec), validate, guard),
 	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)
