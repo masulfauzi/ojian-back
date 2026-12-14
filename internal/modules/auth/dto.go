@@ -55,6 +55,51 @@ type SessionResponse struct {
 	User       UserInfo       `json:"user"`
 	ActiveRole RoleResponse   `json:"active_role"`
 	Roles      []RoleResponse `json:"roles"`
+	// Impersonation terisi (hanya di /auth/me) bila sesi ini adalah impersonasi oleh pengguna platform.
+	Impersonation *ImpersonationInfo `json:"impersonation,omitempty"`
+}
+
+// ImpersonationInfo menandai sesi impersonasi (frontend menampilkan banner dan tombol berhenti).
+type ImpersonationInfo struct {
+	ImpersonatorID uuid.UUID  `json:"impersonator_user_id" example:"1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	SessionID      *uuid.UUID `json:"session_id" example:"2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+}
+
+// ImpersonateRequest: super admin platform menyamar sebagai admin sekolah.
+type ImpersonateRequest struct {
+	SchoolID uuid.UUID `json:"school_id" validate:"required" example:"5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	// UserID harus admin sekolah (role school_admin aktif) di sekolah tersebut.
+	UserID uuid.UUID `json:"user_id" validate:"required" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	// Reason wajib, dicatat di audit log.
+	Reason string `json:"reason" validate:"required,max=500" example:"Membantu sekolah mengatur jadwal ujian (tiket #123)"`
+}
+
+type ImpersonatedUser struct {
+	ID       uuid.UUID `json:"id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Name     string    `json:"name" example:"Admin Sekolah"`
+	Username string    `json:"username" example:"admin-sman1"`
+}
+
+// ImpersonationResponse: access token impersonasi (tanpa refresh token; tidak dapat diperpanjang).
+type ImpersonationResponse struct {
+	AccessToken          string           `json:"access_token" example:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."`
+	AccessTokenExpiresAt time.Time        `json:"access_token_expires_at" example:"2025-01-15T08:30:00Z"`
+	TokenType            string           `json:"token_type" example:"Bearer"`
+	SessionID            uuid.UUID        `json:"session_id" example:"2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	School               SchoolBrief      `json:"school"`
+	User                 ImpersonatedUser `json:"user"`
+	Role                 RoleResponse     `json:"role"`
+}
+
+// StopImpersonationRequest: session_id wajib bila dipanggil dengan token platform biasa; kosongkan
+// bila dipanggil dengan token impersonasi (sesi token itu yang dihentikan).
+type StopImpersonationRequest struct {
+	SessionID *uuid.UUID `json:"session_id" example:"2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+}
+
+type StopImpersonationResponse struct {
+	SessionID    uuid.UUID `json:"session_id" example:"2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	AlreadyEnded bool      `json:"already_ended" example:"false"`
 }
 
 // AuthResponse dikembalikan oleh login, refresh, dan switch-role.

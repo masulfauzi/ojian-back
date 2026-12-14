@@ -91,7 +91,7 @@ func (h *Handler) RegisterSchool(c *fiber.Ctx) error {
 // Refresh godoc
 //
 //	@Summary		Refresh token
-//	@Description	Menukar refresh token dengan pasangan token baru. Role aktif dipertahankan selama masih valid; bila tidak, jatuh ke role default dan role_changed = true.
+//	@Description	Menukar refresh token dengan pasangan token baru. Role aktif dipertahankan selama masih valid; bila tidak, jatuh ke role default dan role_changed = true. Token impersonasi tidak punya refresh token sehingga sesi impersonasi tidak dapat diperpanjang.
 //	@Tags			Auth
 //	@Accept			json
 //	@Produce		json
@@ -116,7 +116,7 @@ func (h *Handler) Refresh(c *fiber.Ctx) error {
 // SwitchRole godoc
 //
 //	@Summary		Ganti role aktif
-//	@Description	Mengganti role aktif ke role lain milik user dan mengembalikan pasangan token baru.
+//	@Description	Mengganti role aktif ke role lain milik user dan mengembalikan pasangan token baru. Ditolak selama impersonasi (403 IMPERSONATION_FORBIDDEN).
 //	@Tags			Auth
 //	@Accept			json
 //	@Produce		json
@@ -211,7 +211,7 @@ func (h *Handler) Permissions(c *fiber.Ctx) error {
 // ChangePassword godoc
 //
 //	@Summary		Ganti password
-//	@Description	Mengganti password user yang sedang login (wajib password lama) dan mematikan flag must_change_password.
+//	@Description	Mengganti password user yang sedang login (wajib password lama) dan mematikan flag must_change_password. Ditolak selama impersonasi (403 IMPERSONATION_FORBIDDEN).
 //	@Tags			Auth
 //	@Accept			json
 //	@Produce		json
@@ -220,6 +220,7 @@ func (h *Handler) Permissions(c *fiber.Ctx) error {
 //	@Success		200		{object}	response.SuccessBody
 //	@Failure		400		{object}	response.ErrorBody
 //	@Failure		401		{object}	response.ErrorBody
+//	@Failure		403		{object}	response.ErrorBody
 //	@Router			/auth/change-password [post]
 func (h *Handler) ChangePassword(c *fiber.Ctx) error {
 	actor, err := middleware.MustCurrentUser(c)
@@ -234,4 +235,69 @@ func (h *Handler) ChangePassword(c *fiber.Ctx) error {
 		return err
 	}
 	return response.OK(c, "Password berhasil diubah", nil)
+}
+
+// Impersonate godoc
+//
+//	@Summary		Mulai impersonasi admin sekolah
+//	@Description	Super admin platform menyamar sebagai admin sekolah (user_id harus ber-role school_admin aktif di school_id). Mengembalikan access token berumur pendek (bawaan 30 menit) TANPA refresh token; claim imp berisi ID pengguna platform. Selama impersonasi: setiap request tulis dicatat di audit log (impersonator_user_id), resource /platform/* ditolak, ganti password dan ganti role ditolak (403 IMPERSONATION_FORBIDDEN). Alasan wajib dan dicatat (impersonation.start).
+//	@Tags			Platform: Impersonasi
+//	@Accept			json
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			body	body		ImpersonateRequest	true	"Sekolah, admin sekolah, dan alasan"
+//	@Success		201		{object}	response.SuccessBody{data=ImpersonationResponse}
+//	@Failure		400		{object}	response.ErrorBody
+//	@Failure		401		{object}	response.ErrorBody
+//	@Failure		403		{object}	response.ErrorBody
+//	@Failure		404		{object}	response.ErrorBody
+//	@Failure		409		{object}	response.ErrorBody
+//	@Router			/platform/impersonate [post]
+func (h *Handler) Impersonate(c *fiber.Ctx) error {
+	actor, err := middleware.MustCurrentUser(c)
+	if err != nil {
+		return err
+	}
+	var req ImpersonateRequest
+	if err := h.validate.BindBody(c, &req); err != nil {
+		return err
+	}
+	res, err := h.service.Impersonate(c.UserContext(), actor, req)
+	if err != nil {
+		return err
+	}
+	return response.Created(c, "Impersonasi dimulai", res)
+}
+
+// StopImpersonation godoc
+//
+//	@Summary		Hentikan impersonasi
+//	@Description	Dengan token impersonasi: menghentikan sesi token itu (body boleh kosong). Dengan token super admin platform: menghentikan sesi session_id. Token sesi yang dihentikan langsung ditolak (401) walau belum kedaluwarsa. Dicatat sebagai impersonation.stop; idempoten.
+//	@Tags			Platform: Impersonasi
+//	@Accept			json
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			body	body		StopImpersonationRequest	false	"Sesi (hanya untuk token platform)"
+//	@Success		200		{object}	response.SuccessBody{data=StopImpersonationResponse}
+//	@Failure		400		{object}	response.ErrorBody
+//	@Failure		401		{object}	response.ErrorBody
+//	@Failure		403		{object}	response.ErrorBody
+//	@Failure		404		{object}	response.ErrorBody
+//	@Router			/platform/impersonate/stop [post]
+func (h *Handler) StopImpersonation(c *fiber.Ctx) error {
+	actor, err := middleware.MustCurrentUser(c)
+	if err != nil {
+		return err
+	}
+	var req StopImpersonationRequest
+	if len(c.Body()) > 0 {
+		if err := h.validate.BindBody(c, &req); err != nil {
+			return err
+		}
+	}
+	res, err := h.service.StopImpersonation(c.UserContext(), actor, req)
+	if err != nil {
+		return err
+	}
+	return response.OK(c, "Impersonasi dihentikan", res)
 }

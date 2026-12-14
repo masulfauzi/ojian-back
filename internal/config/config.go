@@ -139,6 +139,8 @@ type JWTConfig struct {
 	Secret     string
 	AccessTTL  time.Duration
 	RefreshTTL time.Duration
+	// ImpersonationTTL: umur access token impersonasi admin sekolah oleh super admin (tanpa refresh).
+	ImpersonationTTL time.Duration
 }
 
 // SeedConfig hanya dipakai oleh cmd/seed, sehingga tidak divalidasi di Load().
@@ -179,6 +181,7 @@ func Load() (*Config, error) {
 			Secret:     l.required("JWT_SECRET"),
 			AccessTTL:  time.Duration(l.int("JWT_ACCESS_TTL_MINUTES", 15)) * time.Minute,
 			RefreshTTL: time.Duration(l.int("JWT_REFRESH_TTL_HOURS", 168)) * time.Hour,
+			ImpersonationTTL: time.Duration(l.int("JWT_IMPERSONATION_TTL_MINUTES", 30)) * time.Minute,
 		},
 		BcryptCost: l.int("BCRYPT_COST", 10),
 		Storage: StorageConfig{
@@ -240,8 +243,8 @@ func Load() (*Config, error) {
 	if cfg.JWT.Secret != "" && len(cfg.JWT.Secret) < minJWTSecretLength {
 		l.errs = append(l.errs, fmt.Sprintf("JWT_SECRET minimal %d karakter", minJWTSecretLength))
 	}
-	if cfg.JWT.AccessTTL <= 0 || cfg.JWT.RefreshTTL <= 0 {
-		l.errs = append(l.errs, "JWT_ACCESS_TTL_MINUTES dan JWT_REFRESH_TTL_HOURS harus lebih dari 0")
+	if cfg.JWT.AccessTTL <= 0 || cfg.JWT.RefreshTTL <= 0 || cfg.JWT.ImpersonationTTL <= 0 {
+		l.errs = append(l.errs, "JWT_ACCESS_TTL_MINUTES, JWT_REFRESH_TTL_HOURS, dan JWT_IMPERSONATION_TTL_MINUTES harus lebih dari 0")
 	}
 	if cfg.BcryptCost < 4 || cfg.BcryptCost > 31 {
 		l.errs = append(l.errs, "BCRYPT_COST harus di antara 4 dan 31")

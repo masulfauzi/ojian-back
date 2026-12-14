@@ -11,6 +11,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 )
 
@@ -106,6 +107,10 @@ type Service struct {
 	now        func() time.Time
 	// dummyHash dipakai saat user tidak ditemukan agar waktu respons login setara.
 	dummyHash []byte
+	// audit, sessions, dan impersonationTTL dipasang lewat UseAudit.
+	audit            audit.Recorder
+	sessions         ImpersonationSessions
+	impersonationTTL time.Duration
 }
 
 func NewService(users UserFinder, schools SchoolFinder, access AccessProvider, registrar SchoolRegistrar,
@@ -114,6 +119,7 @@ func NewService(users UserFinder, schools SchoolFinder, access AccessProvider, r
 	return &Service{
 		users: users, schools: schools, access: access, registrar: registrar, products: products, tokens: tokens,
 		bcryptCost: bcryptCost, now: time.Now, dummyHash: dummy,
+		audit: audit.Nop{}, impersonationTTL: DefaultImpersonationTTL,
 	}
 }
 
@@ -214,6 +220,10 @@ func (s *Service) Refresh(ctx context.Context, req RefreshRequest) (*AuthRespons
 
 // SwitchRole mengganti role aktif ke role lain milik user, lalu menerbitkan pasangan token baru.
 func (s *Service) SwitchRole(ctx context.Context, actor identity.Identity, req SwitchRoleRequest) (*AuthResponse, error) {
+	if actor.IsImpersonated() {
+		// Ganti role menerbitkan refresh token: akan memperpanjang sesi impersonasi.
+		return nil, apperror.ImpersonationForbidden("Tidak dapat mengganti role selama impersonasi")
+	}
 	sess, err := s.load(ctx, actor.UserID)
 	if err != nil {
 		return nil, err
@@ -235,6 +245,9 @@ func (s *Service) Me(ctx context.Context, actor identity.Identity) (*SessionResp
 		return nil, apperror.RoleNotActive("Role aktif sudah tidak berlaku, silakan refresh token")
 	}
 	res := buildSession(sess, role)
+	if actor.IsImpersonated() {
+		res.Impersonation = &ImpersonationInfo{ImpersonatorID: *actor.ImpersonatorID, SessionID: actor.ImpersonationID}
+	}
 	return &res, nil
 }
 
@@ -282,6 +295,9 @@ func (s *Service) Permissions(ctx context.Context, actor identity.Identity) (map
 }
 
 func (s *Service) ChangePassword(ctx context.Context, actor identity.Identity, req ChangePasswordRequest) error {
+	if actor.IsImpersonated() {
+		return apperror.ImpersonationForbidden("Tidak dapat mengganti password selama impersonasi")
+	}
 	if req.NewPassword == req.OldPassword {
 		return apperror.Validation([]apperror.FieldError{
 			{Field: "new_password", Message: "tidak boleh sama dengan password lama"},

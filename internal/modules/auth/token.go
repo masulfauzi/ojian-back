@@ -21,11 +21,13 @@ const (
 var ErrInvalidToken = errors.New("token tidak valid")
 
 // Claims: sub (user id), sid (school id, kosong untuk user platform), rid (role aktif),
-// typ (access/refresh), exp, iat.
+// typ (access/refresh), imp (pengguna platform yang menyamar; hanya pada access token impersonasi),
+// jti, exp, iat.
 type Claims struct {
-	SchoolID string    `json:"sid,omitempty"`
-	RoleID   string    `json:"rid"`
-	Type     TokenType `json:"typ"`
+	SchoolID     string    `json:"sid,omitempty"`
+	RoleID       string    `json:"rid"`
+	Type         TokenType `json:"typ"`
+	Impersonator string    `json:"imp,omitempty"`
 	jwt.RegisteredClaims
 }
 
@@ -38,6 +40,13 @@ func (c *Claims) Identity() identity.Identity {
 	if c.SchoolID != "" {
 		sid := uuid.MustParse(c.SchoolID)
 		id.SchoolID = &sid
+	}
+	if c.Impersonator != "" {
+		imp := uuid.MustParse(c.Impersonator)
+		id.ImpersonatorID = &imp
+		if session, err := uuid.Parse(c.ID); err == nil {
+			id.ImpersonationID = &session
+		}
 	}
 	return id
 }
@@ -65,8 +74,24 @@ func (m *TokenManager) Generate(userID uuid.UUID, schoolID *uuid.UUID, roleID uu
 	if typ == TokenTypeRefresh {
 		ttl = m.refreshTTL
 	}
+	signed, _, exp, err := m.sign(userID, schoolID, roleID, typ, nil, ttl)
+	return signed, exp, err
+}
+
+// GenerateImpersonation membuat access token berumur pendek untuk pengguna platform impersonator
+// yang menyamar sebagai userID. Tidak ada pasangan refresh token; sesi berakhir saat token
+// kedaluwarsa atau dihentikan. sessionID (jti) dipakai untuk mencatat dan menghentikan sesi.
+func (m *TokenManager) GenerateImpersonation(userID uuid.UUID, schoolID *uuid.UUID, roleID, impersonator uuid.UUID,
+	ttl time.Duration) (token string, sessionID uuid.UUID, exp time.Time, err error) {
+	return m.sign(userID, schoolID, roleID, TokenTypeAccess, &impersonator, ttl)
+}
+
+func (m *TokenManager) sign(userID uuid.UUID, schoolID *uuid.UUID, roleID uuid.UUID, typ TokenType,
+	impersonator *uuid.UUID, ttl time.Duration) (string, uuid.UUID, time.Time, error) {
 	now := m.now()
 	exp := now.Add(ttl)
+	// ID unik agar dua token yang dibuat pada detik yang sama tetap berbeda.
+	jti := uuid.New()
 	claims := Claims{
 		RoleID: roleID.String(),
 		Type:   typ,
@@ -74,18 +99,20 @@ func (m *TokenManager) Generate(userID uuid.UUID, schoolID *uuid.UUID, roleID uu
 			Subject:   userID.String(),
 			IssuedAt:  jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(exp),
-			// ID unik agar dua token yang dibuat pada detik yang sama tetap berbeda.
-			ID: uuid.NewString(),
+			ID:        jti.String(),
 		},
 	}
 	if schoolID != nil {
 		claims.SchoolID = schoolID.String()
 	}
+	if impersonator != nil {
+		claims.Impersonator = impersonator.String()
+	}
 	signed, err := jwt.NewWithClaims(jwt.SigningMethodHS256, claims).SignedString(m.secret)
 	if err != nil {
-		return "", time.Time{}, fmt.Errorf("menandatangani token: %w", err)
+		return "", uuid.Nil, time.Time{}, fmt.Errorf("menandatangani token: %w", err)
 	}
-	return signed, exp, nil
+	return signed, jti, exp, nil
 }
 
 // Parse memverifikasi token dan memastikan tipenya sesuai expected.
@@ -114,6 +141,22 @@ func (m *TokenManager) Parse(tokenString string, expected TokenType) (*Claims, e
 	if claims.SchoolID != "" {
 		if _, err := uuid.Parse(claims.SchoolID); err != nil {
 			return nil, fmt.Errorf("%w: sid bukan UUID", ErrInvalidToken)
+		}
+	}
+	if claims.Impersonator != "" {
+		// Impersonasi hanya lewat access token: refresh token ber-imp tidak pernah diterbitkan dan
+		// selalu ditolak sehingga sesi impersonasi tidak dapat diperpanjang.
+		if claims.Type != TokenTypeAccess {
+			return nil, fmt.Errorf("%w: refresh token impersonasi tidak diizinkan", ErrInvalidToken)
+		}
+		if _, err := uuid.Parse(claims.Impersonator); err != nil {
+			return nil, fmt.Errorf("%w: imp bukan UUID", ErrInvalidToken)
+		}
+		if _, err := uuid.Parse(claims.ID); err != nil {
+			return nil, fmt.Errorf("%w: jti token impersonasi bukan UUID", ErrInvalidToken)
+		}
+		if claims.SchoolID == "" {
+			return nil, fmt.Errorf("%w: token impersonasi tanpa sekolah", ErrInvalidToken)
 		}
 	}
 	return claims, nil

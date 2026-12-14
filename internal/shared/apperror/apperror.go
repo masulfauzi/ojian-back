@@ -22,6 +22,8 @@ const (
 	// CodeProductInactive: produk berbayar sekolah belum aktif atau masa langganannya habis; modul
 	// produk hanya bisa dibaca (403).
 	CodeProductInactive Code = "PRODUCT_INACTIVE"
+	// CodeImpersonationForbidden: aksi tidak boleh dilakukan selama impersonasi (403).
+	CodeImpersonationForbidden Code = "IMPERSONATION_FORBIDDEN"
 	CodeInternal        Code = "INTERNAL_ERROR"
 )
 
@@ -85,6 +87,11 @@ func NotFound(message string) *Error        { return New(CodeNotFound, message) 
 func Conflict(message string) *Error        { return New(CodeConflict, message) }
 func TooManyRequests(message string) *Error { return New(CodeTooManyRequests, message) }
 func RoleNotActive(message string) *Error   { return New(CodeRoleNotActive, message) }
+
+// ImpersonationForbidden menolak aksi yang tidak boleh dilakukan saat menyamar sebagai admin sekolah.
+func ImpersonationForbidden(message string) *Error {
+	return Coded(CodeImpersonationForbidden, http.StatusForbidden, message)
+}
 
 func Validation(fields []FieldError) *Error {
 	return &Error{Code: CodeValidation, Message: "Validasi gagal", Fields: fields}

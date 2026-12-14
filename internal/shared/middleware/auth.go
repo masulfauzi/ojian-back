@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 )
 
@@ -46,19 +47,31 @@ type Guard struct {
 	perms    PermissionChecker
 	// products dipasang lewat UseProducts (modul billing dirakit setelah guard).
 	products ProductChecker
+	// audit dan sessions dipasang lewat UseAudit: pencatatan tulis saat impersonasi dan sesi
+	// impersonasi yang sudah dihentikan.
+	audit    audit.Recorder
+	sessions ImpersonationSessions
 }
 
 func NewGuard(verifier AccessTokenVerifier, roles ActiveRoleChecker, perms PermissionChecker) *Guard {
-	return &Guard{verifier: verifier, roles: roles, perms: perms}
+	return &Guard{verifier: verifier, roles: roles, perms: perms, audit: audit.Nop{}}
 }
 
 // identityKey adalah tipe privat agar key c.Locals tidak bertabrakan dengan paket lain.
 type identityKey struct{}
 
 // Authenticated mewajibkan header `Authorization: Bearer <access token>` yang valid, lalu
-// memvalidasi bahwa role aktif di token masih dimiliki user dan masih aktif.
+// memvalidasi bahwa role aktif di token masih dimiliki user dan masih aktif. Data audit (pelaku,
+// IP, request id) dipasang ke c.UserContext(). Untuk token impersonasi: sesi yang sudah dihentikan
+// ditolak, resource platform ditolak, dan setiap request tulis dicatat di audit log.
+//
+// Aman dipasang berlapis (mis. group /platform milik beberapa modul): bila identitas sudah ada,
+// middleware langsung meneruskan.
 func (g *Guard) Authenticated() fiber.Handler {
 	return func(c *fiber.Ctx) error {
+		if _, ok := CurrentUser(c); ok {
+			return c.Next()
+		}
 		header := c.Get(fiber.HeaderAuthorization)
 		scheme, token, found := strings.Cut(header, " ")
 		if !found || !strings.EqualFold(scheme, "Bearer") || strings.TrimSpace(token) == "" {
@@ -74,6 +87,10 @@ func (g *Guard) Authenticated() fiber.Handler {
 		}
 		id.RoleCode = code
 		c.Locals(identityKey{}, id)
+		c.SetUserContext(audit.WithMeta(c.UserContext(), auditMeta(c, id)))
+		if id.IsImpersonated() {
+			return g.impersonated(c, id)
+		}
 		return c.Next()
 	}
 }

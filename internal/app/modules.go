@@ -13,6 +13,7 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/modules/academic"
 	"github.com/masulfauzi/ojian-back/internal/modules/attempt"
 	"github.com/masulfauzi/ojian-back/internal/modules/attendance"
+	"github.com/masulfauzi/ojian-back/internal/modules/auditlog"
 	"github.com/masulfauzi/ojian-back/internal/modules/auth"
 	"github.com/masulfauzi/ojian-back/internal/modules/billing"
 	holidaycal "github.com/masulfauzi/ojian-back/internal/modules/calendar"
@@ -33,6 +34,7 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/modules/teachingassignment"
 	"github.com/masulfauzi/ojian-back/internal/modules/teachingschedule"
 	"github.com/masulfauzi/ojian-back/internal/modules/user"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/clock"
 	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
 	"github.com/masulfauzi/ojian-back/internal/shared/scheduler"
@@ -85,6 +87,11 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		FallbackExamPrice:        float64(cfg.Exam.PricePerParticipant),
 	})
 
+	// Audit log: dicatat service di dalam transaksinya; sesi impersonasi dibaca dari audit log.
+	auditRec := audit.NewStore(db)
+	auditService := auditlog.NewService(auditlog.NewRepository(db))
+	sessions := impersonationSessions{audit: auditService}
+
 	tokens := auth.NewTokenManager(cfg.JWT.Secret, cfg.JWT.AccessTTL, cfg.JWT.RefreshTTL)
 	authService := auth.NewService(
 		authUserFinder{users: userRepo, roles: roleRepo},
@@ -95,6 +102,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		tokens,
 		cfg.BcryptCost,
 	)
+	authService.UseAudit(auditRec, sessions, cfg.JWT.ImpersonationTTL)
 
 	// Akademik. student dan classroom saling membutuhkan: classPlacer.classes diisi setelah
 	// classroom.Service dibuat.
@@ -140,6 +148,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	// Autentikasi (validasi role aktif per request) + otorisasi berbasis menu.
 	guard := middleware.NewGuard(tokens, activeRoleChecker{users: userService, access: access}, access)
 	guard.UseProducts(billingService)
+	guard.UseAudit(auditRec, sessions)
 
 	// Presensi dan izin.
 	perms := permissionAdapter{guard: guard}
@@ -227,6 +236,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		teachingschedule.New(teachingScheduleService, validate, guard),
 		teachingassignment.New(teachingAssignmentService, validate, guard),
 		learningdoc.New(learningDocService, validate, guard),
+		auditlog.New(auditService, guard),
 	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)

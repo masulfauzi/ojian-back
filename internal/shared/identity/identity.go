@@ -26,7 +26,14 @@ type Identity struct {
 	SchoolID *uuid.UUID
 	RoleID   uuid.UUID
 	RoleCode string
+	// ImpersonatorID berisi pengguna platform yang sedang menyamar sebagai user ini (claim imp);
+	// nil untuk login biasa. ImpersonationID adalah ID sesi impersonasi (jti token).
+	ImpersonatorID  *uuid.UUID
+	ImpersonationID *uuid.UUID
 }
+
+// IsImpersonated bernilai true bila request dijalankan pengguna platform yang menyamar.
+func (i Identity) IsImpersonated() bool { return i.ImpersonatorID != nil }
 
 // IsPlatform bernilai true untuk user tanpa sekolah (level platform).
 func (i Identity) IsPlatform() bool { return i.SchoolID == nil }
