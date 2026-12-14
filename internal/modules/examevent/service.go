@@ -11,6 +11,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/clock"
 	"github.com/masulfauzi/ojian-back/internal/shared/date"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
@@ -82,10 +83,28 @@ type Service struct {
 	invoices InvoiceIssuer
 	tx       Transactor
 	clock    clock.Clock
+	audit    audit.Recorder
 }
 
 func NewService(repo Repository, calendar Calendar, prices PriceProvider, invoices InvoiceIssuer, tx Transactor, clk clock.Clock) *Service {
-	return &Service{repo: repo, calendar: calendar, prices: prices, invoices: invoices, tx: tx, clock: clk}
+	return &Service{repo: repo, calendar: calendar, prices: prices, invoices: invoices, tx: tx, clock: clk,
+		audit: audit.Nop{}}
+}
+
+// UseAudit memasang pencatat audit (dirakit di internal/app).
+func (s *Service) UseAudit(rec audit.Recorder) { s.audit = audit.OrNop(rec) }
+
+// Aksi audit siklus event.
+const (
+	auditSubmit   = "exam_event.submit"
+	auditActivate = "exam_event.activate"
+	auditCancel   = "exam_event.cancel"
+	auditClose    = "exam_event.close"
+)
+
+func (s *Service) record(ctx context.Context, schoolID uuid.UUID, action string, id uuid.UUID, changes any) error {
+	return s.audit.Record(ctx, audit.Entry{SchoolID: audit.School(schoolID), Action: action, EntityType: "exam_event",
+		EntityID: audit.ID(id), Changes: changes})
 }
 
 // ---- CRUD ----
@@ -293,6 +312,13 @@ func (s *Service) Submit(ctx context.Context, actor identity.Identity, schoolPar
 			"submitted_at": s.clock.Now().UTC(), "price_per_participant": price}); err != nil {
 			return err
 		}
+		changes := map[string]any{"name": e.Name, "participants": n, "price_per_participant": price}
+		if inv != nil {
+			changes["invoice_id"], changes["invoice_number"], changes["trial"] = inv.ID, inv.Number, inv.Paid
+		}
+		if err := s.record(ctx, e.SchoolID, auditSubmit, e.ID, changes); err != nil {
+			return err
+		}
 		if inv != nil && inv.Paid {
 			return s.Activate(ctx, e.ID)
 		}
@@ -333,8 +359,12 @@ func (s *Service) cancel(ctx context.Context, e *Event, reason string) error {
 			return err
 		}
 	}
-	return s.repo.UpdateFields(ctx, e.ID, map[string]any{"status": StatusCancelled,
-		"cancelled_at": s.clock.Now().UTC(), "cancel_reason": reason})
+	if err := s.repo.UpdateFields(ctx, e.ID, map[string]any{"status": StatusCancelled,
+		"cancelled_at": s.clock.Now().UTC(), "cancel_reason": reason}); err != nil {
+		return err
+	}
+	return s.record(ctx, e.SchoolID, auditCancel, e.ID, map[string]any{"name": e.Name, "status_before": e.Status,
+		"reason": reason})
 }
 
 // CancelUnpaid membatalkan event yang masih menunggu pembayaran (invoice event di-void platform).
@@ -480,8 +510,11 @@ func (s *Service) Activate(ctx context.Context, eventID uuid.UUID) error {
 		if err != nil {
 			return err
 		}
-		return s.repo.UpdateFields(ctx, eventID, map[string]any{"status": StatusActive,
-			"activated_at": s.clock.Now().UTC(), "paid_participants": n})
+		if err := s.repo.UpdateFields(ctx, eventID, map[string]any{"status": StatusActive,
+			"activated_at": s.clock.Now().UTC(), "paid_participants": n}); err != nil {
+			return err
+		}
+		return s.record(ctx, e.SchoolID, auditActivate, e.ID, map[string]any{"name": e.Name, "paid_participants": n})
 	}))
 }
 
@@ -522,7 +555,23 @@ func (s *Service) AddParticipants(ctx context.Context, eventID uuid.UUID, studen
 // CloseExpired menutup event aktif yang sudah melewati ends_on (zona waktu sekolah). Dipanggil job
 // scheduler; idempoten.
 func (s *Service) CloseExpired(ctx context.Context) (int, error) {
-	return s.repo.CloseExpired(ctx, s.clock.Now().UTC())
+	var closed []ClosedEvent
+	err := s.tx.Do(ctx, func(ctx context.Context) error {
+		var err error
+		if closed, err = s.repo.CloseExpired(ctx, s.clock.Now().UTC()); err != nil {
+			return err
+		}
+		for _, e := range closed {
+			if err := s.record(ctx, e.SchoolID, auditClose, e.ID, map[string]any{"name": e.Name, "automatic": true}); err != nil {
+				return err
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		return 0, err
+	}
+	return len(closed), nil
 }
 
 // Students menampilkan peserta event (snapshot + tambahan).

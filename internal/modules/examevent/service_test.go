@@ -185,7 +185,7 @@ func (r *fakeRepo) StudentCount(_ context.Context, id uuid.UUID) (int, error) {
 
 func (r *fakeRepo) Students(context.Context, uuid.UUID) ([]StudentRow, error) { return nil, nil }
 
-func (r *fakeRepo) CloseExpired(context.Context, time.Time) (int, error) { return 0, nil }
+func (r *fakeRepo) CloseExpired(context.Context, time.Time) ([]ClosedEvent, error) { return nil, nil }
 
 func (r *fakeRepo) Registered(_ context.Context, eventID uuid.UUID, ids []uuid.UUID) ([]uuid.UUID, error) {
 	out := []uuid.UUID{}

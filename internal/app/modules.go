@@ -103,6 +103,9 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		cfg.BcryptCost,
 	)
 	authService.UseAudit(auditRec, sessions, cfg.JWT.ImpersonationTTL)
+	billingService.UseAudit(auditRec)
+	userService.UseAudit(auditRec, tx)
+	roleService.UseAudit(auditRec, tx)
 
 	// Akademik. student dan classroom saling membutuhkan: classPlacer.classes diisi setelah
 	// classroom.Service dibuat.
@@ -135,6 +138,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	examEventService := examevent.NewService(examevent.NewRepository(db), examEventCalendar{academic: academicService},
 		examEventPrices{billing: billingService}, examEventInvoices{billing: billingService}, tx, clk)
 	events.events = examEventService
+	examEventService.UseAudit(auditRec)
 	examService := exam.NewService(exam.NewRepository(db), examQuestions{questions: questionService}, subjectService, tx)
 	deadlines := &attemptDeadlines{}
 	scheduleService := schedule.NewService(schedule.NewRepository(db), scheduleExams{exams: examService},
@@ -143,6 +147,8 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		attemptSchedules{schedules: scheduleService}, attemptExams{exams: examService},
 		attemptBank{questions: questionService}, attemptGrader{}, tx)
 	deadlines.attempts = attemptService
+	scheduleService.UseAudit(auditRec)
+	attemptService.UseAudit(auditRec)
 	worker := attempt.NewWorker(attemptService, logger)
 
 	// Autentikasi (validasi role aktif per request) + otorisasi berbasis menu.
@@ -162,12 +168,14 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 
 	// Administrasi: struktur kurikulum, pembagian tugas mengajar, tugas tambahan, rekap beban.
 	teachingAssignmentService := teachingassignment.NewService(teachingassignment.NewRepository(db), tx, clk)
+	teachingAssignmentService.UseAudit(auditRec)
 	// Jurnal: pilihan kelas-mapel dan peringatan di luar tugas mengajar bila Administrasi aktif.
 	journalService.UseAssignments(journalAssignments{billing: billingService, assignments: teachingAssignmentService})
 	// Perangkat pembelajaran: kewajiban diturunkan dari pembagian tugas mengajar, berkas di media.
 	learningDocService := learningdoc.NewService(learningdoc.NewRepository(db),
 		learningDocAssignments{assignments: teachingAssignmentService}, learningDocFiles{media: mediaService}, perms, tx, clk,
 		learningdoc.Options{MaxFileBytes: cfg.LearningDoc.MaxFileBytes, MaxFiles: cfg.LearningDoc.MaxFiles})
+	learningDocService.UseAudit(auditRec)
 
 	jobs := []Background{worker}
 	if cfg.Jobs.Enabled {

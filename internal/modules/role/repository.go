@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
+	"github.com/masulfauzi/ojian-back/internal/database"
 	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
 )
 
@@ -96,7 +97,7 @@ func (r *gormRepository) Create(ctx context.Context, role *Role) error {
 	if role.ID == uuid.Nil {
 		role.ID = uuid.New()
 	}
-	err := r.db.WithContext(ctx).Create(role).Error
+	err := database.Conn(ctx, r.db).Create(role).Error
 	if errors.Is(err, gorm.ErrDuplicatedKey) {
 		return ErrDuplicate
 	}
@@ -105,7 +106,7 @@ func (r *gormRepository) Create(ctx context.Context, role *Role) error {
 
 func (r *gormRepository) FindByID(ctx context.Context, id uuid.UUID) (*Role, error) {
 	var role Role
-	err := r.db.WithContext(ctx).First(&role, "id = ?", id).Error
+	err := database.Conn(ctx, r.db).First(&role, "id = ?", id).Error
 	return one(&role, err)
 }
 
@@ -114,18 +115,18 @@ func (r *gormRepository) FindByIDs(ctx context.Context, ids []uuid.UUID) ([]Role
 	if len(ids) == 0 {
 		return roles, nil
 	}
-	err := r.db.WithContext(ctx).Where("id IN ?", ids).Find(&roles).Error
+	err := database.Conn(ctx, r.db).Where("id IN ?", ids).Find(&roles).Error
 	return roles, err
 }
 
 func (r *gormRepository) FindSystemByCode(ctx context.Context, code string) (*Role, error) {
 	var role Role
-	err := r.db.WithContext(ctx).First(&role, "code = ? AND school_id IS NULL", code).Error
+	err := database.Conn(ctx, r.db).First(&role, "code = ? AND school_id IS NULL", code).Error
 	return one(&role, err)
 }
 
 func (r *gormRepository) CodeExists(ctx context.Context, schoolID *uuid.UUID, code string, excludeID uuid.UUID) (bool, error) {
-	q := r.db.WithContext(ctx).Model(&Role{}).Where("code = ?", code)
+	q := database.Conn(ctx, r.db).Model(&Role{}).Where("code = ?", code)
 	if schoolID == nil {
 		q = q.Where("school_id IS NULL")
 	} else {
@@ -142,7 +143,7 @@ func (r *gormRepository) CodeExists(ctx context.Context, schoolID *uuid.UUID, co
 }
 
 func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]Role, int64, error) {
-	q := r.db.WithContext(ctx).Model(&Role{})
+	q := database.Conn(ctx, r.db).Model(&Role{})
 	if !f.AllSchools {
 		if f.SchoolID != nil {
 			q = q.Where("(school_id IS NULL OR school_id = ?)", *f.SchoolID)
@@ -172,7 +173,7 @@ func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]Role, int64,
 }
 
 func (r *gormRepository) Update(ctx context.Context, role *Role) error {
-	res := r.db.WithContext(ctx).Model(role).
+	res := database.Conn(ctx, r.db).Model(role).
 		Select("code", "name", "description", "is_active", "updated_at").
 		Updates(role)
 	if errors.Is(res.Error, gorm.ErrDuplicatedKey) {
@@ -190,7 +191,7 @@ func (r *gormRepository) Update(ctx context.Context, role *Role) error {
 // Delete menghapus permanen. FK user_roles (RESTRICT) menolak bila role masih dipakai;
 // baris role_menus ikut terhapus (CASCADE).
 func (r *gormRepository) Delete(ctx context.Context, id uuid.UUID) error {
-	res := r.db.WithContext(ctx).Delete(&Role{}, "id = ?", id)
+	res := database.Conn(ctx, r.db).Delete(&Role{}, "id = ?", id)
 	if errors.Is(res.Error, gorm.ErrForeignKeyViolated) {
 		return ErrInUse
 	}
@@ -205,7 +206,7 @@ func (r *gormRepository) Delete(ctx context.Context, id uuid.UUID) error {
 
 func (r *gormRepository) Matrix(ctx context.Context, roleID uuid.UUID) ([]MatrixRow, error) {
 	rows := []MatrixRow{}
-	err := r.db.WithContext(ctx).Raw(`
+	err := database.Conn(ctx, r.db).Raw(`
 		SELECT m.id AS menu_id, m.code, m.name, m.parent_id, m.sort_order,
 		       COALESCE(rm.can_view,   false) AS can_view,
 		       COALESCE(rm.can_create, false) AS can_create,
@@ -219,7 +220,7 @@ func (r *gormRepository) Matrix(ctx context.Context, roleID uuid.UUID) ([]Matrix
 }
 
 func (r *gormRepository) ReplaceMatrix(ctx context.Context, roleID uuid.UUID, rows []RoleMenu) error {
-	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	return database.Conn(ctx, r.db).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Where("role_id = ?", roleID).Delete(&RoleMenu{}).Error; err != nil {
 			return err
 		}
@@ -238,7 +239,7 @@ func (r *gormRepository) ReplaceMatrix(ctx context.Context, roleID uuid.UUID, ro
 
 func (r *gormRepository) Permissions(ctx context.Context, roleID uuid.UUID) ([]PermissionRow, error) {
 	rows := []PermissionRow{}
-	err := r.db.WithContext(ctx).Raw(`
+	err := database.Conn(ctx, r.db).Raw(`
 		SELECT m.code, rm.can_view, rm.can_create, rm.can_update, rm.can_delete
 		FROM role_menus rm
 		JOIN roles r ON r.id = rm.role_id AND r.is_active
@@ -249,7 +250,7 @@ func (r *gormRepository) Permissions(ctx context.Context, roleID uuid.UUID) ([]P
 
 func (r *gormRepository) Sidebar(ctx context.Context, roleID uuid.UUID) ([]SidebarRow, error) {
 	rows := []SidebarRow{}
-	err := r.db.WithContext(ctx).Raw(`
+	err := database.Conn(ctx, r.db).Raw(`
 		WITH RECURSIVE allowed AS (
 		    SELECT rm.menu_id
 		    FROM role_menus rm
@@ -275,12 +276,12 @@ func (r *gormRepository) Sidebar(ctx context.Context, roleID uuid.UUID) ([]Sideb
 
 func (r *gormRepository) CountRoleMenusByMenu(ctx context.Context, menuID uuid.UUID) (int64, error) {
 	var count int64
-	err := r.db.WithContext(ctx).Model(&RoleMenu{}).Where("menu_id = ?", menuID).Count(&count).Error
+	err := database.Conn(ctx, r.db).Model(&RoleMenu{}).Where("menu_id = ?", menuID).Count(&count).Error
 	return count, err
 }
 
 func (r *gormRepository) GrantFull(ctx context.Context, systemRoleCode string, menuID uuid.UUID) error {
-	return r.db.WithContext(ctx).Exec(`
+	return database.Conn(ctx, r.db).Exec(`
 		INSERT INTO role_menus (role_id, menu_id, can_view, can_create, can_update, can_delete)
 		SELECT id, ?, true, true, true, true FROM roles WHERE code = ? AND school_id IS NULL
 		ON CONFLICT (role_id, menu_id) DO UPDATE

@@ -11,6 +11,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
 )
@@ -27,6 +28,8 @@ type Service struct {
 	repo    Repository
 	access  *AccessService
 	schools SchoolChecker
+	audit   audit.Recorder
+	tx      Transactor
 }
 
 func NewService(repo Repository, access *AccessService, schools SchoolChecker) *Service {
@@ -88,7 +91,13 @@ func (s *Service) Create(ctx context.Context, actor identity.Identity, req RoleR
 	if err := s.apply(ctx, r, req); err != nil {
 		return nil, err
 	}
-	if err := s.repo.Create(ctx, r); err != nil {
+	err := s.atomic(ctx, func(ctx context.Context) error {
+		if err := s.repo.Create(ctx, r); err != nil {
+			return err
+		}
+		return s.record(ctx, r, "role.create", roleSnapshot(r))
+	})
+	if err != nil {
 		return nil, mapRepoError(err)
 	}
 	res := toResponse(r)
@@ -106,13 +115,20 @@ func (s *Service) Update(ctx context.Context, actor identity.Identity, id uuid.U
 	if r.Code == identity.RoleSuperAdmin && req.IsActive != nil && !*req.IsActive {
 		return nil, apperror.BadRequest("Role super_admin tidak dapat dinonaktifkan")
 	}
+	before := roleSnapshot(r)
 	if err := s.apply(ctx, r, req); err != nil {
 		return nil, err
 	}
 	if req.IsActive != nil {
 		r.IsActive = *req.IsActive
 	}
-	if err := s.repo.Update(ctx, r); err != nil {
+	err = s.atomic(ctx, func(ctx context.Context) error {
+		if err := s.repo.Update(ctx, r); err != nil {
+			return err
+		}
+		return s.record(ctx, r, "role.update", audit.Diff(before, roleSnapshot(r)))
+	})
+	if err != nil {
 		return nil, mapRepoError(err)
 	}
 	s.access.InvalidateRole(r.ID)
@@ -129,7 +145,13 @@ func (s *Service) Delete(ctx context.Context, actor identity.Identity, id uuid.U
 	if r.IsSystem {
 		return apperror.BadRequest("Role sistem tidak dapat dihapus")
 	}
-	if err := s.repo.Delete(ctx, id); err != nil {
+	err = s.atomic(ctx, func(ctx context.Context) error {
+		if err := s.repo.Delete(ctx, id); err != nil {
+			return err
+		}
+		return s.record(ctx, r, "role.delete", roleSnapshot(r))
+	})
+	if err != nil {
 		return mapRepoError(err)
 	}
 	s.access.InvalidateRole(id)
@@ -211,7 +233,17 @@ func (s *Service) UpdateMatrix(ctx context.Context, actor identity.Identity, id 
 		})
 	}
 
-	if err := s.repo.ReplaceMatrix(ctx, id, rows); err != nil {
+	change := audit.Diff(currentMatrix(pages), newMatrix(rows, pageCodes))
+	err = s.atomic(ctx, func(ctx context.Context) error {
+		if err := s.repo.ReplaceMatrix(ctx, id, rows); err != nil {
+			return err
+		}
+		if change.Empty() {
+			return nil
+		}
+		return s.record(ctx, r, "role.permissions_update", change)
+	})
+	if err != nil {
 		return nil, apperror.Internal(err)
 	}
 	s.access.InvalidateRole(id)

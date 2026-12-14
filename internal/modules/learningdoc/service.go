@@ -13,6 +13,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/clock"
 	"github.com/masulfauzi/ojian-back/internal/shared/date"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
@@ -64,7 +65,11 @@ type Service struct {
 	tx          Transactor
 	clock       clock.Clock
 	opts        Options
+	audit       audit.Recorder
 }
+
+// UseAudit memasang pencatat audit untuk aksi verifikasi (dirakit di internal/app).
+func (s *Service) UseAudit(rec audit.Recorder) { s.audit = audit.OrNop(rec) }
 
 func NewService(repo Repository, assignments AssignmentSource, files FileStore, perms PermissionChecker, tx Transactor,
 	clk clock.Clock, opts Options) *Service {
@@ -74,7 +79,8 @@ func NewService(repo Repository, assignments AssignmentSource, files FileStore, 
 	if opts.MaxFiles <= 0 {
 		opts.MaxFiles = 10
 	}
-	return &Service{repo: repo, assignments: assignments, files: files, perms: perms, tx: tx, clock: clk, opts: opts}
+	return &Service{repo: repo, assignments: assignments, files: files, perms: perms, tx: tx, clock: clk, opts: opts,
+		audit: audit.Nop{}}
 }
 
 func (s *Service) semester(ctx context.Context, schoolID uuid.UUID, q, h string) (*semesterctx.Semester, error) {
@@ -744,6 +750,12 @@ func (s *Service) Review(ctx context.Context, actor identity.Identity, id uuid.U
 		}
 		if err := s.history(ctx, sub, action, to, actor.UserID, n); err != nil {
 			return err
+		}
+		if err := s.audit.Record(ctx, audit.Entry{SchoolID: audit.School(sub.SchoolID),
+			Action: "learning_doc_submission." + action, EntityType: "learning_doc_submission", EntityID: audit.ID(sub.ID),
+			Changes: map[string]any{"teacher_id": sub.TeacherID, "doc_type_id": sub.DocTypeID, "version": sub.Version,
+				"status_before": sub.Status, "status_after": to, "note": n}}); err != nil {
+			return apperror.Internal(err)
 		}
 		now := s.clock.Now()
 		sub.Status, sub.ReviewerID, sub.ReviewedAt, sub.ReviewNote = to, &actor.UserID, &now, n

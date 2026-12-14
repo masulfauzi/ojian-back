@@ -82,7 +82,12 @@ func (s *Service) MarkPaid(ctx context.Context, id uuid.UUID, p Payment) (alread
 			}
 			return err
 		}
-		return s.applyPayment(ctx, inv)
+		if err := s.applyPayment(ctx, inv); err != nil {
+			return err
+		}
+		return s.record(ctx, &inv.SchoolID, auditInvoiceMarkPaid, "invoice", inv.ID, map[string]any{
+			"number": inv.Number, "kind": inv.Kind, "ref_id": inv.RefID, "amount": inv.Amount,
+			"provider": p.Provider, "provider_ref": strPtr(p.ProviderRef), "paid_at": p.PaidAt})
 	})
 	if err == nil && !alreadyPaid {
 		s.invalidate()
@@ -136,6 +141,11 @@ func (s *Service) Void(ctx context.Context, actor identity.Identity, id uuid.UUI
 		}
 		if err := s.repo.UpdateInvoice(ctx, inv.ID, map[string]any{"status": InvoiceVoid,
 			"voided_at": s.clock.Now().UTC(), "void_reason": req.Reason}); err != nil {
+			return err
+		}
+		if err := s.record(ctx, &inv.SchoolID, auditInvoiceVoid, "invoice", inv.ID, map[string]any{
+			"number": inv.Number, "kind": inv.Kind, "ref_id": inv.RefID, "amount": inv.Amount,
+			"reason": req.Reason}); err != nil {
 			return err
 		}
 		switch inv.Kind {
@@ -205,7 +215,15 @@ func (s *Service) Grant(ctx context.Context, actor identity.Identity, req GrantR
 	if p, err := s.repo.ActivePlan(ctx, req.Product); err == nil {
 		ent.PlanID = &p.ID
 	}
-	if err := s.repo.CreateEntitlement(ctx, ent); err != nil {
+	err = s.tx.Do(ctx, func(ctx context.Context) error {
+		if err := s.repo.CreateEntitlement(ctx, ent); err != nil {
+			return err
+		}
+		return s.record(ctx, &ent.SchoolID, auditEntitlementGrant, "entitlement", ent.ID, map[string]any{
+			"product": ent.Product, "semester_id": ent.SemesterID, "valid_from": ent.ValidFrom,
+			"valid_until": ent.ValidUntil, "notes": ent.Notes})
+	})
+	if err != nil {
 		if errors.Is(err, ErrDuplicate) {
 			return nil, apperror.Conflict("Sudah ada langganan menunggu pembayaran atau aktif untuk produk dan semester ini")
 		}
@@ -239,8 +257,13 @@ func (s *Service) CancelEntitlement(ctx context.Context, actor identity.Identity
 		if req.Reason != "" {
 			reason += ": " + req.Reason
 		}
-		_, err = s.repo.VoidUnpaid(ctx, id, []string{KindSubscription}, reason, s.clock.Now().UTC())
-		return err
+		voided, err := s.repo.VoidUnpaid(ctx, id, []string{KindSubscription}, reason, s.clock.Now().UTC())
+		if err != nil {
+			return err
+		}
+		return s.record(ctx, &ent.SchoolID, auditEntitlementCancel, "entitlement", ent.ID, map[string]any{
+			"product": ent.Product, "status_before": ent.Status, "source": ent.Source, "reason": req.Reason,
+			"voided_invoices": voided})
 	})
 	if err != nil {
 		return nil, mapError(err)

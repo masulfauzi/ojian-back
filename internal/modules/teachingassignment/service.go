@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/clock"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 	"github.com/masulfauzi/ojian-back/internal/shared/semesterctx"
@@ -27,10 +28,25 @@ type Service struct {
 	repo  Repository
 	tx    Transactor
 	clock clock.Clock
+	audit audit.Recorder
 }
 
 func NewService(repo Repository, tx Transactor, clk clock.Clock) *Service {
-	return &Service{repo: repo, tx: tx, clock: clk}
+	return &Service{repo: repo, tx: tx, clock: clk, audit: audit.Nop{}}
+}
+
+// UseAudit memasang pencatat audit (dirakit di internal/app).
+func (s *Service) UseAudit(rec audit.Recorder) { s.audit = audit.OrNop(rec) }
+
+// assignmentSnapshot adalah field tugas mengajar yang dicatat di audit.
+func assignmentSnapshot(a *Assignment) map[string]any {
+	return map[string]any{"semester_id": a.SemesterID, "teacher_id": a.TeacherID, "class_id": a.ClassID,
+		"subject_id": a.SubjectID, "hours_per_week": a.HoursPerWeek, "role": a.Role, "notes": a.Notes}
+}
+
+func (s *Service) recordAssignment(ctx context.Context, a *Assignment, action string, changes any) error {
+	return s.audit.Record(ctx, audit.Entry{SchoolID: audit.School(a.SchoolID), Action: action,
+		EntityType: "teaching_assignment", EntityID: audit.ID(a.ID), Changes: changes})
 }
 
 // errRollback membatalkan transaksi luar pada mode pratinjau tanpa dianggap gagal.
@@ -420,7 +436,10 @@ func (b *batch) add(ctx context.Context, in AssignmentRequest) (*Assignment, err
 			}
 			return err
 		}
-		return repo.CreateAssignment(ctx, a)
+		if err := repo.CreateAssignment(ctx, a); err != nil {
+			return err
+		}
+		return b.s.recordAssignment(ctx, a, "teaching_assignment.create", assignmentSnapshot(a))
 	})
 	switch {
 	case domainErr != nil:
@@ -695,7 +714,11 @@ func (s *Service) UpdateAssignment(ctx context.Context, actor identity.Identity,
 				return err
 			}
 		}
-		return s.repo.UpdateAssignment(ctx, &a)
+		if err := s.repo.UpdateAssignment(ctx, &a); err != nil {
+			return err
+		}
+		return s.recordAssignment(ctx, &a, "teaching_assignment.update",
+			audit.Diff(assignmentSnapshot(&row.Assignment), assignmentSnapshot(&a)))
 	})
 	switch {
 	case domainErr != nil:
@@ -715,7 +738,16 @@ func (s *Service) DeleteAssignment(ctx context.Context, actor identity.Identity,
 	if err != nil {
 		return err
 	}
-	err = s.repo.DeleteAssignment(ctx, schoolID, id)
+	err = s.tx.Do(ctx, func(ctx context.Context) error {
+		row, err := s.repo.FindAssignment(ctx, schoolID, id)
+		if err != nil {
+			return err
+		}
+		if err := s.repo.DeleteAssignment(ctx, schoolID, id); err != nil {
+			return err
+		}
+		return s.recordAssignment(ctx, &row.Assignment, "teaching_assignment.delete", assignmentSnapshot(&row.Assignment))
+	})
 	if errors.Is(err, ErrNotFound) {
 		return notFound("Tugas mengajar")
 	}

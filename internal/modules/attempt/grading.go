@@ -12,6 +12,7 @@ import (
 
 	"github.com/masulfauzi/ojian-back/internal/database"
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
 )
@@ -191,6 +192,13 @@ func (s *Service) Score(ctx context.Context, actor identity.Identity, schoolPara
 		if err := s.repo.SetManualScore(ctx, attemptID, examQuestionID, score, detail, feedback, actor.UserID); err != nil {
 			return err
 		}
+		if err := s.audit.Record(ctx, audit.Entry{SchoolID: audit.School(a.SchoolID), Action: "answer.score",
+			EntityType: "attempt", EntityID: audit.ID(attemptID), Changes: map[string]any{
+				"exam_question_id": examQuestionID, "student_id": a.StudentID, "max_score": row.MaxScore,
+				"before": map[string]any{"auto_score": row.AutoScore, "manual_score": row.ManualScore},
+				"after":  map[string]any{"manual_score": score}, "rubric": len(req.Criteria) > 0}}); err != nil {
+			return err
+		}
 		return s.repo.RefreshTotals(ctx, attemptID)
 	})
 	if err != nil {
@@ -275,7 +283,9 @@ func (s *Service) Regrade(ctx context.Context, actor identity.Identity, schoolPa
 			}
 		}
 		res.Regraded, res.Attempts = len(ids), len(ids)
-		return nil
+		return s.audit.Record(ctx, audit.Entry{SchoolID: audit.School(schoolID), Action: "exam_question.regrade",
+			EntityType: "exam_question", EntityID: audit.ID(examQuestionID), Changes: map[string]any{
+				"from_version_id": eq.QuestionVersionID, "to_version_id": versionID, "attempts": len(ids)}})
 	})
 	if err != nil {
 		return nil, wrap(err)

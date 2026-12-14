@@ -11,6 +11,7 @@ import (
 
 	"github.com/masulfauzi/ojian-back/internal/database"
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/cache"
 	"github.com/masulfauzi/ojian-back/internal/shared/clock"
 	"github.com/masulfauzi/ojian-back/internal/shared/date"
@@ -64,6 +65,7 @@ type Service struct {
 	clock  clock.Clock
 	opts   Options
 	cache  *cache.Cache[cacheKey, bool]
+	audit  audit.Recorder
 }
 
 func NewService(repo Repository, events ExamEvents, tx Transactor, clk clock.Clock, opts Options) *Service {
@@ -71,7 +73,8 @@ func NewService(repo Repository, events ExamEvents, tx Transactor, clk clock.Clo
 	if ttl <= 0 {
 		ttl = time.Minute
 	}
-	return &Service{repo: repo, events: events, tx: tx, clock: clk, opts: opts, cache: cache.New[cacheKey, bool](ttl)}
+	return &Service{repo: repo, events: events, tx: tx, clock: clk, opts: opts, cache: cache.New[cacheKey, bool](ttl),
+		audit: audit.Nop{}}
 }
 
 // ---- status produk ----

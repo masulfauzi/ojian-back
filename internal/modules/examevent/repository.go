@@ -70,7 +70,15 @@ type Repository interface {
 	UnpaidExpired(ctx context.Context, now time.Time) ([]uuid.UUID, error)
 
 	// CloseExpired menutup event aktif yang ends_on-nya sudah lewat menurut zona waktu sekolah.
-	CloseExpired(ctx context.Context, now time.Time) (int, error)
+	// Mengembalikan event yang ditutup.
+	CloseExpired(ctx context.Context, now time.Time) ([]ClosedEvent, error)
+}
+
+// ClosedEvent adalah event yang ditutup otomatis.
+type ClosedEvent struct {
+	ID       uuid.UUID
+	SchoolID uuid.UUID
+	Name     string
 }
 
 type gormRepository struct{ db *gorm.DB }
@@ -319,15 +327,17 @@ func (r *gormRepository) Students(ctx context.Context, eventID uuid.UUID) ([]Stu
 	return rows, err
 }
 
-func (r *gormRepository) CloseExpired(ctx context.Context, now time.Time) (int, error) {
-	res := r.conn(ctx).Exec(`
+func (r *gormRepository) CloseExpired(ctx context.Context, now time.Time) ([]ClosedEvent, error) {
+	rows := []ClosedEvent{}
+	err := r.conn(ctx).Raw(`
 		UPDATE exam_events ev
 		SET status = 'closed', closed_at = ?
 		FROM schools sc
 		WHERE sc.id = ev.school_id
 		  AND ev.status = 'active'
-		  AND ev.ends_on < (?::timestamptz AT TIME ZONE sc.timezone)::date`, now, now)
-	return int(res.RowsAffected), translate(res.Error)
+		  AND ev.ends_on < (?::timestamptz AT TIME ZONE sc.timezone)::date
+		RETURNING ev.id, ev.school_id, ev.name`, now, now).Scan(&rows).Error
+	return rows, translate(err)
 }
 
 func (r *gormRepository) Registered(ctx context.Context, eventID uuid.UUID, ids []uuid.UUID) ([]uuid.UUID, error) {

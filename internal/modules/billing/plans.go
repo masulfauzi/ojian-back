@@ -11,6 +11,7 @@ import (
 
 	"github.com/masulfauzi/ojian-back/internal/database"
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 	"github.com/masulfauzi/ojian-back/internal/shared/product"
 )
@@ -55,7 +56,13 @@ func (s *Service) CreatePlan(ctx context.Context, actor identity.Identity, req P
 	if err := applyPlan(p, req); err != nil {
 		return nil, err
 	}
-	if err := s.repo.CreatePlan(ctx, p); err != nil {
+	err := s.tx.Do(ctx, func(ctx context.Context) error {
+		if err := s.repo.CreatePlan(ctx, p); err != nil {
+			return err
+		}
+		return s.record(ctx, nil, auditPlanCreate, "plan", p.ID, planSnapshot(p))
+	})
+	if err != nil {
 		return nil, planError(err)
 	}
 	return s.GetPlan(ctx, actor, p.ID)
@@ -72,10 +79,17 @@ func (s *Service) UpdatePlan(ctx context.Context, actor identity.Identity, id uu
 	if req.Product != p.Product {
 		return nil, apperror.Validation([]apperror.FieldError{{Field: "product", Message: "produk paket tidak dapat diubah"}})
 	}
+	before := planSnapshot(p)
 	if err := applyPlan(p, req); err != nil {
 		return nil, err
 	}
-	if err := s.repo.UpdatePlan(ctx, p); err != nil {
+	err = s.tx.Do(ctx, func(ctx context.Context) error {
+		if err := s.repo.UpdatePlan(ctx, p); err != nil {
+			return err
+		}
+		return s.record(ctx, nil, auditPlanUpdate, "plan", p.ID, audit.Diff(before, planSnapshot(p)))
+	})
+	if err != nil {
 		return nil, planError(err)
 	}
 	return s.GetPlan(ctx, actor, id)
@@ -86,7 +100,16 @@ func (s *Service) DeletePlan(ctx context.Context, actor identity.Identity, id uu
 	if err := requirePlatform(actor); err != nil {
 		return err
 	}
-	err := s.repo.DeletePlan(ctx, id)
+	err := s.tx.Do(ctx, func(ctx context.Context) error {
+		p, err := s.repo.FindPlan(ctx, id)
+		if err != nil {
+			return err
+		}
+		if err := s.repo.DeletePlan(ctx, id); err != nil {
+			return err
+		}
+		return s.record(ctx, nil, auditPlanDelete, "plan", id, planSnapshot(p))
+	})
 	if errors.Is(err, ErrInUse) || errors.Is(err, ErrInvalid) {
 		return apperror.Conflict("Paket sudah dipakai langganan; nonaktifkan saja")
 	}

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"regexp"
 	"slices"
+	"sort"
 	"strings"
 	"time"
 
@@ -12,6 +13,7 @@ import (
 	"golang.org/x/crypto/bcrypt"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/cache"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
@@ -54,6 +56,33 @@ type Service struct {
 	bcryptCost int
 	// memberships: user_id → role_id milik user aktif (kosong bila user nonaktif/terhapus).
 	memberships *cache.Cache[uuid.UUID, []uuid.UUID]
+	audit       audit.Recorder
+	tx          Transactor
+}
+
+// Transactor menjalankan beberapa operasi dalam satu transaksi.
+type Transactor interface {
+	Do(ctx context.Context, fn func(ctx context.Context) error) error
+}
+
+// UseAudit memasang pencatat audit perubahan role/status user dan transaksinya (dirakit di internal/app).
+func (s *Service) UseAudit(rec audit.Recorder, tx Transactor) {
+	s.audit = audit.OrNop(rec)
+	s.tx = tx
+}
+
+// accessSnapshot: role (kode, default ditandai *) dan status aktif user, untuk audit.
+func accessSnapshot(roles []UserRole, active bool) map[string]any {
+	ids := make([]string, 0, len(roles))
+	for _, r := range roles {
+		id := r.RoleID.String()
+		if r.IsDefault {
+			id += "*"
+		}
+		ids = append(ids, id)
+	}
+	sort.Strings(ids)
+	return map[string]any{"role_ids": ids, "is_active": active}
 }
 
 func NewService(repo Repository, roles RoleLookup, schools SchoolChecker, bcryptCost int) *Service {
@@ -284,12 +313,30 @@ func (s *Service) Update(ctx context.Context, actor identity.Identity, id uuid.U
 		}
 	}
 
+	change := audit.Diff(accessSnapshot(current, wasActive), accessSnapshot(roles, active))
 	u.IsActive = active
-	if err := s.repo.UpdateWithRoles(ctx, u, roles); err != nil {
+	err = s.atomic(ctx, func(ctx context.Context) error {
+		if err := s.repo.UpdateWithRoles(ctx, u, roles); err != nil {
+			return err
+		}
+		if change.Empty() {
+			return nil
+		}
+		return audit.OrNop(s.audit).Record(ctx, audit.Entry{SchoolID: u.SchoolID, Action: "user.access_update", EntityType: "user",
+			EntityID: audit.ID(u.ID), Changes: change})
+	})
+	if err != nil {
 		return nil, mapRepoError(err)
 	}
 	s.memberships.Delete(u.ID)
 	return s.toResponse(ctx, u)
+}
+
+func (s *Service) atomic(ctx context.Context, fn func(ctx context.Context) error) error {
+	if s.tx == nil {
+		return fn(ctx)
+	}
+	return s.tx.Do(ctx, fn)
 }
 
 // Delete melakukan soft delete. User tidak dapat menghapus dirinya sendiri maupun super_admin terakhir.

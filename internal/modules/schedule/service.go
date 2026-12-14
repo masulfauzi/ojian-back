@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/date"
 	"github.com/masulfauzi/ojian-back/internal/shared/examtoken"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
@@ -73,10 +74,21 @@ type Service struct {
 	deadlines DeadlineUpdater
 	tx        Transactor
 	now       func() time.Time
+	audit     audit.Recorder
 }
 
 func NewService(repo Repository, exams ExamLookup, events Events, deadlines DeadlineUpdater, tx Transactor) *Service {
-	return &Service{repo: repo, exams: exams, events: events, deadlines: deadlines, tx: tx, now: time.Now}
+	return &Service{repo: repo, exams: exams, events: events, deadlines: deadlines, tx: tx, now: time.Now,
+		audit: audit.Nop{}}
+}
+
+// UseAudit memasang pencatat audit (dirakit di internal/app).
+func (s *Service) UseAudit(rec audit.Recorder) { s.audit = audit.OrNop(rec) }
+
+func (s *Service) record(ctx context.Context, sc *Schedule, action string, changes map[string]any) error {
+	changes["title"], changes["exam_event_id"] = sc.Title, sc.ExamEventID
+	return s.audit.Record(ctx, audit.Entry{SchoolID: audit.School(sc.SchoolID), Action: action,
+		EntityType: "exam_schedule", EntityID: audit.ID(sc.ID), Changes: changes})
 }
 
 // manageAll: admin sekolah/platform mengelola semua jadwal; guru hanya jadwal buatannya.
@@ -282,7 +294,8 @@ func (s *Service) Publish(ctx context.Context, actor identity.Identity, schoolPa
 		if n == 0 {
 			return apperror.BadRequest("Jadwal belum memiliki peserta; pilih kelas target atau tambah peserta")
 		}
-		return nil
+		return s.record(ctx, &cur.Schedule, "exam_schedule.publish", map[string]any{"participants": n,
+			"starts_at": cur.StartsAt, "ends_at": cur.EndsAt})
 	})
 	if err != nil {
 		return nil, mapRepoError(err)
@@ -299,7 +312,13 @@ func (s *Service) Cancel(ctx context.Context, actor identity.Identity, schoolPar
 	if row.Status == StatusCancelled {
 		return nil, apperror.Conflict("Jadwal sudah dibatalkan")
 	}
-	if err := s.repo.UpdateFields(ctx, row.SchoolID, id, map[string]any{"status": StatusCancelled}); err != nil {
+	err = s.tx.Do(ctx, func(ctx context.Context) error {
+		if err := s.repo.UpdateFields(ctx, row.SchoolID, id, map[string]any{"status": StatusCancelled}); err != nil {
+			return err
+		}
+		return s.record(ctx, &row.Schedule, "exam_schedule.cancel", map[string]any{"status_before": row.Status})
+	})
+	if err != nil {
 		return nil, mapRepoError(err)
 	}
 	return s.Get(ctx, actor, &row.SchoolID, id)
@@ -808,7 +827,13 @@ func (s *Service) PublishResults(ctx context.Context, actor identity.Identity, s
 	if row.Status != StatusPublished {
 		return nil, apperror.BadRequest("Hasil hanya dapat dipublikasikan untuk jadwal yang sudah dipublikasikan")
 	}
-	if err := s.repo.UpdateFields(ctx, row.SchoolID, id, map[string]any{"results_published_at": s.now().UTC()}); err != nil {
+	err = s.tx.Do(ctx, func(ctx context.Context) error {
+		if err := s.repo.UpdateFields(ctx, row.SchoolID, id, map[string]any{"results_published_at": s.now().UTC()}); err != nil {
+			return err
+		}
+		return s.record(ctx, &row.Schedule, "exam_schedule.publish_results", map[string]any{})
+	})
+	if err != nil {
 		return nil, mapRepoError(err)
 	}
 	return s.Get(ctx, actor, &row.SchoolID, id)

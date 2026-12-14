@@ -14,6 +14,7 @@ import (
 
 	"github.com/masulfauzi/ojian-back/internal/database"
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/audit"
 	"github.com/masulfauzi/ojian-back/internal/shared/examtoken"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 	"github.com/masulfauzi/ojian-back/internal/shared/ratelimit"
@@ -135,12 +136,17 @@ type Service struct {
 	limiter   *ratelimit.Limiter
 	ipLimiter *ratelimit.Limiter
 	now       func() time.Time
+	audit     audit.Recorder
 }
+
+// UseAudit memasang pencatat audit untuk perubahan nilai (dirakit di internal/app).
+func (s *Service) UseAudit(rec audit.Recorder) { s.audit = audit.OrNop(rec) }
 
 func NewService(repo Repository, students StudentResolver, schedules Schedules, exams Exams, bank QuestionBank,
 	grader Grader, tx Transactor) *Service {
 	return &Service{repo: repo, students: students, schedules: schedules, exams: exams, bank: bank, grader: grader,
-		tx: tx, limiter: ratelimit.New(5, time.Minute), ipLimiter: ratelimit.New(100, time.Minute), now: time.Now}
+		tx: tx, limiter: ratelimit.New(5, time.Minute), ipLimiter: ratelimit.New(100, time.Minute), now: time.Now,
+		audit: audit.Nop{}}
 }
 
 // ---- siswa ----
@@ -522,6 +528,11 @@ func (s *Service) Void(ctx context.Context, actor identity.Identity, schoolParam
 		}
 		if !ok {
 			return apperror.Conflict("Pengerjaan sudah dibatalkan")
+		}
+		if err := s.audit.Record(ctx, audit.Entry{SchoolID: audit.School(a.SchoolID), Action: "attempt.void",
+			EntityType: "attempt", EntityID: audit.ID(a.ID), Changes: map[string]any{"schedule_id": a.ScheduleID,
+				"student_id": a.StudentID, "status_before": a.Status, "reason": strings.TrimSpace(req.Reason)}}); err != nil {
+			return err
 		}
 		return s.schedules.AdjustParticipant(ctx, a.SchoolID, a.ScheduleID, a.StudentID, 0, 1)
 	})
