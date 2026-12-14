@@ -380,6 +380,14 @@ func TestStartRules(t *testing.T) {
 	f.schedules.info.TokenEnabled = false
 	sched := f.schedules.info.ID
 
+	// Event ujian ditutup atau belum aktif: tidak bisa mulai.
+	for _, st := range []string{"closed", "awaiting_payment"} {
+		f.schedules.info.EventStatus = st
+		_, err := f.svc.Start(ctx, f.actor, sched, StartRequest{}, "", "")
+		assert.True(t, apperror.HasCode(err, apperror.CodeBadRequest), "event %s", st)
+	}
+	f.schedules.info.EventStatus = "active"
+
 	f.schedules.info.StartsAt = f.now.Add(time.Minute)
 	_, err := f.svc.Start(ctx, f.actor, sched, StartRequest{}, "", "")
 	assert.True(t, apperror.HasCode(err, apperror.CodeBadRequest), "belum dimulai")

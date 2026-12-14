@@ -15,7 +15,8 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/shared/product"
 )
 
-// TestMenuProducts memeriksa peta menu → produk dari migrasi 000041 dan kolom product di sidebar.
+// TestMenuProducts memeriksa peta menu → produk dari migrasi 000041 (dan menu baru sesudahnya) serta
+// kolom product di sidebar.
 func TestMenuProducts(t *testing.T) {
 	db := openDB(t)
 	ctx := context.Background()
@@ -33,6 +34,7 @@ func TestMenuProducts(t *testing.T) {
 		"attendance": product.Learning, "my_leaves": product.Learning,
 		"teaching": product.Learning, "my_journals": product.Learning, "teaching_schedules": product.Learning,
 		"exam": product.Exam, "question_bank": product.Exam, "exams": product.Exam, "my_exams": product.Exam,
+		"exam_events": product.Exam,
 	}
 	for code, p := range want {
 		assert.Equal(t, p, got[code], "menu %s", code)
