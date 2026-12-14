@@ -20,6 +20,7 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/modules/exam"
 	"github.com/masulfauzi/ojian-back/internal/modules/examevent"
 	"github.com/masulfauzi/ojian-back/internal/modules/journal"
+	"github.com/masulfauzi/ojian-back/internal/modules/learningdoc"
 	"github.com/masulfauzi/ojian-back/internal/modules/leave"
 	"github.com/masulfauzi/ojian-back/internal/modules/media"
 	"github.com/masulfauzi/ojian-back/internal/modules/menu"
@@ -151,8 +152,11 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	teachingScheduleService := teachingschedule.NewService(teachingschedule.NewRepository(db), subjectService, tx, clk)
 
 	// Administrasi: struktur kurikulum, pembagian tugas mengajar, tugas tambahan, rekap beban.
-	// AssignmentsFor disiapkan untuk adapter jurnal/jadwal mengajar (belum disambungkan).
 	teachingAssignmentService := teachingassignment.NewService(teachingassignment.NewRepository(db), tx, clk)
+	// Perangkat pembelajaran: kewajiban diturunkan dari pembagian tugas mengajar, berkas di media.
+	learningDocService := learningdoc.NewService(learningdoc.NewRepository(db),
+		learningDocAssignments{assignments: teachingAssignmentService}, learningDocFiles{media: mediaService}, perms, tx, clk,
+		learningdoc.Options{MaxFileBytes: cfg.LearningDoc.MaxFileBytes, MaxFiles: cfg.LearningDoc.MaxFiles})
 
 	jobs := []Background{worker}
 	if cfg.Jobs.Enabled {
@@ -220,6 +224,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		journal.New(journalService, validate, guard, cfg.Journal.ExportPerMinute),
 		teachingschedule.New(teachingScheduleService, validate, guard),
 		teachingassignment.New(teachingAssignmentService, validate, guard),
+		learningdoc.New(learningDocService, validate, guard),
 	}
 	for _, m := range modules {
 		m.RegisterRoutes(api)

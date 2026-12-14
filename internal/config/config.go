@@ -20,17 +20,25 @@ const (
 )
 
 type Config struct {
-	App        AppConfig
-	DB         DBConfig
-	JWT        JWTConfig
-	BcryptCost int
-	Seed       SeedConfig
-	Storage    StorageConfig
-	Attendance AttendanceConfig
-	Jobs       JobsConfig
-	Journal    JournalConfig
-	Exam       ExamConfig
-	Billing    BillingConfig
+	App         AppConfig
+	DB          DBConfig
+	JWT         JWTConfig
+	BcryptCost  int
+	Seed        SeedConfig
+	Storage     StorageConfig
+	Attendance  AttendanceConfig
+	Jobs        JobsConfig
+	Journal     JournalConfig
+	Exam        ExamConfig
+	Billing     BillingConfig
+	LearningDoc LearningDocConfig
+}
+
+// LearningDocConfig mengatur unggahan perangkat pembelajaran (modul learningdoc).
+type LearningDocConfig struct {
+	MaxFileBytes int64
+	// MaxFiles: jumlah berkas maksimal per pengumpulan.
+	MaxFiles int
 }
 
 // BillingConfig mengatur penagihan & langganan (modul billing).
@@ -214,6 +222,10 @@ func Load() (*Config, error) {
 			ExportMaxRows:   l.int("EXPORT_MAX_ROWS", 50000),
 			ExportPerMinute: l.int("RATE_LIMIT_EXPORT_PER_MINUTE", 5),
 		},
+		LearningDoc: LearningDocConfig{
+			MaxFileBytes: int64(l.int("LEARNING_DOC_MAX_FILE_MB", 10)) * 1024 * 1024,
+			MaxFiles:     l.int("LEARNING_DOC_MAX_FILES", 10),
+		},
 		Seed: SeedConfig{
 			AdminName:     l.str("SEED_ADMIN_NAME", "Administrator"),
 			AdminUsername: l.str("SEED_ADMIN_USERNAME", "admin"),
@@ -254,6 +266,9 @@ func Load() (*Config, error) {
 		l.errs = append(l.errs, "MAX_IMAGE_PIXELS minimal 1000000")
 	case a.ImageConcurrency < 1 || a.CheckinPerMinute < 1 || a.UploadPerMinute < 1:
 		l.errs = append(l.errs, "IMAGE_PROCESSING_CONCURRENCY dan RATE_LIMIT_* minimal 1")
+	}
+	if cfg.LearningDoc.MaxFileBytes <= 0 || cfg.LearningDoc.MaxFileBytes > 20*1024*1024 || cfg.LearningDoc.MaxFiles < 1 {
+		l.errs = append(l.errs, "LEARNING_DOC_MAX_FILE_MB harus 1 sampai 20 dan LEARNING_DOC_MAX_FILES minimal 1")
 	}
 	if cfg.Jobs.CloseDaysInterval < 10*time.Second || cfg.Jobs.CleanupInterval < time.Minute {
 		l.errs = append(l.errs, "JOB_CLOSE_DAYS_INTERVAL_SECONDS minimal 10 dan JOB_CLEANUP_INTERVAL_MINUTES minimal 1")

@@ -17,6 +17,7 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/modules/classroom"
 	"github.com/masulfauzi/ojian-back/internal/modules/exam"
 	"github.com/masulfauzi/ojian-back/internal/modules/examevent"
+	"github.com/masulfauzi/ojian-back/internal/modules/learningdoc"
 	"github.com/masulfauzi/ojian-back/internal/modules/leave"
 	"github.com/masulfauzi/ojian-back/internal/modules/media"
 	"github.com/masulfauzi/ojian-back/internal/modules/question"
@@ -25,6 +26,7 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/modules/schedule"
 	"github.com/masulfauzi/ojian-back/internal/modules/school"
 	"github.com/masulfauzi/ojian-back/internal/modules/student"
+	"github.com/masulfauzi/ojian-back/internal/modules/teachingassignment"
 	"github.com/masulfauzi/ojian-back/internal/modules/user"
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
 	"github.com/masulfauzi/ojian-back/internal/shared/date"
@@ -777,4 +779,41 @@ func (a *billingEvents) AddParticipants(ctx context.Context, eventID uuid.UUID, 
 
 func (a *billingEvents) CancelUnpaid(ctx context.Context, eventID uuid.UUID, reason string) error {
 	return a.events.CancelUnpaid(ctx, eventID, reason)
+}
+
+// learningDocAssignments memenuhi learningdoc.AssignmentSource dari pembagian tugas mengajar.
+type learningDocAssignments struct {
+	assignments *teachingassignment.Service
+}
+
+func (a learningDocAssignments) Assignments(ctx context.Context, schoolID, semesterID uuid.UUID, teacherID *uuid.UUID) ([]learningdoc.Assignment, error) {
+	refs, err := a.assignments.SemesterAssignments(ctx, schoolID, semesterID, teacherID)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]learningdoc.Assignment, 0, len(refs))
+	for _, r := range refs {
+		out = append(out, learningdoc.Assignment{TeacherID: r.TeacherID, TeacherName: r.TeacherName,
+			TeacherUsername: r.TeacherUsername, ClassID: r.ClassID, ClassName: r.ClassName, GradeLevel: r.GradeLevel,
+			SubjectID: r.SubjectID, SubjectCode: r.SubjectCode, SubjectName: r.SubjectName})
+	}
+	return out, nil
+}
+
+// learningDocFiles memenuhi learningdoc.FileStore dengan media (MinIO).
+type learningDocFiles struct {
+	media *media.Service
+}
+
+func (a learningDocFiles) Store(ctx context.Context, schoolID, uploader uuid.UUID, filename, mime string, data []byte) (uuid.UUID, error) {
+	return a.media.StoreLearningDoc(ctx, media.LearningDocInput{SchoolID: schoolID, UploadedBy: uploader, Filename: filename,
+		MimeType: mime, Data: data})
+}
+
+func (a learningDocFiles) Discard(ctx context.Context, schoolID, mediaID uuid.UUID) error {
+	return a.media.DiscardLearningDoc(ctx, schoolID, mediaID)
+}
+
+func (a learningDocFiles) DownloadURL(ctx context.Context, schoolID, mediaID uuid.UUID) (string, time.Time, error) {
+	return a.media.DownloadURL(ctx, schoolID, mediaID)
 }
