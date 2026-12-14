@@ -18,6 +18,7 @@ func (m *Module) RegisterRoutes(router fiber.Router) {
 	can := func(menu string, a middleware.Action) fiber.Handler { return m.guard.Can(menu, a) }
 	g := router.Group("/journals", m.guard.Authenticated(), m.guard.Product(product.Learning))
 	g.Get("/me", can(menuMine, middleware.ActionView), m.handler.Mine)
+	g.Get("/options", can(menuMine, middleware.ActionView), m.handler.Options)
 	g.Get("/me/summary", can(menuMine, middleware.ActionView), m.handler.Summary)
 	g.Get("/me/export", can(menuMine, middleware.ActionView), m.exportLimit, m.handler.ExportMine)
 	g.Get("/export", can(menuReports, middleware.ActionView), m.exportLimit, m.handler.Export)

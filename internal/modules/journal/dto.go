@@ -59,8 +59,12 @@ type JournalResponse struct {
 	// Editable: masih dalam jendela edit (edit_window_days).
 	Editable          bool               `json:"editable" example:"true"`
 	AttendanceSummary *AttendanceSummary `json:"attendance_summary,omitempty"`
-	CreatedAt         time.Time          `json:"created_at" example:"2026-10-19T09:00:00+07:00"`
-	UpdatedAt         time.Time          `json:"updated_at" example:"2026-10-19T09:00:00+07:00"`
+	// OutsideAssignment: kelas-mapel tidak ada di pembagian tugas mengajar guru pada semester itu.
+	// Hanya diperiksa bila produk Administrasi aktif dan guru punya tugas mengajar; tidak memblokir.
+	OutsideAssignment bool      `json:"outside_assignment,omitempty" example:"false"`
+	Warning           string    `json:"warning,omitempty" example:"Kelas dan mapel ini tidak ada di pembagian tugas mengajar Anda pada semester ini"`
+	CreatedAt         time.Time `json:"created_at" example:"2026-10-19T09:00:00+07:00"`
+	UpdatedAt         time.Time `json:"updated_at" example:"2026-10-19T09:00:00+07:00"`
 }
 
 // ListResponse dikirim sebagai data daftar jurnal (meta paginasi terpisah).
@@ -157,4 +161,19 @@ type ExportQuery struct {
 type ExportFile struct {
 	Filename string
 	Data     []byte
+}
+
+// OptionItem adalah satu kelas-mapel dari pembagian tugas mengajar.
+type OptionItem struct {
+	Class        Ref    `json:"class"`
+	Subject      Ref    `json:"subject"`
+	HoursPerWeek int16  `json:"hours_per_week" example:"4"`
+	Role         string `json:"role" example:"main" enums:"main,team"`
+}
+
+// OptionsResponse: source=assignments (pilihan dari tugas mengajar) atau free (bebas isi).
+type OptionsResponse struct {
+	Semester SemesterRef  `json:"semester"`
+	Source   string       `json:"source" example:"assignments" enums:"assignments,free"`
+	Items    []OptionItem `json:"items"`
 }

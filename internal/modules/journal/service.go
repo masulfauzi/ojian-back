@@ -56,6 +56,8 @@ type Service struct {
 	perms    PermissionChecker
 	clock    clock.Clock
 	maxRows  int
+	// assignments (opsional) dipasang lewat UseAssignments.
+	assignments AssignmentSource
 }
 
 func NewService(repo Repository, subjects SubjectChecker, perms PermissionChecker, clk clock.Clock, exportMaxRows int) *Service {
@@ -327,6 +329,9 @@ func (s *Service) response(ctx context.Context, w *workCtx, id uuid.UUID, withAt
 		return nil, mapReadError(err)
 	}
 	res := toResponse(row, w, false)
+	if err := s.outside(ctx).flag(&res, row); err != nil {
+		return nil, err
+	}
 	if withAttendance {
 		counts, err := s.repo.Attendance(ctx, []uuid.UUID{id}, w.Today)
 		if err != nil {
@@ -382,8 +387,12 @@ func (s *Service) list(ctx context.Context, schoolID uuid.UUID, q ListQuery, wit
 		}
 	}
 	res := &ListResponse{Semester: semesterRef(w.Semester), Items: make([]JournalResponse, 0, len(rows))}
+	check := s.outside(ctx)
 	for i := range rows {
 		item := toResponse(&rows[i], w, withTeacher)
+		if err := check.flag(&item, &rows[i]); err != nil {
+			return nil, 0, err
+		}
 		if counts != nil {
 			item.AttendanceSummary = toSummary(counts[rows[i].ID])
 		}

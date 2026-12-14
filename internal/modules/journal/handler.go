@@ -150,7 +150,7 @@ func (h *Handler) List(c *fiber.Ctx) error {
 // Create godoc
 //
 //	@Summary		Tambah jurnal
-//	@Description	Jurnal milik guru yang login (teacher_id tidak diterima dari body). Tanggal tidak setelah hari ini, paling lama edit_window_days ke belakang, di dalam semester kerja, dan hari sekolah. Kode error: JOURNAL_DATE_FUTURE, JOURNAL_DATE_TOO_OLD, JOURNAL_DATE_OUTSIDE_SEMESTER, NOT_SCHOOL_DAY, JOURNAL_PERIOD_INVALID, CLASS_NOT_IN_SEMESTER (422); JOURNAL_PERIOD_OVERLAP (409). Izin: my_journals.create.
+//	@Description	Jurnal milik guru yang login (teacher_id tidak diterima dari body). Tanggal tidak setelah hari ini, paling lama edit_window_days ke belakang, di dalam semester kerja, dan hari sekolah. Kode error: JOURNAL_DATE_FUTURE, JOURNAL_DATE_TOO_OLD, JOURNAL_DATE_OUTSIDE_SEMESTER, NOT_SCHOOL_DAY, JOURNAL_PERIOD_INVALID, CLASS_NOT_IN_SEMESTER (422); JOURNAL_PERIOD_OVERLAP (409). Bila Administrasi aktif dan kelas-mapel di luar tugas mengajar guru, jurnal tetap disimpan dengan outside_assignment=true dan warning. Izin: my_journals.create.
 //	@Tags			Jurnal Mengajar
 //	@Accept			json
 //	@Produce		json
@@ -180,6 +180,34 @@ func (h *Handler) Create(c *fiber.Ctx) error {
 		return err
 	}
 	return response.Created(c, "Jurnal berhasil disimpan", res)
+}
+
+// Options godoc
+//
+//	@Summary		Pilihan kelas & mapel jurnal
+//	@Description	Bila produk Administrasi aktif dan guru punya tugas mengajar pada semester kerja: source=assignments dengan kelas-mapel dari pembagian tugas. Selain itu source=free (pakai daftar kelas dan mapel biasa). Jurnal di luar tugas mengajar tetap boleh, hanya diberi outside_assignment dan warning. Izin: my_journals.view.
+//	@Tags			Jurnal Mengajar
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			semester_id		query		string	false	"Semester kerja (bawaan: semester aktif)"
+//	@Param			X-Semester-ID	header		string	false	"Alternatif semester_id"
+//	@Success		200				{object}	response.SuccessBody{data=OptionsResponse}
+//	@Failure		401				{object}	response.ErrorBody
+//	@Failure		403				{object}	response.ErrorBody
+//	@Failure		404				{object}	response.ErrorBody	"SEMESTER_NOT_FOUND"
+//	@Failure		409				{object}	response.ErrorBody	"NO_ACTIVE_SEMESTER"
+//	@Router			/journals/options [get]
+func (h *Handler) Options(c *fiber.Ctx) error {
+	actor, err := middleware.MustCurrentUser(c)
+	if err != nil {
+		return err
+	}
+	sq, sh := semester(c)
+	res, err := h.service.Options(c.UserContext(), actor, sq, sh)
+	if err != nil {
+		return err
+	}
+	return response.OK(c, "OK", res)
 }
 
 // Get godoc
