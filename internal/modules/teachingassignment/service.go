@@ -732,12 +732,28 @@ func (s *Service) AssignmentsFor(ctx context.Context, teacherID, semesterID uuid
 	if err != nil {
 		return nil, err
 	}
+	return toRefs(rows), nil
+}
+
+// SemesterAssignments adalah titik integrasi untuk modul lain (perangkat pembelajaran): tugas
+// mengajar sekolah pada satu semester, opsional untuk satu guru.
+func (s *Service) SemesterAssignments(ctx context.Context, schoolID, semesterID uuid.UUID, teacherID *uuid.UUID) ([]AssignmentRef, error) {
+	rows, err := s.repo.ListAssignments(ctx, AssignmentFilter{SchoolID: schoolID, SemesterID: semesterID, TeacherID: teacherID})
+	if err != nil {
+		return nil, err
+	}
+	return toRefs(rows), nil
+}
+
+func toRefs(rows []AssignmentRow) []AssignmentRef {
 	out := make([]AssignmentRef, 0, len(rows))
 	for _, r := range rows {
-		out = append(out, AssignmentRef{ID: r.ID, ClassID: r.ClassID, ClassName: r.ClassName, SubjectID: r.SubjectID,
-			SubjectName: r.SubjectName, HoursPerWeek: r.HoursPerWeek, Role: r.Role})
+		out = append(out, AssignmentRef{ID: r.ID, TeacherID: r.TeacherID, TeacherName: r.TeacherName,
+			TeacherUsername: r.TeacherUsername, ClassID: r.ClassID, ClassName: r.ClassName, GradeLevel: r.GradeLevel,
+			SubjectID: r.SubjectID, SubjectCode: r.SubjectCode, SubjectName: r.SubjectName, HoursPerWeek: r.HoursPerWeek,
+			Role: r.Role})
 	}
-	return out, nil
+	return out
 }
 
 // ---- laporan validasi ----

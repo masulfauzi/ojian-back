@@ -374,11 +374,16 @@ type File struct {
 
 // AssignmentRef adalah bentuk ringkas tugas mengajar untuk modul lain (jurnal, jadwal mengajar).
 type AssignmentRef struct {
-	ID           uuid.UUID
-	ClassID      uuid.UUID
-	ClassName    string
-	SubjectID    uuid.UUID
-	SubjectName  string
-	HoursPerWeek int16
-	Role         string
+	ID              uuid.UUID
+	TeacherID       uuid.UUID
+	TeacherName     string
+	TeacherUsername string
+	ClassID         uuid.UUID
+	ClassName       string
+	GradeLevel      int16
+	SubjectID       uuid.UUID
+	SubjectCode     string
+	SubjectName     string
+	HoursPerWeek    int16
+	Role            string
 }
