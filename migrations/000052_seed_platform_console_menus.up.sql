@@ -1,6 +1,6 @@
 -- Konsol platform (rencana SaaS §9): dasbor, daftar sekolah, kalender ujian lintas sekolah, dan
 -- audit log; semuanya produk core dan hanya untuk super_admin. Sekolah: Audit Log sekolahnya sendiri
--- di grup Manajemen (school_admin hanya lihat).
+-- di grup Manajemen (school_admin dan super_admin hanya lihat).
 INSERT INTO menus (code, name, type, icon, sort_order, is_system, product) VALUES
     ('platform_console', 'Konsol Platform', 'group', 'pi pi-globe', 93, true, 'core');
 
@@ -28,6 +28,7 @@ FROM (VALUES
         ('super_admin',  'platform_schools',       true, false, true,  false),
         ('super_admin',  'platform_exam_calendar', true, false, false, false),
         ('super_admin',  'platform_audit_logs',    true, false, false, false),
+        ('super_admin',  'audit_logs',             true, false, false, false),
         ('school_admin', 'audit_logs',             true, false, false, false)
      ) AS v(role_code, menu_code, can_view, can_create, can_update, can_delete)
 JOIN roles r ON r.code = v.role_code AND r.school_id IS NULL
