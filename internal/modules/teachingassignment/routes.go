@@ -34,6 +34,8 @@ func (m *Module) RegisterRoutes(router fiber.Router) {
 
 	ta := group("/teaching-assignments", middleware.ReadOnlyPaths("/import/preview", "/copy/preview"))
 	ta.Get("/me", can(menuMine, middleware.ActionView), h.MyAssignments)
+	ta.Get("/me/realization", can(menuMine, middleware.ActionView), h.MyRealization)
+	ta.Get("/realization", can(menuAssignments, middleware.ActionView), h.Realization)
 	ta.Get("/", can(menuAssignments, middleware.ActionView), h.ListAssignments)
 	ta.Get("/validation", can(menuAssignments, middleware.ActionView), h.Validation)
 	ta.Get("/matrix", can(menuAssignments, middleware.ActionView), h.Matrix)

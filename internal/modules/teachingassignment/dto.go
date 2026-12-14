@@ -4,6 +4,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+
+	"github.com/masulfauzi/ojian-back/internal/shared/date"
 )
 
 type SemesterRef struct {
@@ -386,4 +388,64 @@ type AssignmentRef struct {
 	SubjectName     string
 	HoursPerWeek    int16
 	Role            string
+}
+
+// ---- realisasi ----
+
+type RealizationItem struct {
+	AssignmentID uuid.UUID  `json:"assignment_id" example:"7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Teacher      TeacherRef `json:"teacher"`
+	Class        ClassRef   `json:"class"`
+	Subject      SubjectRef `json:"subject"`
+	Role         string     `json:"role" example:"main"`
+	HoursPerWeek int16      `json:"hours_per_week" example:"4"`
+	// PlannedHours = hours_per_week × effective_weeks.
+	PlannedHours float64 `json:"planned_hours" example:"40"`
+	// RealizedHours: jumlah JP jurnal (jam akhir - jam awal + 1) sampai until.
+	RealizedHours int     `json:"realized_hours" example:"36"`
+	Meetings      int     `json:"meetings" example:"18"`
+	Percent       float64 `json:"percent" example:"90"`
+	// ScheduledHoursPerWeek: JP per minggu di jadwal mengajar untuk guru-kelas-mapel ini.
+	ScheduledHoursPerWeek int    `json:"scheduled_hours_per_week" example:"4"`
+	ScheduleStatus        string `json:"schedule_status" example:"match" enums:"match,unscheduled,under,over"`
+}
+
+type ScheduleMismatchItem struct {
+	Teacher               TeacherRef `json:"teacher"`
+	Class                 ClassRef   `json:"class"`
+	Subject               SubjectRef `json:"subject"`
+	AssignedHoursPerWeek  int        `json:"assigned_hours_per_week" example:"4"`
+	ScheduledHoursPerWeek int        `json:"scheduled_hours_per_week" example:"2"`
+	Status                string     `json:"status" example:"under" enums:"unscheduled,under,over,unassigned"`
+}
+
+type UnassignedJournalItem struct {
+	Teacher       TeacherRef `json:"teacher"`
+	Class         ClassRef   `json:"class"`
+	Subject       SubjectRef `json:"subject"`
+	RealizedHours int        `json:"realized_hours" example:"6"`
+	Meetings      int        `json:"meetings" example:"3"`
+}
+
+type RealizationSummary struct {
+	Assignments        int     `json:"assignments" example:"12"`
+	PlannedHours       float64 `json:"planned_hours" example:"480"`
+	RealizedHours      int     `json:"realized_hours" example:"430"`
+	Percent            float64 `json:"percent" example:"89.6"`
+	ScheduleMismatches int     `json:"schedule_mismatches" example:"2"`
+	UnassignedJournals int     `json:"unassigned_journals" example:"1"`
+}
+
+// RealizationResponse: realisasi vs rencana JP. Minggu efektif = hari sekolah (hari kerja sekolah,
+// bukan hari libur) dari awal semester sampai until dibagi jumlah hari kerja per minggu.
+type RealizationResponse struct {
+	Semester           SemesterRef             `json:"semester"`
+	Until              date.Date               `json:"until" swaggertype:"string" example:"2026-10-31"`
+	EffectiveDays      int                     `json:"effective_days" example:"80"`
+	DaysPerWeek        int                     `json:"days_per_week" example:"5"`
+	EffectiveWeeks     float64                 `json:"effective_weeks" example:"16"`
+	Summary            RealizationSummary      `json:"summary"`
+	Items              []RealizationItem       `json:"items"`
+	ScheduleMismatches []ScheduleMismatchItem  `json:"schedule_mismatches"`
+	UnassignedJournals []UnassignedJournalItem `json:"unassigned_journals"`
 }

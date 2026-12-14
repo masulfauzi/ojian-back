@@ -312,6 +312,68 @@ func (h *Handler) MyAssignments(c *fiber.Ctx) error {
 	return response.OK(c, "OK", res)
 }
 
+// Realization godoc
+//
+//	@Summary		Realisasi vs rencana JP
+//	@Description	Per tugas mengajar semester kerja: rencana = JP/minggu × minggu efektif (hari sekolah dari awal semester sampai until dibagi hari kerja per minggu), terlaksana = jumlah JP jurnal (jam akhir - jam awal + 1). Juga ketidakcocokan jadwal mengajar (JP terjadwal per minggu vs JP ditugaskan, termasuk jadwal tanpa tugas) dan jurnal di luar tugas mengajar. Izin: teaching_assignments.view.
+//	@Tags			Pembagian Tugas Mengajar
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			school_id		query		string	false	"Sekolah (wajib untuk pengguna platform)"
+//	@Param			semester_id		query		string	false	"Semester kerja (bawaan: semester aktif)"
+//	@Param			X-Semester-ID	header		string	false	"Alternatif semester_id"
+//	@Param			teacher_id		query		string	false	"Satu guru"
+//	@Param			until			query		string	false	"Sampai tanggal YYYY-MM-DD (bawaan hari ini, maks akhir semester)"
+//	@Success		200				{object}	response.SuccessBody{data=RealizationResponse}
+//	@Failure		400				{object}	response.ErrorBody
+//	@Failure		401				{object}	response.ErrorBody
+//	@Failure		403				{object}	response.ErrorBody
+//	@Router			/teaching-assignments/realization [get]
+func (h *Handler) Realization(c *fiber.Ctx) error {
+	actor, school, err := actorSchool(c)
+	if err != nil {
+		return err
+	}
+	teacher, err := validator.QueryUUID(c, "teacher_id")
+	if err != nil {
+		return err
+	}
+	q, hd := semester(c)
+	res, err := h.service.Realization(c.UserContext(), actor, school, teacher, c.Query("until"), q, hd)
+	if err != nil {
+		return err
+	}
+	return response.OK(c, "OK", res)
+}
+
+// MyRealization godoc
+//
+//	@Summary		Realisasi JP saya
+//	@Description	Seperti realisasi vs rencana JP, untuk tugas mengajar guru yang login. Izin: my_teaching_load.view.
+//	@Tags			Pembagian Tugas Mengajar
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			semester_id		query		string	false	"Semester kerja (bawaan: semester aktif)"
+//	@Param			X-Semester-ID	header		string	false	"Alternatif semester_id"
+//	@Param			until			query		string	false	"Sampai tanggal YYYY-MM-DD (bawaan hari ini, maks akhir semester)"
+//	@Success		200				{object}	response.SuccessBody{data=RealizationResponse}
+//	@Failure		400				{object}	response.ErrorBody
+//	@Failure		401				{object}	response.ErrorBody
+//	@Failure		403				{object}	response.ErrorBody
+//	@Router			/teaching-assignments/me/realization [get]
+func (h *Handler) MyRealization(c *fiber.Ctx) error {
+	actor, err := middleware.MustCurrentUser(c)
+	if err != nil {
+		return err
+	}
+	q, hd := semester(c)
+	res, err := h.service.MyRealization(c.UserContext(), actor, c.Query("until"), q, hd)
+	if err != nil {
+		return err
+	}
+	return response.OK(c, "OK", res)
+}
+
 // GetAssignment godoc
 //
 //	@Summary		Detail tugas mengajar

@@ -10,6 +10,7 @@ import (
 	"gorm.io/gorm/clause"
 
 	"github.com/masulfauzi/ojian-back/internal/database"
+	"github.com/masulfauzi/ojian-back/internal/shared/date"
 	"github.com/masulfauzi/ojian-back/internal/shared/semesterctx"
 )
 
@@ -83,6 +84,14 @@ type Repository interface {
 
 	// Loads: beban semua guru aktif sekolah ditambah guru lain yang punya tugas pada semester.
 	Loads(ctx context.Context, schoolID, semesterID uuid.UUID) ([]TeacherLoad, error)
+
+	// SchoolDays: jumlah hari sekolah (hari kerja pengaturan presensi, bawaan Senin–Jumat, bukan
+	// hari libur) pada rentang tanggal, dan jumlah hari kerja per minggu.
+	SchoolDays(ctx context.Context, schoolID uuid.UUID, from, to date.Date) (int, int, error)
+	// JournalTotals: JP terlaksana per guru × kelas × mapel dari teaching_journals sampai until.
+	JournalTotals(ctx context.Context, schoolID, semesterID uuid.UUID, until date.Date, teacherID *uuid.UUID) ([]PairTotal, error)
+	// ScheduleTotals: JP per minggu per guru × kelas × mapel dari teaching_schedules.
+	ScheduleTotals(ctx context.Context, schoolID, semesterID uuid.UUID, teacherID *uuid.UUID) ([]PairTotal, error)
 }
 
 type gormRepository struct{ db *gorm.DB }
@@ -518,4 +527,48 @@ func (r *gormRepository) Loads(ctx context.Context, schoolID, semesterID uuid.UU
 		       OR (u.is_active AND u.deleted_at IS NULL AND `+teacherRoleJoin+`))
 		ORDER BY u.name, u.username`, schoolID, semesterID, schoolID, semesterID, schoolID).Scan(&rows).Error
 	return rows, err
+}
+
+// ---- realisasi (teaching_journals, teaching_schedules, attendance_settings, school_holidays hanya dibaca) ----
+
+func (r *gormRepository) SchoolDays(ctx context.Context, schoolID uuid.UUID, from, to date.Date) (int, int, error) {
+	var row struct{ Days, PerWeek int }
+	err := r.conn(ctx).Raw(`WITH wd AS (
+			SELECT COALESCE((SELECT work_days FROM attendance_settings WHERE school_id = ?), '{1,2,3,4,5}'::smallint[]) AS days)
+		SELECT (SELECT count(*) FROM generate_series(?::date, ?::date, interval '1 day') AS d, wd
+				WHERE extract(isodow FROM d)::smallint = ANY (wd.days)
+				  AND NOT EXISTS (SELECT 1 FROM school_holidays h WHERE h.school_id = ?
+				                  AND d::date BETWEEN h.start_date AND h.end_date)) AS days,
+			(SELECT cardinality(days) FROM wd) AS per_week`, schoolID, from, to, schoolID).Scan(&row).Error
+	return row.Days, row.PerWeek, err
+}
+
+const pairNames = `u.name AS teacher_name, c.name AS class_name, c.grade_level, sb.code AS subject_code, sb.name AS subject_name`
+
+func (r *gormRepository) JournalTotals(ctx context.Context, schoolID, semesterID uuid.UUID, until date.Date, teacherID *uuid.UUID) ([]PairTotal, error) {
+	q := r.conn(ctx).Table("teaching_journals j").
+		Joins("JOIN users u ON u.id = j.teacher_id").Joins("JOIN classes c ON c.id = j.class_id").
+		Joins("JOIN subjects sb ON sb.id = j.subject_id").
+		Select(`j.teacher_id, j.class_id, j.subject_id, sum(j.period_to - j.period_from + 1) AS hours, count(*) AS meetings, `+pairNames).
+		Where("j.school_id = ? AND j.semester_id = ? AND j.journal_date <= ?", schoolID, semesterID, until)
+	if teacherID != nil {
+		q = q.Where("j.teacher_id = ?", *teacherID)
+	}
+	out := []PairTotal{}
+	err := q.Group("j.teacher_id, j.class_id, j.subject_id, u.name, c.name, c.grade_level, sb.code, sb.name").Scan(&out).Error
+	return out, err
+}
+
+func (r *gormRepository) ScheduleTotals(ctx context.Context, schoolID, semesterID uuid.UUID, teacherID *uuid.UUID) ([]PairTotal, error) {
+	q := r.conn(ctx).Table("teaching_schedules s").
+		Joins("JOIN users u ON u.id = s.teacher_id").Joins("JOIN classes c ON c.id = s.class_id").
+		Joins("JOIN subjects sb ON sb.id = s.subject_id").
+		Select(`s.teacher_id, s.class_id, s.subject_id, sum(s.period_to - s.period_from + 1) AS hours, count(*) AS meetings, `+pairNames).
+		Where("s.school_id = ? AND s.semester_id = ?", schoolID, semesterID)
+	if teacherID != nil {
+		q = q.Where("s.teacher_id = ?", *teacherID)
+	}
+	out := []PairTotal{}
+	err := q.Group("s.teacher_id, s.class_id, s.subject_id, u.name, c.name, c.grade_level, sb.code, sb.name").Scan(&out).Error
+	return out, err
 }
