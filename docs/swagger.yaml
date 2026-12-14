@@ -1402,6 +1402,12 @@ definitions:
       id:
         example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
         type: string
+      locked:
+        description: |-
+          Locked: produk belum aktif/kedaluwarsa untuk sekolah ini; halaman read-only (tampilkan gembok
+          dan tombol "Aktifkan"). Selalu false untuk pengguna platform dan produk core/exam.
+        example: false
+        type: boolean
       name:
         example: Pengguna
         type: string
@@ -1410,6 +1416,15 @@ definitions:
         type: string
       path:
         example: /users
+        type: string
+      product:
+        description: 'Product: produk SaaS pemilik menu (core|admin|learning|exam).'
+        enum:
+        - core
+        - admin
+        - learning
+        - exam
+        example: learning
         type: string
       sort_order:
         example: 20
@@ -1451,6 +1466,358 @@ definitions:
       username:
         example: budi
         type: string
+    type: object
+  internal_modules_billing.CancelEntitlementRequest:
+    properties:
+      reason:
+        example: Salah input
+        maxLength: 1000
+        type: string
+    type: object
+  internal_modules_billing.EntitlementResponse:
+    properties:
+      created_at:
+        example: "2026-07-01T08:00:00+07:00"
+        type: string
+      id:
+        example: 2d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      invoice_id:
+        example: 1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      notes:
+        example: Kompensasi gangguan layanan
+        type: string
+      plan_id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      plan_name:
+        example: Pembelajaran per Semester
+        type: string
+      product:
+        example: learning
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      school_name:
+        example: SMA Negeri 1 Jakarta
+        type: string
+      semester_id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      semester_label:
+        description: SemesterLabel mis. "Ganjil 2026/2027".
+        example: Ganjil 2026/2027
+        type: string
+      source:
+        description: 'Source: payment | manual | trial.'
+        example: payment
+        type: string
+      status:
+        description: 'Status: pending | active | expired | cancelled.'
+        example: active
+        type: string
+      valid_from:
+        example: "2026-07-13T00:00:00+07:00"
+        type: string
+      valid_until:
+        example: "2026-12-20T00:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_billing.GrantRequest:
+    properties:
+      notes:
+        example: Sekolah pilot
+        maxLength: 1000
+        type: string
+      product:
+        enum:
+        - admin
+        - learning
+        example: learning
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      semester_id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      valid_from:
+        example: "2026-07-13"
+        type: string
+      valid_until:
+        example: "2026-12-19"
+        type: string
+    required:
+    - product
+    - school_id
+    type: object
+  internal_modules_billing.InvoiceResponse:
+    properties:
+      amount:
+        example: 824000
+        type: number
+      due_at:
+        example: "2026-12-15T08:00:00+07:00"
+        type: string
+      id:
+        example: 1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      issued_at:
+        example: "2026-12-01T08:00:00+07:00"
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_billing.Item'
+        type: array
+      kind:
+        description: 'Kind: subscription | exam_event | exam_event_addon.'
+        example: exam_event
+        type: string
+      notes:
+        example: Transfer BRI
+        type: string
+      number:
+        example: INV/2026/12/0001
+        type: string
+      paid_at:
+        example: "2026-12-03T10:00:00+07:00"
+        type: string
+      paid_by:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      provider:
+        example: manual
+        type: string
+      provider_ref:
+        example: TRF-20261203-001
+        type: string
+      quantity:
+        example: 412
+        type: integer
+      ref_id:
+        description: 'RefID: entitlement (subscription) atau event ujian.'
+        example: 9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      school_name:
+        example: SMA Negeri 1 Jakarta
+        type: string
+      status:
+        description: 'Status: unpaid | paid | void.'
+        example: unpaid
+        type: string
+      unit_price:
+        example: 2000
+        type: number
+      void_reason:
+        example: Event dibatalkan
+        type: string
+      voided_at:
+        example: "2026-12-04T10:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_billing.Item:
+    properties:
+      amount:
+        example: 1648000
+        type: number
+      description:
+        example: Pembelajaran semester Ganjil 2026/2027
+        type: string
+      quantity:
+        example: 412
+        type: integer
+      student_id:
+        description: 'StudentID: siswa peserta tambahan (invoice exam_event_addon).'
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      unit_price:
+        example: 4000
+        type: number
+    type: object
+  internal_modules_billing.Limits:
+    properties:
+      min_quantity:
+        description: 'MinQuantity: kuantitas minimum yang ditagih (mis. minimal 100
+          siswa).'
+        example: 100
+        type: integer
+      quantity:
+        description: 'Quantity: flat | active_students | participants.'
+        enum:
+        - flat
+        - active_students
+        - participants
+        example: active_students
+        type: string
+    type: object
+  internal_modules_billing.MarkPaidRequest:
+    properties:
+      notes:
+        example: Transfer BRI a.n. Bendahara
+        maxLength: 1000
+        type: string
+      paid_at:
+        description: 'PaidAt: waktu bayar (RFC3339); kosong = sekarang.'
+        example: "2026-12-03T10:00:00+07:00"
+        type: string
+      provider_ref:
+        description: 'ProviderRef: nomor bukti transfer (opsional, unik bila diisi).'
+        example: TRF-20261203-001
+        maxLength: 100
+        type: string
+    type: object
+  internal_modules_billing.PlanRequest:
+    properties:
+      code:
+        example: learning-semester
+        maxLength: 50
+        minLength: 2
+        type: string
+      description:
+        example: Per siswa aktif per semester
+        maxLength: 2000
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      limits:
+        $ref: '#/definitions/internal_modules_billing.Limits'
+      name:
+        example: Pembelajaran per Semester
+        maxLength: 150
+        minLength: 3
+        type: string
+      price:
+        example: 4000
+        minimum: 0
+        type: number
+      product:
+        enum:
+        - admin
+        - learning
+        - exam
+        example: learning
+        type: string
+    required:
+    - code
+    - name
+    - product
+    type: object
+  internal_modules_billing.PlanResponse:
+    properties:
+      billing_mode:
+        description: 'BillingMode: semester (admin, learning) | per_participant (exam).'
+        example: semester
+        type: string
+      code:
+        example: learning-semester
+        type: string
+      created_at:
+        example: "2026-12-01T08:00:00Z"
+        type: string
+      description:
+        example: Per siswa aktif per semester
+        type: string
+      id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      limits:
+        $ref: '#/definitions/internal_modules_billing.Limits'
+      name:
+        example: Pembelajaran per Semester
+        type: string
+      price:
+        example: 4000
+        type: number
+      product:
+        example: learning
+        type: string
+      updated_at:
+        example: "2026-12-01T08:00:00Z"
+        type: string
+    type: object
+  internal_modules_billing.ProductStatusResponse:
+    properties:
+      active:
+        description: 'Active: write diizinkan. Bila false, modul produk read-only
+          (lihat tetap bisa).'
+        example: true
+        type: boolean
+      current:
+        allOf:
+        - $ref: '#/definitions/internal_modules_billing.EntitlementResponse'
+        description: Entitlement yang sedang berlaku (bila ada).
+      exam_trial_available:
+        description: 'Ujian: jatah trial event gratis yang belum dipakai dan batas
+          pesertanya.'
+        example: true
+        type: boolean
+      exam_trial_max_participants:
+        example: 50
+        type: integer
+      grace_until:
+        example: "2027-01-18T00:00:00+07:00"
+        type: string
+      pending:
+        allOf:
+        - $ref: '#/definitions/internal_modules_billing.EntitlementResponse'
+        description: 'Pending: langganan semester aktif yang menunggu pembayaran (bila
+          ada).'
+      plan:
+        allOf:
+        - $ref: '#/definitions/internal_modules_billing.PlanResponse'
+        description: 'Plan: paket aktif produk ini (harga berlaku), bila ada.'
+      product:
+        example: learning
+        type: string
+      state:
+        description: 'State: active | trial | grace | expired | none | per_event (ujian)
+          | free (core).'
+        example: trial
+        type: string
+      valid_until:
+        example: "2027-01-13T08:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_billing.SubscriptionRequest:
+    properties:
+      product:
+        enum:
+        - admin
+        - learning
+        example: learning
+        type: string
+      semester_id:
+        description: 'SemesterID: kosong = semester aktif sekolah.'
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - product
+    type: object
+  internal_modules_billing.SubscriptionResponse:
+    properties:
+      entitlement:
+        $ref: '#/definitions/internal_modules_billing.EntitlementResponse'
+      invoice:
+        $ref: '#/definitions/internal_modules_billing.InvoiceResponse'
+    type: object
+  internal_modules_billing.VoidRequest:
+    properties:
+      reason:
+        example: Salah hitung peserta
+        maxLength: 1000
+        minLength: 3
+        type: string
+    required:
+    - reason
     type: object
   internal_modules_calendar.HolidayRequest:
     properties:
@@ -1892,6 +2259,37 @@ definitions:
         maxItems: 300
         type: array
     type: object
+  internal_modules_examevent.AddParticipantsRequest:
+    properties:
+      student_ids:
+        example:
+        - 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        items:
+          type: string
+        maxItems: 500
+        minItems: 1
+        type: array
+    required:
+    - student_ids
+    type: object
+  internal_modules_examevent.AddonResponse:
+    properties:
+      amount:
+        example: 4000
+        type: number
+      invoice_id:
+        example: 1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      invoice_number:
+        example: INV/2026/12/0007
+        type: string
+      participants:
+        example: 2
+        type: integer
+      price_per_participant:
+        example: 2000
+        type: number
+    type: object
   internal_modules_examevent.ClassResponse:
     properties:
       grade_level:
@@ -1953,6 +2351,11 @@ definitions:
         type: string
       activated_at:
         example: "2026-11-02T08:00:00+07:00"
+        type: string
+      cancel_reason:
+        description: 'CancelReason: alasan pembatalan (oleh sekolah, invoice dibatalkan,
+          atau tidak dibayar).'
+        example: Dibatalkan oleh sekolah
         type: string
       cancelled_at:
         example: "2026-11-01T09:00:00+07:00"
@@ -6222,8 +6625,10 @@ paths:
       - Auth
   /auth/menus:
     get:
-      description: Pohon menu yang boleh dilihat role aktif. Grup tampil bila ada
-        anak yang boleh dilihat.
+      description: 'Pohon menu yang boleh dilihat role aktif. Grup tampil bila ada
+        anak yang boleh dilihat. Setiap menu membawa product dan locked (produk belum
+        aktif/kedaluwarsa untuk sekolah: halaman read-only, tampilkan gembok + tombol
+        Aktifkan).'
       produces:
       - application/json
       responses:
@@ -6430,6 +6835,296 @@ paths:
       summary: Ganti role aktif
       tags:
       - Auth
+  /billing/entitlements:
+    get:
+      description: 'Entitlement sekolah (trial, langganan berbayar, manual), terbaru
+        dulu. Izin: billing.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: admin | learning | exam
+        in: query
+        name: product
+        type: string
+      - description: pending | active | expired | cancelled
+        in: query
+        name: status
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_billing.EntitlementResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Riwayat langganan sekolah
+      tags:
+      - Langganan & Tagihan
+  /billing/invoices:
+    get:
+      description: 'Invoice sekolah sendiri, terbaru dulu. Izin: billing.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: unpaid | paid | void
+        in: query
+        name: status
+        type: string
+      - description: subscription | exam_event | exam_event_addon
+        in: query
+        name: kind
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_billing.InvoiceResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Invoice sekolah
+      tags:
+      - Langganan & Tagihan
+  /billing/invoices/{id}:
+    get:
+      description: 'Beserta rincian baris. Pengguna sekolah hanya invoice sekolahnya.
+        Izin: billing.view atau platform_invoices.view.'
+      parameters:
+      - description: Invoice ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_billing.InvoiceResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail invoice
+      tags:
+      - Langganan & Tagihan
+  /billing/invoices/{id}/pdf:
+    get:
+      description: 'Invoice A4 dalam PDF (status lunas/batal tercetak). Izin: billing.view
+        atau platform_invoices.view.'
+      parameters:
+      - description: Invoice ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/pdf
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Unduh invoice (PDF)
+      tags:
+      - Langganan & Tagihan
+  /billing/products:
+    get:
+      description: 'Status setiap produk: core (gratis), admin dan learning (per semester:
+        active/trial/grace/expired/none, langganan pending, paket berlaku), exam (per
+        event, jatah trial). Produk tidak aktif = read-only. Izin: billing.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_billing.ProductStatusResponse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Status produk sekolah
+      tags:
+      - Langganan & Tagihan
+  /billing/subscriptions:
+    post:
+      consumes:
+      - application/json
+      description: 'Membuat langganan pending dan invoice (belum dibayar) untuk produk
+        admin/learning pada semester (bawaan: semester aktif). Kuantitas mengikuti
+        paket aktif: learning = siswa aktif sekolah (minimal limits.min_quantity),
+        admin = tarif tetap per sekolah. Produk aktif setelah invoice ditandai lunas.
+        Hanya pengguna sekolah. Izin: billing.create.'
+      parameters:
+      - description: Produk dan semester
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_billing.SubscriptionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_billing.SubscriptionResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ajukan langganan semester
+      tags:
+      - Langganan & Tagihan
   /classes:
     get:
       description: 'Kelas sekolah (urut tingkat lalu nama) beserta wali kelas dan
@@ -7167,58 +7862,6 @@ paths:
       summary: Ubah event ujian
       tags:
       - Event Ujian
-  /exam-events/{id}/activate:
-    post:
-      description: 'awaiting_payment → active (konfirmasi pembayaran manual sebelum
-        fitur penagihan). Hanya pengguna platform; school_id wajib. Izin: exam_events.update.'
-      parameters:
-      - description: Event ID (UUID)
-        in: path
-        name: id
-        required: true
-        type: string
-      - description: Sekolah
-        in: query
-        name: school_id
-        required: true
-        type: string
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
-            - properties:
-                data:
-                  $ref: '#/definitions/internal_modules_examevent.EventResponse'
-              type: object
-        "400":
-          description: Bad Request
-          schema:
-            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
-        "403":
-          description: Forbidden
-          schema:
-            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
-        "404":
-          description: Not Found
-          schema:
-            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
-        "409":
-          description: Conflict
-          schema:
-            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
-      security:
-      - BearerAuth: []
-      summary: Aktifkan event ujian (manual)
-      tags:
-      - Event Ujian
   /exam-events/{id}/cancel:
     post:
       description: 'Hanya event draft atau yang menunggu pembayaran (tagihannya ikut
@@ -7268,6 +7911,68 @@ paths:
       security:
       - BearerAuth: []
       summary: Batalkan event ujian
+      tags:
+      - Event Ujian
+  /exam-events/{id}/participants:
+    post:
+      consumes:
+      - application/json
+      description: 'Untuk event aktif: siswa aktif yang belum menjadi peserta (mis.
+        pindahan, kelas terlupa). Diterbitkan invoice exam_event_addon (harga per
+        peserta = harga terkunci event); siswa menjadi peserta setelah invoice ditandai
+        lunas. Siswa yang sudah ada di invoice tambahan lain yang belum lunas ditolak.
+        Izin: exam_events.update.'
+      parameters:
+      - description: Event ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Siswa
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_examevent.AddParticipantsRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_examevent.AddonResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Minta peserta tambahan
       tags:
       - Event Ujian
   /exam-events/{id}/students:
@@ -7324,7 +8029,10 @@ paths:
     post:
       description: 'Draft → awaiting_payment. Tanggal mulai tidak boleh lewat. Siswa
         aktif kelas sasaran dicatat sebagai peserta (snapshot), harga per peserta
-        dikunci, dan tagihan diterbitkan (jumlah peserta × harga). Izin: exam_events.update.'
+        (paket ujian aktif) dikunci, dan invoice exam_event diterbitkan (peserta ×
+        harga); event aktif setelah invoice lunas. Jatah trial (sekolah baru, maks.
+        50 peserta): invoice Rp0 langsung lunas dan event langsung aktif. Event yang
+        belum dibayar sampai ends_on lewat dibatalkan otomatis. Izin: exam_events.update.'
       parameters:
       - description: Event ID (UUID)
         in: path
@@ -10976,6 +11684,555 @@ paths:
       summary: Ujian saya
       tags:
       - Pengerjaan Ujian
+  /platform/entitlements:
+    get:
+      description: 'Filter sekolah, produk, status. Hanya pengguna platform. Izin:
+        platform_entitlements.view.'
+      parameters:
+      - description: Sekolah
+        in: query
+        name: school_id
+        type: string
+      - description: admin | learning | exam
+        in: query
+        name: product
+        type: string
+      - description: pending | active | expired | cancelled
+        in: query
+        name: status
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_billing.EntitlementResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Langganan semua sekolah
+      tags:
+      - 'Platform: Penagihan'
+    post:
+      consumes:
+      - application/json
+      description: 'Entitlement aktif langsung (source manual) untuk admin/learning:
+        per semester (semester_id) atau rentang tanggal (valid_from..valid_until,
+        inklusif, zona waktu sekolah). Izin: platform_entitlements.create.'
+      parameters:
+      - description: Data langganan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_billing.GrantRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_billing.EntitlementResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Beri langganan manual
+      tags:
+      - 'Platform: Penagihan'
+  /platform/entitlements/{id}/cancel:
+    post:
+      consumes:
+      - application/json
+      description: 'Langganan pending atau aktif menjadi cancelled; invoice yang belum
+        lunas ikut void. Izin: platform_entitlements.update.'
+      parameters:
+      - description: Entitlement ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Alasan
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_billing.CancelEntitlementRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_billing.EntitlementResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Cabut langganan
+      tags:
+      - 'Platform: Penagihan'
+  /platform/invoices:
+    get:
+      description: 'Filter sekolah, status, jenis, nomor/nama sekolah, dan tanggal
+        terbit (WIB, inklusif). Hanya pengguna platform. Izin: platform_invoices.view.'
+      parameters:
+      - description: Sekolah
+        in: query
+        name: school_id
+        type: string
+      - description: unpaid | paid | void
+        in: query
+        name: status
+        type: string
+      - description: subscription | exam_event | exam_event_addon
+        in: query
+        name: kind
+        type: string
+      - description: Nomor invoice atau nama sekolah
+        in: query
+        name: search
+        type: string
+      - description: Terbit sejak (YYYY-MM-DD)
+        in: query
+        name: from
+        type: string
+      - description: Terbit sampai (YYYY-MM-DD)
+        in: query
+        name: to
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_billing.InvoiceResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Invoice semua sekolah
+      tags:
+      - 'Platform: Penagihan'
+  /platform/invoices/{id}/mark-paid:
+    post:
+      consumes:
+      - application/json
+      description: 'Konfirmasi pembayaran manual. Efek dalam satu transaksi: langganan
+        aktif (subscription), event aktif (exam_event), atau siswa ditambahkan sebagai
+        peserta (exam_event_addon). Idempoten: invoice yang sudah lunas dikembalikan
+        apa adanya; invoice void ditolak. Izin: platform_invoices.update.'
+      parameters:
+      - description: Invoice ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Bukti pembayaran
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_billing.MarkPaidRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_billing.InvoiceResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tandai invoice lunas
+      tags:
+      - 'Platform: Penagihan'
+  /platform/invoices/{id}/void:
+    post:
+      consumes:
+      - application/json
+      description: 'Hanya invoice belum lunas. Langganan pending ikut dibatalkan;
+        event yang menunggu pembayaran ikut dibatalkan. Izin: platform_invoices.update.'
+      parameters:
+      - description: Invoice ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Alasan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_billing.VoidRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_billing.InvoiceResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Batalkan invoice
+      tags:
+      - 'Platform: Penagihan'
+  /platform/plans:
+    get:
+      description: 'Semua paket (aktif dan nonaktif). Hanya pengguna platform. Izin:
+        platform_plans.view.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_billing.PlanResponse'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar paket harga
+      tags:
+      - 'Platform: Penagihan'
+    post:
+      consumes:
+      - application/json
+      description: 'Mode penagihan mengikuti produk (exam = per_participant, lainnya
+        = semester). limits.quantity: flat | active_students (admin/learning), participants
+        (exam); limits.min_quantity opsional. Paling banyak satu paket aktif per produk.
+        Izin: platform_plans.create.'
+      parameters:
+      - description: Data paket
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_billing.PlanRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_billing.PlanResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Buat paket harga
+      tags:
+      - 'Platform: Penagihan'
+  /platform/plans/{id}:
+    delete:
+      description: 'Hanya paket yang belum dipakai langganan; selain itu nonaktifkan.
+        Izin: platform_plans.delete.'
+      parameters:
+      - description: Plan ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus paket harga
+      tags:
+      - 'Platform: Penagihan'
+    get:
+      parameters:
+      - description: Plan ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_billing.PlanResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail paket harga
+      tags:
+      - 'Platform: Penagihan'
+    put:
+      consumes:
+      - application/json
+      description: 'Produk tidak dapat diubah. Harga baru hanya berlaku untuk tagihan
+        berikutnya. Izin: platform_plans.update.'
+      parameters:
+      - description: Plan ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Data paket
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_billing.PlanRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_billing.PlanResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah paket harga
+      tags:
+      - 'Platform: Penagihan'
   /promotions:
     post:
       consumes:

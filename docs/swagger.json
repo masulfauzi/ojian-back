@@ -2276,7 +2276,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Pohon menu yang boleh dilihat role aktif. Grup tampil bila ada anak yang boleh dilihat.",
+                "description": "Pohon menu yang boleh dilihat role aktif. Grup tampil bila ada anak yang boleh dilihat. Setiap menu membawa product dan locked (produk belum aktif/kedaluwarsa untuk sekolah: halaman read-only, tampilkan gembok + tombol Aktifkan).",
                 "produces": [
                     "application/json"
                 ],
@@ -2604,6 +2604,465 @@
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/billing/entitlements": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Entitlement sekolah (trial, langganan berbayar, manual), terbaru dulu. Izin: billing.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Langganan \u0026 Tagihan"
+                ],
+                "summary": "Riwayat langganan sekolah",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "admin | learning | exam",
+                        "name": "product",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "pending | active | expired | cancelled",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_billing.EntitlementResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/billing/invoices": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Invoice sekolah sendiri, terbaru dulu. Izin: billing.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Langganan \u0026 Tagihan"
+                ],
+                "summary": "Invoice sekolah",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "unpaid | paid | void",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "subscription | exam_event | exam_event_addon",
+                        "name": "kind",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_billing.InvoiceResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/billing/invoices/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Beserta rincian baris. Pengguna sekolah hanya invoice sekolahnya. Izin: billing.view atau platform_invoices.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Langganan \u0026 Tagihan"
+                ],
+                "summary": "Detail invoice",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Invoice ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.InvoiceResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/billing/invoices/{id}/pdf": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Invoice A4 dalam PDF (status lunas/batal tercetak). Izin: billing.view atau platform_invoices.view.",
+                "produces": [
+                    "application/pdf"
+                ],
+                "tags": [
+                    "Langganan \u0026 Tagihan"
+                ],
+                "summary": "Unduh invoice (PDF)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Invoice ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/billing/products": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Status setiap produk: core (gratis), admin dan learning (per semester: active/trial/grace/expired/none, langganan pending, paket berlaku), exam (per event, jatah trial). Produk tidak aktif = read-only. Izin: billing.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Langganan \u0026 Tagihan"
+                ],
+                "summary": "Status produk sekolah",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_billing.ProductStatusResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/billing/subscriptions": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Membuat langganan pending dan invoice (belum dibayar) untuk produk admin/learning pada semester (bawaan: semester aktif). Kuantitas mengikuti paket aktif: learning = siswa aktif sekolah (minimal limits.min_quantity), admin = tarif tetap per sekolah. Produk aktif setelah invoice ditandai lunas. Hanya pengguna sekolah. Izin: billing.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Langganan \u0026 Tagihan"
+                ],
+                "summary": "Ajukan langganan semester",
+                "parameters": [
+                    {
+                        "description": "Produk dan semester",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_billing.SubscriptionRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.SubscriptionResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -3774,21 +4233,21 @@
                 }
             }
         },
-        "/exam-events/{id}/activate": {
+        "/exam-events/{id}/cancel": {
             "post": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
                 ],
-                "description": "awaiting_payment → active (konfirmasi pembayaran manual sebelum fitur penagihan). Hanya pengguna platform; school_id wajib. Izin: exam_events.update.",
+                "description": "Hanya event draft atau yang menunggu pembayaran (tagihannya ikut dibatalkan). Izin: exam_events.update.",
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "Event Ujian"
                 ],
-                "summary": "Aktifkan event ujian (manual)",
+                "summary": "Batalkan event ujian",
                 "parameters": [
                     {
                         "type": "string",
@@ -3799,10 +4258,9 @@
                     },
                     {
                         "type": "string",
-                        "description": "Sekolah",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
                         "name": "school_id",
-                        "in": "query",
-                        "required": true
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -3857,21 +4315,24 @@
                 }
             }
         },
-        "/exam-events/{id}/cancel": {
+        "/exam-events/{id}/participants": {
             "post": {
                 "security": [
                     {
                         "BearerAuth": []
                     }
                 ],
-                "description": "Hanya event draft atau yang menunggu pembayaran (tagihannya ikut dibatalkan). Izin: exam_events.update.",
+                "description": "Untuk event aktif: siswa aktif yang belum menjadi peserta (mis. pindahan, kelas terlupa). Diterbitkan invoice exam_event_addon (harga per peserta = harga terkunci event); siswa menjadi peserta setelah invoice ditandai lunas. Siswa yang sudah ada di invoice tambahan lain yang belum lunas ditolak. Izin: exam_events.update.",
+                "consumes": [
+                    "application/json"
+                ],
                 "produces": [
                     "application/json"
                 ],
                 "tags": [
                     "Event Ujian"
                 ],
-                "summary": "Batalkan event ujian",
+                "summary": "Minta peserta tambahan",
                 "parameters": [
                     {
                         "type": "string",
@@ -3885,11 +4346,20 @@
                         "description": "Sekolah (wajib untuk pengguna platform)",
                         "name": "school_id",
                         "in": "query"
+                    },
+                    {
+                        "description": "Siswa",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_examevent.AddParticipantsRequest"
+                        }
                     }
                 ],
                 "responses": {
-                    "200": {
-                        "description": "OK",
+                    "201": {
+                        "description": "Created",
                         "schema": {
                             "allOf": [
                                 {
@@ -3899,7 +4369,7 @@
                                     "type": "object",
                                     "properties": {
                                         "data": {
-                                            "$ref": "#/definitions/internal_modules_examevent.EventResponse"
+                                            "$ref": "#/definitions/internal_modules_examevent.AddonResponse"
                                         }
                                     }
                                 }
@@ -4025,7 +4495,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Draft → awaiting_payment. Tanggal mulai tidak boleh lewat. Siswa aktif kelas sasaran dicatat sebagai peserta (snapshot), harga per peserta dikunci, dan tagihan diterbitkan (jumlah peserta × harga). Izin: exam_events.update.",
+                "description": "Draft → awaiting_payment. Tanggal mulai tidak boleh lewat. Siswa aktif kelas sasaran dicatat sebagai peserta (snapshot), harga per peserta (paket ujian aktif) dikunci, dan invoice exam_event diterbitkan (peserta × harga); event aktif setelah invoice lunas. Jatah trial (sekolah baru, maks. 50 peserta): invoice Rp0 langsung lunas dan event langsung aktif. Event yang belum dibayar sampai ends_on lewat dibatalkan otomatis. Izin: exam_events.update.",
                 "produces": [
                     "application/json"
                 ],
@@ -9787,6 +10257,879 @@
                     },
                     "403": {
                         "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/entitlements": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Filter sekolah, produk, status. Hanya pengguna platform. Izin: platform_entitlements.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Langganan semua sekolah",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "admin | learning | exam",
+                        "name": "product",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "pending | active | expired | cancelled",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_billing.EntitlementResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Entitlement aktif langsung (source manual) untuk admin/learning: per semester (semester_id) atau rentang tanggal (valid_from..valid_until, inklusif, zona waktu sekolah). Izin: platform_entitlements.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Beri langganan manual",
+                "parameters": [
+                    {
+                        "description": "Data langganan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_billing.GrantRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.EntitlementResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/entitlements/{id}/cancel": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Langganan pending atau aktif menjadi cancelled; invoice yang belum lunas ikut void. Izin: platform_entitlements.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Cabut langganan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Entitlement ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Alasan",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_billing.CancelEntitlementRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.EntitlementResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/invoices": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Filter sekolah, status, jenis, nomor/nama sekolah, dan tanggal terbit (WIB, inklusif). Hanya pengguna platform. Izin: platform_invoices.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Invoice semua sekolah",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "unpaid | paid | void",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "subscription | exam_event | exam_event_addon",
+                        "name": "kind",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Nomor invoice atau nama sekolah",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Terbit sejak (YYYY-MM-DD)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Terbit sampai (YYYY-MM-DD)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_billing.InvoiceResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/invoices/{id}/mark-paid": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Konfirmasi pembayaran manual. Efek dalam satu transaksi: langganan aktif (subscription), event aktif (exam_event), atau siswa ditambahkan sebagai peserta (exam_event_addon). Idempoten: invoice yang sudah lunas dikembalikan apa adanya; invoice void ditolak. Izin: platform_invoices.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Tandai invoice lunas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Invoice ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Bukti pembayaran",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_billing.MarkPaidRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.InvoiceResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/invoices/{id}/void": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hanya invoice belum lunas. Langganan pending ikut dibatalkan; event yang menunggu pembayaran ikut dibatalkan. Izin: platform_invoices.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Batalkan invoice",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Invoice ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Alasan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_billing.VoidRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.InvoiceResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/plans": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Semua paket (aktif dan nonaktif). Hanya pengguna platform. Izin: platform_plans.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Daftar paket harga",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_billing.PlanResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mode penagihan mengikuti produk (exam = per_participant, lainnya = semester). limits.quantity: flat | active_students (admin/learning), participants (exam); limits.min_quantity opsional. Paling banyak satu paket aktif per produk. Izin: platform_plans.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Buat paket harga",
+                "parameters": [
+                    {
+                        "description": "Data paket",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_billing.PlanRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.PlanResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/plans/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Detail paket harga",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Plan ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.PlanResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Produk tidak dapat diubah. Harga baru hanya berlaku untuk tagihan berikutnya. Izin: platform_plans.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Ubah paket harga",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Plan ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Data paket",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_billing.PlanRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.PlanResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hanya paket yang belum dipakai langganan; selain itu nonaktifkan. Izin: platform_plans.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Hapus paket harga",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Plan ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -17006,6 +18349,11 @@
                     "type": "string",
                     "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
                 },
+                "locked": {
+                    "description": "Locked: produk belum aktif/kedaluwarsa untuk sekolah ini; halaman read-only (tampilkan gembok\ndan tombol \"Aktifkan\"). Selalu false untuk pengguna platform dan produk core/exam.",
+                    "type": "boolean",
+                    "example": false
+                },
                 "name": {
                     "type": "string",
                     "example": "Pengguna"
@@ -17017,6 +18365,17 @@
                 "path": {
                     "type": "string",
                     "example": "/users"
+                },
+                "product": {
+                    "description": "Product: produk SaaS pemilik menu (core|admin|learning|exam).",
+                    "type": "string",
+                    "enum": [
+                        "core",
+                        "admin",
+                        "learning",
+                        "exam"
+                    ],
+                    "example": "learning"
                 },
                 "sort_order": {
                     "type": "integer",
@@ -17073,6 +18432,482 @@
                 "username": {
                     "type": "string",
                     "example": "budi"
+                }
+            }
+        },
+        "internal_modules_billing.CancelEntitlementRequest": {
+            "type": "object",
+            "properties": {
+                "reason": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Salah input"
+                }
+            }
+        },
+        "internal_modules_billing.EntitlementResponse": {
+            "type": "object",
+            "properties": {
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-07-01T08:00:00+07:00"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "2d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "invoice_id": {
+                    "type": "string",
+                    "example": "1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "notes": {
+                    "type": "string",
+                    "example": "Kompensasi gangguan layanan"
+                },
+                "plan_id": {
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "plan_name": {
+                    "type": "string",
+                    "example": "Pembelajaran per Semester"
+                },
+                "product": {
+                    "type": "string",
+                    "example": "learning"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "school_name": {
+                    "type": "string",
+                    "example": "SMA Negeri 1 Jakarta"
+                },
+                "semester_id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "semester_label": {
+                    "description": "SemesterLabel mis. \"Ganjil 2026/2027\".",
+                    "type": "string",
+                    "example": "Ganjil 2026/2027"
+                },
+                "source": {
+                    "description": "Source: payment | manual | trial.",
+                    "type": "string",
+                    "example": "payment"
+                },
+                "status": {
+                    "description": "Status: pending | active | expired | cancelled.",
+                    "type": "string",
+                    "example": "active"
+                },
+                "valid_from": {
+                    "type": "string",
+                    "example": "2026-07-13T00:00:00+07:00"
+                },
+                "valid_until": {
+                    "type": "string",
+                    "example": "2026-12-20T00:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_billing.GrantRequest": {
+            "type": "object",
+            "required": [
+                "product",
+                "school_id"
+            ],
+            "properties": {
+                "notes": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Sekolah pilot"
+                },
+                "product": {
+                    "type": "string",
+                    "enum": [
+                        "admin",
+                        "learning"
+                    ],
+                    "example": "learning"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "semester_id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "valid_from": {
+                    "type": "string",
+                    "example": "2026-07-13"
+                },
+                "valid_until": {
+                    "type": "string",
+                    "example": "2026-12-19"
+                }
+            }
+        },
+        "internal_modules_billing.InvoiceResponse": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "number",
+                    "example": 824000
+                },
+                "due_at": {
+                    "type": "string",
+                    "example": "2026-12-15T08:00:00+07:00"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "issued_at": {
+                    "type": "string",
+                    "example": "2026-12-01T08:00:00+07:00"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_billing.Item"
+                    }
+                },
+                "kind": {
+                    "description": "Kind: subscription | exam_event | exam_event_addon.",
+                    "type": "string",
+                    "example": "exam_event"
+                },
+                "notes": {
+                    "type": "string",
+                    "example": "Transfer BRI"
+                },
+                "number": {
+                    "type": "string",
+                    "example": "INV/2026/12/0001"
+                },
+                "paid_at": {
+                    "type": "string",
+                    "example": "2026-12-03T10:00:00+07:00"
+                },
+                "paid_by": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "provider": {
+                    "type": "string",
+                    "example": "manual"
+                },
+                "provider_ref": {
+                    "type": "string",
+                    "example": "TRF-20261203-001"
+                },
+                "quantity": {
+                    "type": "integer",
+                    "example": 412
+                },
+                "ref_id": {
+                    "description": "RefID: entitlement (subscription) atau event ujian.",
+                    "type": "string",
+                    "example": "9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "school_name": {
+                    "type": "string",
+                    "example": "SMA Negeri 1 Jakarta"
+                },
+                "status": {
+                    "description": "Status: unpaid | paid | void.",
+                    "type": "string",
+                    "example": "unpaid"
+                },
+                "unit_price": {
+                    "type": "number",
+                    "example": 2000
+                },
+                "void_reason": {
+                    "type": "string",
+                    "example": "Event dibatalkan"
+                },
+                "voided_at": {
+                    "type": "string",
+                    "example": "2026-12-04T10:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_billing.Item": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "number",
+                    "example": 1648000
+                },
+                "description": {
+                    "type": "string",
+                    "example": "Pembelajaran semester Ganjil 2026/2027"
+                },
+                "quantity": {
+                    "type": "integer",
+                    "example": 412
+                },
+                "student_id": {
+                    "description": "StudentID: siswa peserta tambahan (invoice exam_event_addon).",
+                    "type": "string",
+                    "example": "8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "unit_price": {
+                    "type": "number",
+                    "example": 4000
+                }
+            }
+        },
+        "internal_modules_billing.Limits": {
+            "type": "object",
+            "properties": {
+                "min_quantity": {
+                    "description": "MinQuantity: kuantitas minimum yang ditagih (mis. minimal 100 siswa).",
+                    "type": "integer",
+                    "example": 100
+                },
+                "quantity": {
+                    "description": "Quantity: flat | active_students | participants.",
+                    "type": "string",
+                    "enum": [
+                        "flat",
+                        "active_students",
+                        "participants"
+                    ],
+                    "example": "active_students"
+                }
+            }
+        },
+        "internal_modules_billing.MarkPaidRequest": {
+            "type": "object",
+            "properties": {
+                "notes": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Transfer BRI a.n. Bendahara"
+                },
+                "paid_at": {
+                    "description": "PaidAt: waktu bayar (RFC3339); kosong = sekarang.",
+                    "type": "string",
+                    "example": "2026-12-03T10:00:00+07:00"
+                },
+                "provider_ref": {
+                    "description": "ProviderRef: nomor bukti transfer (opsional, unik bila diisi).",
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "TRF-20261203-001"
+                }
+            }
+        },
+        "internal_modules_billing.PlanRequest": {
+            "type": "object",
+            "required": [
+                "code",
+                "name",
+                "product"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "minLength": 2,
+                    "example": "learning-semester"
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "example": "Per siswa aktif per semester"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "limits": {
+                    "$ref": "#/definitions/internal_modules_billing.Limits"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "minLength": 3,
+                    "example": "Pembelajaran per Semester"
+                },
+                "price": {
+                    "type": "number",
+                    "minimum": 0,
+                    "example": 4000
+                },
+                "product": {
+                    "type": "string",
+                    "enum": [
+                        "admin",
+                        "learning",
+                        "exam"
+                    ],
+                    "example": "learning"
+                }
+            }
+        },
+        "internal_modules_billing.PlanResponse": {
+            "type": "object",
+            "properties": {
+                "billing_mode": {
+                    "description": "BillingMode: semester (admin, learning) | per_participant (exam).",
+                    "type": "string",
+                    "example": "semester"
+                },
+                "code": {
+                    "type": "string",
+                    "example": "learning-semester"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-12-01T08:00:00Z"
+                },
+                "description": {
+                    "type": "string",
+                    "example": "Per siswa aktif per semester"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "limits": {
+                    "$ref": "#/definitions/internal_modules_billing.Limits"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Pembelajaran per Semester"
+                },
+                "price": {
+                    "type": "number",
+                    "example": 4000
+                },
+                "product": {
+                    "type": "string",
+                    "example": "learning"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-12-01T08:00:00Z"
+                }
+            }
+        },
+        "internal_modules_billing.ProductStatusResponse": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "description": "Active: write diizinkan. Bila false, modul produk read-only (lihat tetap bisa).",
+                    "type": "boolean",
+                    "example": true
+                },
+                "current": {
+                    "description": "Entitlement yang sedang berlaku (bila ada).",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_modules_billing.EntitlementResponse"
+                        }
+                    ]
+                },
+                "exam_trial_available": {
+                    "description": "Ujian: jatah trial event gratis yang belum dipakai dan batas pesertanya.",
+                    "type": "boolean",
+                    "example": true
+                },
+                "exam_trial_max_participants": {
+                    "type": "integer",
+                    "example": 50
+                },
+                "grace_until": {
+                    "type": "string",
+                    "example": "2027-01-18T00:00:00+07:00"
+                },
+                "pending": {
+                    "description": "Pending: langganan semester aktif yang menunggu pembayaran (bila ada).",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_modules_billing.EntitlementResponse"
+                        }
+                    ]
+                },
+                "plan": {
+                    "description": "Plan: paket aktif produk ini (harga berlaku), bila ada.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_modules_billing.PlanResponse"
+                        }
+                    ]
+                },
+                "product": {
+                    "type": "string",
+                    "example": "learning"
+                },
+                "state": {
+                    "description": "State: active | trial | grace | expired | none | per_event (ujian) | free (core).",
+                    "type": "string",
+                    "example": "trial"
+                },
+                "valid_until": {
+                    "type": "string",
+                    "example": "2027-01-13T08:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_billing.SubscriptionRequest": {
+            "type": "object",
+            "required": [
+                "product"
+            ],
+            "properties": {
+                "product": {
+                    "type": "string",
+                    "enum": [
+                        "admin",
+                        "learning"
+                    ],
+                    "example": "learning"
+                },
+                "semester_id": {
+                    "description": "SemesterID: kosong = semester aktif sekolah.",
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_billing.SubscriptionResponse": {
+            "type": "object",
+            "properties": {
+                "entitlement": {
+                    "$ref": "#/definitions/internal_modules_billing.EntitlementResponse"
+                },
+                "invoice": {
+                    "$ref": "#/definitions/internal_modules_billing.InvoiceResponse"
+                }
+            }
+        },
+        "internal_modules_billing.VoidRequest": {
+            "type": "object",
+            "required": [
+                "reason"
+            ],
+            "properties": {
+                "reason": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "minLength": 3,
+                    "example": "Salah hitung peserta"
                 }
             }
         },
@@ -17670,6 +19505,50 @@
                 }
             }
         },
+        "internal_modules_examevent.AddParticipantsRequest": {
+            "type": "object",
+            "required": [
+                "student_ids"
+            ],
+            "properties": {
+                "student_ids": {
+                    "type": "array",
+                    "maxItems": 500,
+                    "minItems": 1,
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                    ]
+                }
+            }
+        },
+        "internal_modules_examevent.AddonResponse": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "number",
+                    "example": 4000
+                },
+                "invoice_id": {
+                    "type": "string",
+                    "example": "1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "invoice_number": {
+                    "type": "string",
+                    "example": "INV/2026/12/0007"
+                },
+                "participants": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "price_per_participant": {
+                    "type": "number",
+                    "example": 2000
+                }
+            }
+        },
         "internal_modules_examevent.ClassResponse": {
             "type": "object",
             "properties": {
@@ -17752,6 +19631,11 @@
                 "activated_at": {
                     "type": "string",
                     "example": "2026-11-02T08:00:00+07:00"
+                },
+                "cancel_reason": {
+                    "description": "CancelReason: alasan pembatalan (oleh sekolah, invoice dibatalkan, atau tidak dibayar).",
+                    "type": "string",
+                    "example": "Dibatalkan oleh sekolah"
                 },
                 "cancelled_at": {
                     "type": "string",
