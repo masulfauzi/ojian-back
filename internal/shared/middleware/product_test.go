@@ -58,6 +58,27 @@ func TestGuardProduct(t *testing.T) {
 	code, _ = run(platform, fiber.MethodPost, "learning")
 	assert.Equal(t, 200, code, "pengguna platform dikecualikan")
 
+	// Route pratinjau (POST hanya membaca) ditandai ReadOnlyPaths.
+	preview := func(path string) int {
+		app := fiber.New(fiber.Config{ErrorHandler: func(c *fiber.Ctx, err error) error {
+			ae, _ := apperror.As(err)
+			return c.Status(ae.HTTPStatus()).SendString(string(ae.Code))
+		}})
+		app.Use(func(c *fiber.Ctx) error {
+			c.Locals(identityKey{}, schoolUser)
+			return c.Next()
+		})
+		grp := app.Group("/s", g.Product("learning", ReadOnlyPaths("/generate/preview/")))
+		grp.Post("/*", func(c *fiber.Ctx) error { return c.SendString("ok") })
+		res, err := app.Test(httptest.NewRequest(fiber.MethodPost, path, nil))
+		require.NoError(t, err)
+		return res.StatusCode
+	}
+	assert.Equal(t, 200, preview("/s/generate/preview"))
+	assert.Equal(t, 200, preview("/s/me/generate/preview/"))
+	assert.Equal(t, 403, preview("/s/generate"))
+	assert.Equal(t, 403, preview("/s/generate/preview/x"))
+
 	// Tanpa ProductChecker: gagal tertutup.
 	g.products = nil
 	code, _ = run(schoolUser, fiber.MethodPost, "learning")
