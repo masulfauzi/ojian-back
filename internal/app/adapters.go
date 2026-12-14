@@ -17,6 +17,7 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/modules/classroom"
 	"github.com/masulfauzi/ojian-back/internal/modules/exam"
 	"github.com/masulfauzi/ojian-back/internal/modules/examevent"
+	"github.com/masulfauzi/ojian-back/internal/modules/journal"
 	"github.com/masulfauzi/ojian-back/internal/modules/learningdoc"
 	"github.com/masulfauzi/ojian-back/internal/modules/leave"
 	"github.com/masulfauzi/ojian-back/internal/modules/media"
@@ -32,6 +33,7 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/shared/date"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
+	"github.com/masulfauzi/ojian-back/internal/shared/product"
 )
 
 // Adapter di file ini memenuhi interface kecil yang didefinisikan tiap modul, sehingga modul
@@ -816,4 +818,28 @@ func (a learningDocFiles) Discard(ctx context.Context, schoolID, mediaID uuid.UU
 
 func (a learningDocFiles) DownloadURL(ctx context.Context, schoolID, mediaID uuid.UUID) (string, time.Time, error) {
 	return a.media.DownloadURL(ctx, schoolID, mediaID)
+}
+
+// journalAssignments memenuhi journal.AssignmentSource: tugas mengajar hanya dipakai bila produk
+// Administrasi sekolah aktif (rencana §4.4); selain itu jurnal bebas isi.
+type journalAssignments struct {
+	billing     *billing.Service
+	assignments *teachingassignment.Service
+}
+
+func (a journalAssignments) TeacherAssignments(ctx context.Context, schoolID, teacherID, semesterID uuid.UUID) ([]journal.AssignedPair, bool, error) {
+	active, err := a.billing.IsActive(ctx, schoolID, product.Admin)
+	if err != nil || !active {
+		return nil, false, err
+	}
+	refs, err := a.assignments.SemesterAssignments(ctx, schoolID, semesterID, &teacherID)
+	if err != nil || len(refs) == 0 {
+		return nil, false, err
+	}
+	out := make([]journal.AssignedPair, 0, len(refs))
+	for _, r := range refs {
+		out = append(out, journal.AssignedPair{ClassID: r.ClassID, ClassName: r.ClassName, SubjectID: r.SubjectID,
+			SubjectName: r.SubjectName, HoursPerWeek: r.HoursPerWeek, Role: r.Role})
+	}
+	return out, true, nil
 }

@@ -153,6 +153,8 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 
 	// Administrasi: struktur kurikulum, pembagian tugas mengajar, tugas tambahan, rekap beban.
 	teachingAssignmentService := teachingassignment.NewService(teachingassignment.NewRepository(db), tx, clk)
+	// Jurnal: pilihan kelas-mapel dan peringatan di luar tugas mengajar bila Administrasi aktif.
+	journalService.UseAssignments(journalAssignments{billing: billingService, assignments: teachingAssignmentService})
 	// Perangkat pembelajaran: kewajiban diturunkan dari pembagian tugas mengajar, berkas di media.
 	learningDocService := learningdoc.NewService(learningdoc.NewRepository(db),
 		learningDocAssignments{assignments: teachingAssignmentService}, learningDocFiles{media: mediaService}, perms, tx, clk,
