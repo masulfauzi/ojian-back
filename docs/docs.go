@@ -406,6 +406,316 @@ const docTemplate = `{
                 }
             }
         },
+        "/additional-duties": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Tugas tambahan guru pada semester kerja, filter teacher_id. Izin: additional_duties.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Tugas Tambahan"
+                ],
+                "summary": "Daftar tugas tambahan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter guru",
+                        "name": "teacher_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.DutyListResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Tugas tambahan guru pada semester kerja. Bila duty_type_id diisi, name dan equivalent_hours bawaan dari preset (boleh ditimpa). Guru harus aktif ber-role teacher (422 NOT_A_TEACHER); nama ganda untuk guru yang sama 409 DUTY_EXISTS. Hanya pengguna sekolah. Izin: additional_duties.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Tugas Tambahan"
+                ],
+                "summary": "Tambah tugas tambahan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Tugas tambahan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.DutyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.DutyResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/additional-duties/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengubah nama, ekuivalensi JP, atau catatan. Izin: additional_duties.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Tugas Tambahan"
+                ],
+                "summary": "Ubah tugas tambahan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Duty ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Perubahan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.UpdateDutyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.DutyResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Izin: additional_duties.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Tugas Tambahan"
+                ],
+                "summary": "Hapus tugas tambahan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Duty ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/answers/{attemptId}/{examQuestionId}/score": {
             "put": {
                 "security": [
@@ -3801,6 +4111,698 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/curriculum-allocations": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Alokasi JP per minggu per mapel per tingkat pada satu tahun pelajaran (academic_year_id; kosong = tahun pelajaran semester kerja). Filter grade_level. Izin: curriculum_structure.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Struktur Kurikulum"
+                ],
+                "summary": "Struktur kurikulum",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Tahun pelajaran (bawaan: tahun pelajaran semester kerja)",
+                        "name": "academic_year_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Tingkat 1-13",
+                        "name": "grade_level",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.AllocationListResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Alokasi JP per minggu satu mapel pada satu tingkat. Satu alokasi per (tahun pelajaran, tingkat, mapel): duplikat 409. Mapel nonaktif 422 SUBJECT_NOT_USABLE. Izin: curriculum_structure.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Struktur Kurikulum"
+                ],
+                "summary": "Tambah alokasi kurikulum",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (dipakai bila academic_year_id kosong)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Alokasi",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.AllocationRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.AllocationResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/curriculum-allocations/bulk": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Upsert per (tingkat, mapel) dalam satu transaksi. replace_grades: tingkat yang alokasinya diganti total (alokasi lain pada tingkat itu yang tidak ada di items dihapus). Error per butir di field items[i]. Izin: curriculum_structure.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Struktur Kurikulum"
+                ],
+                "summary": "Simpan banyak alokasi kurikulum",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (dipakai bila academic_year_id kosong)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Daftar alokasi",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.BulkAllocationRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.BulkAllocationResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/curriculum-allocations/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengubah JP per minggu. Menurunkan alokasi di bawah JP yang sudah dibagi tetap boleh; laporan validasi menandainya over. Izin: curriculum_structure.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Struktur Kurikulum"
+                ],
+                "summary": "Ubah alokasi kurikulum",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Allocation ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "JP baru",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.UpdateAllocationRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.AllocationResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Tugas mengajar yang sudah ada tidak terhapus; mapel-kelas tersebut menjadi no_allocation di laporan validasi. Izin: curriculum_structure.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Struktur Kurikulum"
+                ],
+                "summary": "Hapus alokasi kurikulum",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Allocation ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/duty-types": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Preset tugas tambahan sekolah (mis. Wali Kelas = 2 JP); ekuivalensi ditentukan sekolah. Izin: additional_duties.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Tugas Tambahan"
+                ],
+                "summary": "Daftar jenis tugas tambahan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_teachingassignment.DutyTypeResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Nama unik per sekolah (409). Izin: additional_duties.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Tugas Tambahan"
+                ],
+                "summary": "Tambah jenis tugas tambahan",
+                "parameters": [
+                    {
+                        "description": "Jenis tugas",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.DutyTypeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.DutyTypeResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/duty-types/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengubah nama, ekuivalensi bawaan, atau status aktif. Tugas tambahan yang sudah dibuat tidak ikut berubah. Izin: additional_duties.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Tugas Tambahan"
+                ],
+                "summary": "Ubah jenis tugas tambahan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Duty type ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Jenis tugas",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.DutyTypeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.DutyTypeResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hanya yang belum dipakai; yang sudah dipakai 409 IN_USE (nonaktifkan saja). Izin: additional_duties.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Tugas Tambahan"
+                ],
+                "summary": "Hapus jenis tugas tambahan",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Duty type ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -16052,6 +17054,1197 @@ const docTemplate = `{
                 }
             }
         },
+        "/teaching-assignments": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Tugas mengajar semester kerja, filter teacher_id, class_id, subject_id, grade_level. Izin: teaching_assignments.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Daftar pembagian tugas mengajar",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter guru",
+                        "name": "teacher_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter kelas",
+                        "name": "class_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter mapel",
+                        "name": "subject_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Filter tingkat",
+                        "name": "grade_level",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.AssignmentListResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "SEMESTER_NOT_FOUND",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Guru × kelas × mapel × JP/minggu pada semester kerja. Guru harus pengguna aktif ber-role teacher di sekolah yang sama; kelas dari tahun pelajaran semester; mapel aktif. Total JP mapel di satu kelas (semua guru) tidak boleh melebihi alokasi kurikulum tingkat kelas itu (bila ada). role kosong = main bila belum ada guru utama, selain itu team. Kode error: NOT_A_TEACHER, CLASS_NOT_IN_SEMESTER, SUBJECT_NOT_USABLE, ALLOCATION_EXCEEDED (422); ASSIGNMENT_EXISTS, MAIN_TEACHER_EXISTS (409). Hanya pengguna sekolah. Izin: teaching_assignments.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Tambah tugas mengajar",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Tugas mengajar",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.AssignmentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.AssignmentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/bulk": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Semua atau tidak sama sekali (maks 500 butir). Butir divalidasi berurutan seperti tambah satu (alokasi kurikulum memperhitungkan butir sebelumnya); error per butir di field items[i]. Izin: teaching_assignments.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Tambah banyak tugas mengajar",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Daftar tugas mengajar",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.BulkAssignmentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.BulkAssignmentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/copy": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menyalin tugas mengajar (dan tugas tambahan bila include_duties, bawaan true) dari source_semester_id ke semester kerja. Satu tahun pelajaran: kelas sama. Lintas tahun: kelas dipetakan berdasarkan nama kelas; yang tidak ada di tahun tujuan dilaporkan di unmapped_classes. Butir yang bentrok (sudah ada, guru utama ganda, guru/mapel nonaktif, melebihi alokasi) dilewati dengan alasan. Izin: teaching_assignments.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Salin pembagian tugas dari semester lain",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester tujuan (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Semester asal",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.CopyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.CopyReport"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/copy/preview": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hasil sama persis dengan salin, tetapi tidak disimpan. Tetap boleh saat produk Administrasi tidak aktif. Izin: teaching_assignments.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Pratinjau salin semester",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester tujuan (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Semester asal",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.CopyRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.CopyReport"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/export/sk": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "PDF (A4 landscape) atau Excel: per guru mapel, kelas, JP, tugas tambahan, dan total JP; kop dari nama sekolah. Isian SK dari parameter; yang kosong diambil dari pengaturan Administrasi (kepala sekolah, NIP, kota) lalu data sekolah. sk_date kosong = hari ini. Izin: teaching_assignments.view.",
+                "produces": [
+                    "application/pdf",
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Lampiran SK Pembagian Tugas Mengajar",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "pdf (bawaan) atau xlsx",
+                        "name": "format",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Nomor SK",
+                        "name": "sk_number",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Tanggal SK (YYYY-MM-DD)",
+                        "name": "sk_date",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Nama kepala sekolah",
+                        "name": "principal_name",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "NIP kepala sekolah",
+                        "name": "principal_nip",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Kota penetapan",
+                        "name": "city",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/import": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Unggah .xlsx (maks 5 MB, 2000 baris) sesuai template. Setiap baris diproses seperti tambah tugas mengajar dalam savepoint sendiri: baris gagal tidak membatalkan baris lain, dan alokasi kurikulum memperhitungkan baris sebelumnya. Laporan berisi status per baris (created/failed) beserta alasannya. Izin: teaching_assignments.create.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Impor pembagian tugas dari Excel",
+                "parameters": [
+                    {
+                        "type": "file",
+                        "description": "File Excel .xlsx",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.ImportReport"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/import/preview": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hasil per baris sama persis dengan impor, tetapi tidak disimpan. Tetap boleh saat produk Administrasi tidak aktif. Izin: teaching_assignments.create.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Pratinjau impor pembagian tugas",
+                "parameters": [
+                    {
+                        "type": "file",
+                        "description": "File Excel .xlsx",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.ImportReport"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/import/template": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "File .xlsx: sheet isian (guru, kelas, mapel, jp, peran, catatan) dan sheet Referensi berisi guru aktif, kelas tahun pelajaran semester kerja, dan mapel aktif. Izin: teaching_assignments.view.",
+                "produces": [
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Unduh template impor pembagian tugas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/matrix": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Setiap sel: alokasi, JP terbagi, status, dan guru (guru utama lebih dulu). Izin: teaching_assignments.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Matriks kelas × mapel",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.MatrixResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Tugas mengajar guru yang login pada semester kerja. Izin: my_teaching_load.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Tugas mengajar saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.AssignmentListResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/validation": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mapel-kelas dari struktur kurikulum yang belum ada gurunya (unassigned), kurang (under) atau lebih (over) JP, serta mapel-kelas yang diajar tanpa alokasi (no_allocation). all=true menyertakan yang sudah lengkap (complete). Izin: teaching_assignments.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Laporan validasi pembagian tugas",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Sertakan mapel-kelas yang lengkap",
+                        "name": "all",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.ValidationResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Izin: teaching_assignments.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Detail tugas mengajar",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Assignment ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.AssignmentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengubah guru, JP, peran, atau catatan (field kosong tidak diubah); kelas dan mapel tetap. Pemeriksaan sama seperti tambah. Izin: teaching_assignments.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Ubah tugas mengajar",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Assignment ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Perubahan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.UpdateAssignmentRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.AssignmentResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Izin: teaching_assignments.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Hapus tugas mengajar",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Assignment ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/users": {
             "get": {
                 "security": [
@@ -16433,6 +18626,319 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/workload": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Per guru: JP mengajar + ekuivalensi tugas tambahan, ditandai terhadap ambang sekolah (bawaan 24–40 JP): below, ok, above. Guru aktif tanpa tugas tetap tampil. Izin: workload_recap.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Beban Mengajar"
+                ],
+                "summary": "Rekap beban mengajar",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.WorkloadResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/workload/export": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Sheet Rekap (per guru), Rincian (tugas mengajar), dan Tugas Tambahan. Izin: workload_recap.view.",
+                "produces": [
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ],
+                "tags": [
+                    "Beban Mengajar"
+                ],
+                "summary": "Ekspor rekap beban mengajar (Excel)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/workload/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Tugas mengajar, tugas tambahan, total JP, dan status terhadap ambang sekolah untuk guru yang login. Izin: my_teaching_load.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Beban Mengajar"
+                ],
+                "summary": "Beban mengajar saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.MyWorkloadResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/workload/settings": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Ambang beban mengajar (bawaan 24–40 JP) dan data penandatangan SK. Izin: workload_recap.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Beban Mengajar"
+                ],
+                "summary": "Pengaturan Administrasi",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.SettingsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "min_weekly_hours ≤ max_weekly_hours (0–80). Izin: workload_recap.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Beban Mengajar"
+                ],
+                "summary": "Ubah pengaturan Administrasi",
+                "parameters": [
+                    {
+                        "description": "Pengaturan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_teachingassignment.SettingsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.SettingsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -22835,6 +25341,1094 @@ const docTemplate = `{
                     "maxLength": 150,
                     "minLength": 2,
                     "example": "Matematika"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.AllocationItem": {
+            "type": "object",
+            "required": [
+                "grade_level",
+                "hours_per_week",
+                "subject_id"
+            ],
+            "properties": {
+                "grade_level": {
+                    "type": "integer",
+                    "maximum": 13,
+                    "minimum": 1,
+                    "example": 10
+                },
+                "hours_per_week": {
+                    "type": "integer",
+                    "maximum": 40,
+                    "minimum": 1,
+                    "example": 4
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.AllocationListResponse": {
+            "type": "object",
+            "properties": {
+                "academic_year_id": {
+                    "type": "string",
+                    "example": "8d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.AllocationResponse"
+                    }
+                }
+            }
+        },
+        "internal_modules_teachingassignment.AllocationRequest": {
+            "type": "object",
+            "required": [
+                "grade_level",
+                "hours_per_week",
+                "subject_id"
+            ],
+            "properties": {
+                "academic_year_id": {
+                    "type": "string",
+                    "example": "8d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "maximum": 13,
+                    "minimum": 1,
+                    "example": 10
+                },
+                "hours_per_week": {
+                    "type": "integer",
+                    "maximum": 40,
+                    "minimum": 1,
+                    "example": 4
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.AllocationResponse": {
+            "type": "object",
+            "properties": {
+                "academic_year_id": {
+                    "type": "string",
+                    "example": "8d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "hours_per_week": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "id": {
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SubjectRef"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-07-01T09:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.AssignmentListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.AssignmentResponse"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SemesterRef"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.AssignmentRequest": {
+            "type": "object",
+            "required": [
+                "class_id",
+                "hours_per_week",
+                "subject_id",
+                "teacher_id"
+            ],
+            "properties": {
+                "class_id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "hours_per_week": {
+                    "type": "integer",
+                    "maximum": 40,
+                    "minimum": 1,
+                    "example": 4
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": ""
+                },
+                "role": {
+                    "type": "string",
+                    "enum": [
+                        "main",
+                        "team"
+                    ],
+                    "example": "main"
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "teacher_id": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.AssignmentResponse": {
+            "type": "object",
+            "properties": {
+                "class": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.ClassRef"
+                },
+                "hours_per_week": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "id": {
+                    "type": "string",
+                    "example": "9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "notes": {
+                    "type": "string",
+                    "example": "Team teaching dengan Pak Budi"
+                },
+                "role": {
+                    "type": "string",
+                    "example": "main"
+                },
+                "semester_id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SubjectRef"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.TeacherRef"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-07-01T09:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.BulkAllocationRequest": {
+            "type": "object",
+            "required": [
+                "items"
+            ],
+            "properties": {
+                "academic_year_id": {
+                    "type": "string",
+                    "example": "8d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "items": {
+                    "type": "array",
+                    "maxItems": 1000,
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.AllocationItem"
+                    }
+                },
+                "replace_grades": {
+                    "type": "array",
+                    "maxItems": 13,
+                    "items": {
+                        "type": "integer"
+                    },
+                    "example": [
+                        10
+                    ]
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.BulkAllocationResponse": {
+            "type": "object",
+            "properties": {
+                "academic_year_id": {
+                    "type": "string",
+                    "example": "8d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "removed": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "saved": {
+                    "type": "integer",
+                    "example": 14
+                }
+            }
+        },
+        "internal_modules_teachingassignment.BulkAssignmentRequest": {
+            "type": "object",
+            "required": [
+                "items"
+            ],
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "maxItems": 500,
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.AssignmentRequest"
+                    }
+                }
+            }
+        },
+        "internal_modules_teachingassignment.BulkAssignmentResponse": {
+            "type": "object",
+            "properties": {
+                "created": {
+                    "type": "integer",
+                    "example": 12
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.AssignmentResponse"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SemesterRef"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.ClassRef": {
+            "type": "object",
+            "properties": {
+                "grade_level": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "X-1"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.CopyItem": {
+            "type": "object",
+            "properties": {
+                "duty_name": {
+                    "type": "string",
+                    "example": "Wali Kelas"
+                },
+                "equivalent_hours": {
+                    "type": "number",
+                    "example": 2
+                },
+                "hours_per_week": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "message": {
+                    "description": "keterangan untuk pengguna",
+                    "type": "string",
+                    "example": "Sudah ada"
+                },
+                "reason": {
+                    "description": "class_unmapped | exists | main_exists | teacher_inactive | subject_inactive | allocation_exceeded | invalid",
+                    "type": "string",
+                    "example": "exists"
+                },
+                "role": {
+                    "type": "string",
+                    "example": "main"
+                },
+                "source_class": {
+                    "type": "string",
+                    "example": "X-1"
+                },
+                "status": {
+                    "description": "copied | skipped",
+                    "type": "string",
+                    "example": "copied"
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.Ref"
+                },
+                "target_class": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.Ref"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.Ref"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.CopyReport": {
+            "type": "object",
+            "properties": {
+                "applied": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "assignments": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.CopySection"
+                },
+                "cross_year": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "duties": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.CopySection"
+                },
+                "source": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SemesterRef"
+                },
+                "target": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SemesterRef"
+                },
+                "unmapped_classes": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "internal_modules_teachingassignment.CopyRequest": {
+            "type": "object",
+            "required": [
+                "source_semester_id"
+            ],
+            "properties": {
+                "include_duties": {
+                    "description": "IncludeDuties bawaan true.",
+                    "type": "boolean",
+                    "example": true
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "source_semester_id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.CopySection": {
+            "type": "object",
+            "properties": {
+                "copied": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.CopyItem"
+                    }
+                },
+                "skipped": {
+                    "type": "integer",
+                    "example": 2
+                }
+            }
+        },
+        "internal_modules_teachingassignment.DutyListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.DutyResponse"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SemesterRef"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.DutyRequest": {
+            "type": "object",
+            "required": [
+                "teacher_id"
+            ],
+            "properties": {
+                "duty_type_id": {
+                    "type": "string",
+                    "example": "1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "equivalent_hours": {
+                    "type": "number",
+                    "maximum": 40,
+                    "minimum": 0,
+                    "example": 2
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2,
+                    "example": "Wali Kelas X-1"
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": ""
+                },
+                "teacher_id": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.DutyResponse": {
+            "type": "object",
+            "properties": {
+                "duty_type_id": {
+                    "type": "string",
+                    "example": "1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "equivalent_hours": {
+                    "type": "number",
+                    "example": 2
+                },
+                "id": {
+                    "type": "string",
+                    "example": "2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Wali Kelas X-1"
+                },
+                "notes": {
+                    "type": "string",
+                    "example": ""
+                },
+                "semester_id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.TeacherRef"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-07-01T09:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.DutyTypeRequest": {
+            "type": "object",
+            "required": [
+                "name"
+            ],
+            "properties": {
+                "default_equivalent_hours": {
+                    "type": "number",
+                    "maximum": 40,
+                    "minimum": 0,
+                    "example": 2
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2,
+                    "example": "Wali Kelas"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.DutyTypeResponse": {
+            "type": "object",
+            "properties": {
+                "default_equivalent_hours": {
+                    "type": "number",
+                    "example": 2
+                },
+                "id": {
+                    "type": "string",
+                    "example": "1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Wali Kelas"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.ImportReport": {
+            "type": "object",
+            "properties": {
+                "applied": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "created": {
+                    "type": "integer",
+                    "example": 28
+                },
+                "failed": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "rows": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.ImportRowResult"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SemesterRef"
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 30
+                }
+            }
+        },
+        "internal_modules_teachingassignment.ImportRowResult": {
+            "type": "object",
+            "properties": {
+                "class": {
+                    "type": "string",
+                    "example": "X-1"
+                },
+                "message": {
+                    "type": "string",
+                    "example": "jp: wajib angka 1 sampai 40"
+                },
+                "row": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "status": {
+                    "description": "created | failed",
+                    "type": "string",
+                    "example": "created"
+                },
+                "subject": {
+                    "type": "string",
+                    "example": "MTK"
+                },
+                "teacher": {
+                    "type": "string",
+                    "example": "198501012010012001"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.MatrixCell": {
+            "type": "object",
+            "properties": {
+                "allocated": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "assigned": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "class_id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "complete"
+                },
+                "subject_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "teachers": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.MatrixTeacher"
+                    }
+                }
+            }
+        },
+        "internal_modules_teachingassignment.MatrixResponse": {
+            "type": "object",
+            "properties": {
+                "cells": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.MatrixCell"
+                    }
+                },
+                "classes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.ClassRef"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SemesterRef"
+                },
+                "subjects": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.SubjectRef"
+                    }
+                }
+            }
+        },
+        "internal_modules_teachingassignment.MatrixTeacher": {
+            "type": "object",
+            "properties": {
+                "hours": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "id": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Bu Sari"
+                },
+                "role": {
+                    "type": "string",
+                    "example": "main"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.MyWorkloadResponse": {
+            "type": "object",
+            "properties": {
+                "assignments": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.AssignmentResponse"
+                    }
+                },
+                "duties": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.DutyResponse"
+                    }
+                },
+                "duty_hours": {
+                    "type": "number",
+                    "example": 2
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SemesterRef"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "ok"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.TeacherRef"
+                },
+                "teaching_hours": {
+                    "type": "integer",
+                    "example": 22
+                },
+                "thresholds": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.Thresholds"
+                },
+                "total_hours": {
+                    "type": "number",
+                    "example": 24
+                }
+            }
+        },
+        "internal_modules_teachingassignment.Ref": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "00000000-0000-0000-0000-000000000001"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "X-1"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.SemesterRef": {
+            "type": "object",
+            "properties": {
+                "academic_year": {
+                    "type": "string",
+                    "example": "2026/2027"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "term": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_teachingassignment.SettingsRequest": {
+            "type": "object",
+            "required": [
+                "max_weekly_hours"
+            ],
+            "properties": {
+                "max_weekly_hours": {
+                    "type": "integer",
+                    "maximum": 80,
+                    "minimum": 1,
+                    "example": 40
+                },
+                "min_weekly_hours": {
+                    "type": "integer",
+                    "maximum": 80,
+                    "minimum": 0,
+                    "example": 24
+                },
+                "principal_name": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "example": "Drs. Ahmad, M.Pd."
+                },
+                "principal_nip": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "example": "196801011990031001"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "sk_city": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "Semarang"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.SettingsResponse": {
+            "type": "object",
+            "properties": {
+                "max_weekly_hours": {
+                    "type": "integer",
+                    "example": 40
+                },
+                "min_weekly_hours": {
+                    "type": "integer",
+                    "example": 24
+                },
+                "principal_name": {
+                    "type": "string",
+                    "example": "Drs. Ahmad, M.Pd."
+                },
+                "principal_nip": {
+                    "type": "string",
+                    "example": "196801011990031001"
+                },
+                "sk_city": {
+                    "type": "string",
+                    "example": "Semarang"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.SubjectRef": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "example": "MTK"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Matematika"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.TeacherRef": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Bu Sari"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "198501012010012001"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.Thresholds": {
+            "type": "object",
+            "properties": {
+                "max_weekly_hours": {
+                    "type": "integer",
+                    "example": 40
+                },
+                "min_weekly_hours": {
+                    "type": "integer",
+                    "example": 24
+                }
+            }
+        },
+        "internal_modules_teachingassignment.UpdateAllocationRequest": {
+            "type": "object",
+            "required": [
+                "hours_per_week"
+            ],
+            "properties": {
+                "hours_per_week": {
+                    "type": "integer",
+                    "maximum": 40,
+                    "minimum": 1,
+                    "example": 4
+                }
+            }
+        },
+        "internal_modules_teachingassignment.UpdateAssignmentRequest": {
+            "type": "object",
+            "properties": {
+                "hours_per_week": {
+                    "type": "integer",
+                    "maximum": 40,
+                    "minimum": 1,
+                    "example": 2
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": ""
+                },
+                "role": {
+                    "type": "string",
+                    "enum": [
+                        "main",
+                        "team"
+                    ],
+                    "example": "team"
+                },
+                "teacher_id": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.UpdateDutyRequest": {
+            "type": "object",
+            "properties": {
+                "equivalent_hours": {
+                    "type": "number",
+                    "maximum": 40,
+                    "minimum": 0,
+                    "example": 2
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2,
+                    "example": "Wali Kelas X-2"
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": ""
+                }
+            }
+        },
+        "internal_modules_teachingassignment.ValidationItem": {
+            "type": "object",
+            "properties": {
+                "allocated": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "assigned": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "class": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.ClassRef"
+                },
+                "difference": {
+                    "type": "integer",
+                    "example": -2
+                },
+                "status": {
+                    "description": "complete | unassigned | under | over | no_allocation",
+                    "type": "string",
+                    "example": "under"
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SubjectRef"
+                },
+                "teachers": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_teachingassignment.ValidationResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.ValidationItem"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SemesterRef"
+                },
+                "summary": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.ValidationSummary"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.ValidationSummary": {
+            "type": "object",
+            "properties": {
+                "complete": {
+                    "type": "integer",
+                    "example": 110
+                },
+                "no_allocation": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "over": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "pairs": {
+                    "type": "integer",
+                    "example": 120
+                },
+                "unassigned": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "under": {
+                    "type": "integer",
+                    "example": 3
+                }
+            }
+        },
+        "internal_modules_teachingassignment.WorkloadItem": {
+            "type": "object",
+            "properties": {
+                "assignments": {
+                    "type": "integer",
+                    "example": 6
+                },
+                "classes": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "duty_hours": {
+                    "type": "number",
+                    "example": 2
+                },
+                "status": {
+                    "description": "below | ok | above",
+                    "type": "string",
+                    "example": "ok"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.TeacherRef"
+                },
+                "teaching_hours": {
+                    "type": "integer",
+                    "example": 22
+                },
+                "total_hours": {
+                    "type": "number",
+                    "example": 24
+                }
+            }
+        },
+        "internal_modules_teachingassignment.WorkloadResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.WorkloadItem"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SemesterRef"
+                },
+                "summary": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.WorkloadSummary"
+                },
+                "thresholds": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.Thresholds"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.WorkloadSummary": {
+            "type": "object",
+            "properties": {
+                "above": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "below": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "ok": {
+                    "type": "integer",
+                    "example": 33
+                },
+                "teachers": {
+                    "type": "integer",
+                    "example": 40
                 }
             }
         },

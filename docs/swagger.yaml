@@ -4757,6 +4757,786 @@ definitions:
     - is_active
     - name
     type: object
+  internal_modules_teachingassignment.AllocationItem:
+    properties:
+      grade_level:
+        example: 10
+        maximum: 13
+        minimum: 1
+        type: integer
+      hours_per_week:
+        example: 4
+        maximum: 40
+        minimum: 1
+        type: integer
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - grade_level
+    - hours_per_week
+    - subject_id
+    type: object
+  internal_modules_teachingassignment.AllocationListResponse:
+    properties:
+      academic_year_id:
+        example: 8d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.AllocationResponse'
+        type: array
+    type: object
+  internal_modules_teachingassignment.AllocationRequest:
+    properties:
+      academic_year_id:
+        example: 8d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      grade_level:
+        example: 10
+        maximum: 13
+        minimum: 1
+        type: integer
+      hours_per_week:
+        example: 4
+        maximum: 40
+        minimum: 1
+        type: integer
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - grade_level
+    - hours_per_week
+    - subject_id
+    type: object
+  internal_modules_teachingassignment.AllocationResponse:
+    properties:
+      academic_year_id:
+        example: 8d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      grade_level:
+        example: 10
+        type: integer
+      hours_per_week:
+        example: 4
+        type: integer
+      id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      subject:
+        $ref: '#/definitions/internal_modules_teachingassignment.SubjectRef'
+      updated_at:
+        example: "2026-07-01T09:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_teachingassignment.AssignmentListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.AssignmentResponse'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_teachingassignment.SemesterRef'
+    type: object
+  internal_modules_teachingassignment.AssignmentRequest:
+    properties:
+      class_id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      hours_per_week:
+        example: 4
+        maximum: 40
+        minimum: 1
+        type: integer
+      notes:
+        example: ""
+        maxLength: 500
+        type: string
+      role:
+        enum:
+        - main
+        - team
+        example: main
+        type: string
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      teacher_id:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - class_id
+    - hours_per_week
+    - subject_id
+    - teacher_id
+    type: object
+  internal_modules_teachingassignment.AssignmentResponse:
+    properties:
+      class:
+        $ref: '#/definitions/internal_modules_teachingassignment.ClassRef'
+      hours_per_week:
+        example: 4
+        type: integer
+      id:
+        example: 9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      notes:
+        example: Team teaching dengan Pak Budi
+        type: string
+      role:
+        example: main
+        type: string
+      semester_id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      subject:
+        $ref: '#/definitions/internal_modules_teachingassignment.SubjectRef'
+      teacher:
+        $ref: '#/definitions/internal_modules_teachingassignment.TeacherRef'
+      updated_at:
+        example: "2026-07-01T09:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_teachingassignment.BulkAllocationRequest:
+    properties:
+      academic_year_id:
+        example: 8d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.AllocationItem'
+        maxItems: 1000
+        minItems: 1
+        type: array
+      replace_grades:
+        example:
+        - 10
+        items:
+          type: integer
+        maxItems: 13
+        type: array
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - items
+    type: object
+  internal_modules_teachingassignment.BulkAllocationResponse:
+    properties:
+      academic_year_id:
+        example: 8d1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      removed:
+        example: 1
+        type: integer
+      saved:
+        example: 14
+        type: integer
+    type: object
+  internal_modules_teachingassignment.BulkAssignmentRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.AssignmentRequest'
+        maxItems: 500
+        minItems: 1
+        type: array
+    required:
+    - items
+    type: object
+  internal_modules_teachingassignment.BulkAssignmentResponse:
+    properties:
+      created:
+        example: 12
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.AssignmentResponse'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_teachingassignment.SemesterRef'
+    type: object
+  internal_modules_teachingassignment.ClassRef:
+    properties:
+      grade_level:
+        example: 10
+        type: integer
+      id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: X-1
+        type: string
+    type: object
+  internal_modules_teachingassignment.CopyItem:
+    properties:
+      duty_name:
+        example: Wali Kelas
+        type: string
+      equivalent_hours:
+        example: 2
+        type: number
+      hours_per_week:
+        example: 4
+        type: integer
+      message:
+        description: keterangan untuk pengguna
+        example: Sudah ada
+        type: string
+      reason:
+        description: class_unmapped | exists | main_exists | teacher_inactive | subject_inactive
+          | allocation_exceeded | invalid
+        example: exists
+        type: string
+      role:
+        example: main
+        type: string
+      source_class:
+        example: X-1
+        type: string
+      status:
+        description: copied | skipped
+        example: copied
+        type: string
+      subject:
+        $ref: '#/definitions/internal_modules_teachingassignment.Ref'
+      target_class:
+        $ref: '#/definitions/internal_modules_teachingassignment.Ref'
+      teacher:
+        $ref: '#/definitions/internal_modules_teachingassignment.Ref'
+    type: object
+  internal_modules_teachingassignment.CopyReport:
+    properties:
+      applied:
+        example: true
+        type: boolean
+      assignments:
+        $ref: '#/definitions/internal_modules_teachingassignment.CopySection'
+      cross_year:
+        example: true
+        type: boolean
+      duties:
+        $ref: '#/definitions/internal_modules_teachingassignment.CopySection'
+      source:
+        $ref: '#/definitions/internal_modules_teachingassignment.SemesterRef'
+      target:
+        $ref: '#/definitions/internal_modules_teachingassignment.SemesterRef'
+      unmapped_classes:
+        items:
+          type: string
+        type: array
+    type: object
+  internal_modules_teachingassignment.CopyRequest:
+    properties:
+      include_duties:
+        description: IncludeDuties bawaan true.
+        example: true
+        type: boolean
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      source_semester_id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - source_semester_id
+    type: object
+  internal_modules_teachingassignment.CopySection:
+    properties:
+      copied:
+        example: 20
+        type: integer
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.CopyItem'
+        type: array
+      skipped:
+        example: 2
+        type: integer
+    type: object
+  internal_modules_teachingassignment.DutyListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.DutyResponse'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_teachingassignment.SemesterRef'
+    type: object
+  internal_modules_teachingassignment.DutyRequest:
+    properties:
+      duty_type_id:
+        example: 1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      equivalent_hours:
+        example: 2
+        maximum: 40
+        minimum: 0
+        type: number
+      name:
+        example: Wali Kelas X-1
+        maxLength: 100
+        minLength: 2
+        type: string
+      notes:
+        example: ""
+        maxLength: 500
+        type: string
+      teacher_id:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - teacher_id
+    type: object
+  internal_modules_teachingassignment.DutyResponse:
+    properties:
+      duty_type_id:
+        example: 1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      equivalent_hours:
+        example: 2
+        type: number
+      id:
+        example: 2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Wali Kelas X-1
+        type: string
+      notes:
+        example: ""
+        type: string
+      semester_id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      teacher:
+        $ref: '#/definitions/internal_modules_teachingassignment.TeacherRef'
+      updated_at:
+        example: "2026-07-01T09:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_teachingassignment.DutyTypeRequest:
+    properties:
+      default_equivalent_hours:
+        example: 2
+        maximum: 40
+        minimum: 0
+        type: number
+      is_active:
+        example: true
+        type: boolean
+      name:
+        example: Wali Kelas
+        maxLength: 100
+        minLength: 2
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - name
+    type: object
+  internal_modules_teachingassignment.DutyTypeResponse:
+    properties:
+      default_equivalent_hours:
+        example: 2
+        type: number
+      id:
+        example: 1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      name:
+        example: Wali Kelas
+        type: string
+    type: object
+  internal_modules_teachingassignment.ImportReport:
+    properties:
+      applied:
+        example: true
+        type: boolean
+      created:
+        example: 28
+        type: integer
+      failed:
+        example: 2
+        type: integer
+      rows:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.ImportRowResult'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_teachingassignment.SemesterRef'
+      total:
+        example: 30
+        type: integer
+    type: object
+  internal_modules_teachingassignment.ImportRowResult:
+    properties:
+      class:
+        example: X-1
+        type: string
+      message:
+        example: 'jp: wajib angka 1 sampai 40'
+        type: string
+      row:
+        example: 2
+        type: integer
+      status:
+        description: created | failed
+        example: created
+        type: string
+      subject:
+        example: MTK
+        type: string
+      teacher:
+        example: "198501012010012001"
+        type: string
+    type: object
+  internal_modules_teachingassignment.MatrixCell:
+    properties:
+      allocated:
+        example: 4
+        type: integer
+      assigned:
+        example: 4
+        type: integer
+      class_id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      status:
+        example: complete
+        type: string
+      subject_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      teachers:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.MatrixTeacher'
+        type: array
+    type: object
+  internal_modules_teachingassignment.MatrixResponse:
+    properties:
+      cells:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.MatrixCell'
+        type: array
+      classes:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.ClassRef'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_teachingassignment.SemesterRef'
+      subjects:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.SubjectRef'
+        type: array
+    type: object
+  internal_modules_teachingassignment.MatrixTeacher:
+    properties:
+      hours:
+        example: 4
+        type: integer
+      id:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Bu Sari
+        type: string
+      role:
+        example: main
+        type: string
+    type: object
+  internal_modules_teachingassignment.MyWorkloadResponse:
+    properties:
+      assignments:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.AssignmentResponse'
+        type: array
+      duties:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.DutyResponse'
+        type: array
+      duty_hours:
+        example: 2
+        type: number
+      semester:
+        $ref: '#/definitions/internal_modules_teachingassignment.SemesterRef'
+      status:
+        example: ok
+        type: string
+      teacher:
+        $ref: '#/definitions/internal_modules_teachingassignment.TeacherRef'
+      teaching_hours:
+        example: 22
+        type: integer
+      thresholds:
+        $ref: '#/definitions/internal_modules_teachingassignment.Thresholds'
+      total_hours:
+        example: 24
+        type: number
+    type: object
+  internal_modules_teachingassignment.Ref:
+    properties:
+      id:
+        example: 00000000-0000-0000-0000-000000000001
+        type: string
+      name:
+        example: X-1
+        type: string
+    type: object
+  internal_modules_teachingassignment.SemesterRef:
+    properties:
+      academic_year:
+        example: 2026/2027
+        type: string
+      id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      term:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_teachingassignment.SettingsRequest:
+    properties:
+      max_weekly_hours:
+        example: 40
+        maximum: 80
+        minimum: 1
+        type: integer
+      min_weekly_hours:
+        example: 24
+        maximum: 80
+        minimum: 0
+        type: integer
+      principal_name:
+        example: Drs. Ahmad, M.Pd.
+        maxLength: 150
+        type: string
+      principal_nip:
+        example: "196801011990031001"
+        maxLength: 30
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      sk_city:
+        example: Semarang
+        maxLength: 100
+        type: string
+    required:
+    - max_weekly_hours
+    type: object
+  internal_modules_teachingassignment.SettingsResponse:
+    properties:
+      max_weekly_hours:
+        example: 40
+        type: integer
+      min_weekly_hours:
+        example: 24
+        type: integer
+      principal_name:
+        example: Drs. Ahmad, M.Pd.
+        type: string
+      principal_nip:
+        example: "196801011990031001"
+        type: string
+      sk_city:
+        example: Semarang
+        type: string
+    type: object
+  internal_modules_teachingassignment.SubjectRef:
+    properties:
+      code:
+        example: MTK
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Matematika
+        type: string
+    type: object
+  internal_modules_teachingassignment.TeacherRef:
+    properties:
+      id:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Bu Sari
+        type: string
+      username:
+        example: "198501012010012001"
+        type: string
+    type: object
+  internal_modules_teachingassignment.Thresholds:
+    properties:
+      max_weekly_hours:
+        example: 40
+        type: integer
+      min_weekly_hours:
+        example: 24
+        type: integer
+    type: object
+  internal_modules_teachingassignment.UpdateAllocationRequest:
+    properties:
+      hours_per_week:
+        example: 4
+        maximum: 40
+        minimum: 1
+        type: integer
+    required:
+    - hours_per_week
+    type: object
+  internal_modules_teachingassignment.UpdateAssignmentRequest:
+    properties:
+      hours_per_week:
+        example: 2
+        maximum: 40
+        minimum: 1
+        type: integer
+      notes:
+        example: ""
+        maxLength: 500
+        type: string
+      role:
+        enum:
+        - main
+        - team
+        example: team
+        type: string
+      teacher_id:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_teachingassignment.UpdateDutyRequest:
+    properties:
+      equivalent_hours:
+        example: 2
+        maximum: 40
+        minimum: 0
+        type: number
+      name:
+        example: Wali Kelas X-2
+        maxLength: 100
+        minLength: 2
+        type: string
+      notes:
+        example: ""
+        maxLength: 500
+        type: string
+    type: object
+  internal_modules_teachingassignment.ValidationItem:
+    properties:
+      allocated:
+        example: 4
+        type: integer
+      assigned:
+        example: 2
+        type: integer
+      class:
+        $ref: '#/definitions/internal_modules_teachingassignment.ClassRef'
+      difference:
+        example: -2
+        type: integer
+      status:
+        description: complete | unassigned | under | over | no_allocation
+        example: under
+        type: string
+      subject:
+        $ref: '#/definitions/internal_modules_teachingassignment.SubjectRef'
+      teachers:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_teachingassignment.ValidationResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.ValidationItem'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_teachingassignment.SemesterRef'
+      summary:
+        $ref: '#/definitions/internal_modules_teachingassignment.ValidationSummary'
+    type: object
+  internal_modules_teachingassignment.ValidationSummary:
+    properties:
+      complete:
+        example: 110
+        type: integer
+      no_allocation:
+        example: 1
+        type: integer
+      over:
+        example: 1
+        type: integer
+      pairs:
+        example: 120
+        type: integer
+      unassigned:
+        example: 5
+        type: integer
+      under:
+        example: 3
+        type: integer
+    type: object
+  internal_modules_teachingassignment.WorkloadItem:
+    properties:
+      assignments:
+        example: 6
+        type: integer
+      classes:
+        example: 5
+        type: integer
+      duty_hours:
+        example: 2
+        type: number
+      status:
+        description: below | ok | above
+        example: ok
+        type: string
+      teacher:
+        $ref: '#/definitions/internal_modules_teachingassignment.TeacherRef'
+      teaching_hours:
+        example: 22
+        type: integer
+      total_hours:
+        example: 24
+        type: number
+    type: object
+  internal_modules_teachingassignment.WorkloadResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.WorkloadItem'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_teachingassignment.SemesterRef'
+      summary:
+        $ref: '#/definitions/internal_modules_teachingassignment.WorkloadSummary'
+      thresholds:
+        $ref: '#/definitions/internal_modules_teachingassignment.Thresholds'
+    type: object
+  internal_modules_teachingassignment.WorkloadSummary:
+    properties:
+      above:
+        example: 2
+        type: integer
+      below:
+        example: 5
+        type: integer
+      ok:
+        example: 33
+        type: integer
+      teachers:
+        example: 40
+        type: integer
+    type: object
   internal_modules_teachingschedule.CandidateView:
     properties:
       class_id:
@@ -5449,6 +6229,201 @@ paths:
       summary: Ubah tahun pelajaran
       tags:
       - Akademik
+  /additional-duties:
+    get:
+      description: 'Tugas tambahan guru pada semester kerja, filter teacher_id. Izin:
+        additional_duties.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Filter guru
+        in: query
+        name: teacher_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.DutyListResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar tugas tambahan
+      tags:
+      - Tugas Tambahan
+    post:
+      consumes:
+      - application/json
+      description: 'Tugas tambahan guru pada semester kerja. Bila duty_type_id diisi,
+        name dan equivalent_hours bawaan dari preset (boleh ditimpa). Guru harus aktif
+        ber-role teacher (422 NOT_A_TEACHER); nama ganda untuk guru yang sama 409
+        DUTY_EXISTS. Hanya pengguna sekolah. Izin: additional_duties.create.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Tugas tambahan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.DutyRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.DutyResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah tugas tambahan
+      tags:
+      - Tugas Tambahan
+  /additional-duties/{id}:
+    delete:
+      description: 'Izin: additional_duties.delete.'
+      parameters:
+      - description: Duty ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus tugas tambahan
+      tags:
+      - Tugas Tambahan
+    put:
+      consumes:
+      - application/json
+      description: 'Mengubah nama, ekuivalensi JP, atau catatan. Izin: additional_duties.update.'
+      parameters:
+      - description: Duty ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Perubahan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.UpdateDutyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.DutyResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah tugas tambahan
+      tags:
+      - Tugas Tambahan
   /answers/{attemptId}/{examQuestionId}/score:
     put:
       consumes:
@@ -7590,6 +8565,442 @@ paths:
       summary: Salin kelas dari tahun pelajaran lain
       tags:
       - Kelas
+  /curriculum-allocations:
+    get:
+      description: 'Alokasi JP per minggu per mapel per tingkat pada satu tahun pelajaran
+        (academic_year_id; kosong = tahun pelajaran semester kerja). Filter grade_level.
+        Izin: curriculum_structure.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Tahun pelajaran (bawaan: tahun pelajaran semester kerja)'
+        in: query
+        name: academic_year_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Tingkat 1-13
+        in: query
+        name: grade_level
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.AllocationListResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Struktur kurikulum
+      tags:
+      - Struktur Kurikulum
+    post:
+      consumes:
+      - application/json
+      description: 'Alokasi JP per minggu satu mapel pada satu tingkat. Satu alokasi
+        per (tahun pelajaran, tingkat, mapel): duplikat 409. Mapel nonaktif 422 SUBJECT_NOT_USABLE.
+        Izin: curriculum_structure.create.'
+      parameters:
+      - description: Semester kerja (dipakai bila academic_year_id kosong)
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Alokasi
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.AllocationRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.AllocationResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah alokasi kurikulum
+      tags:
+      - Struktur Kurikulum
+  /curriculum-allocations/{id}:
+    delete:
+      description: 'Tugas mengajar yang sudah ada tidak terhapus; mapel-kelas tersebut
+        menjadi no_allocation di laporan validasi. Izin: curriculum_structure.delete.'
+      parameters:
+      - description: Allocation ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus alokasi kurikulum
+      tags:
+      - Struktur Kurikulum
+    put:
+      consumes:
+      - application/json
+      description: 'Mengubah JP per minggu. Menurunkan alokasi di bawah JP yang sudah
+        dibagi tetap boleh; laporan validasi menandainya over. Izin: curriculum_structure.update.'
+      parameters:
+      - description: Allocation ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: JP baru
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.UpdateAllocationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.AllocationResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah alokasi kurikulum
+      tags:
+      - Struktur Kurikulum
+  /curriculum-allocations/bulk:
+    post:
+      consumes:
+      - application/json
+      description: 'Upsert per (tingkat, mapel) dalam satu transaksi. replace_grades:
+        tingkat yang alokasinya diganti total (alokasi lain pada tingkat itu yang
+        tidak ada di items dihapus). Error per butir di field items[i]. Izin: curriculum_structure.create.'
+      parameters:
+      - description: Semester kerja (dipakai bila academic_year_id kosong)
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Daftar alokasi
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.BulkAllocationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.BulkAllocationResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Simpan banyak alokasi kurikulum
+      tags:
+      - Struktur Kurikulum
+  /duty-types:
+    get:
+      description: 'Preset tugas tambahan sekolah (mis. Wali Kelas = 2 JP); ekuivalensi
+        ditentukan sekolah. Izin: additional_duties.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_teachingassignment.DutyTypeResponse'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar jenis tugas tambahan
+      tags:
+      - Tugas Tambahan
+    post:
+      consumes:
+      - application/json
+      description: 'Nama unik per sekolah (409). Izin: additional_duties.create.'
+      parameters:
+      - description: Jenis tugas
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.DutyTypeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.DutyTypeResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah jenis tugas tambahan
+      tags:
+      - Tugas Tambahan
+  /duty-types/{id}:
+    delete:
+      description: 'Hanya yang belum dipakai; yang sudah dipakai 409 IN_USE (nonaktifkan
+        saja). Izin: additional_duties.delete.'
+      parameters:
+      - description: Duty type ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus jenis tugas tambahan
+      tags:
+      - Tugas Tambahan
+    put:
+      consumes:
+      - application/json
+      description: 'Mengubah nama, ekuivalensi bawaan, atau status aktif. Tugas tambahan
+        yang sudah dibuat tidak ikut berubah. Izin: additional_duties.update.'
+      parameters:
+      - description: Duty type ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Jenis tugas
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.DutyTypeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.DutyTypeResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah jenis tugas tambahan
+      tags:
+      - Tugas Tambahan
   /exam-events:
     get:
       description: 'Event ujian sekolah, tanggal mulai terbaru dulu. Izin: exam_events.view.'
@@ -15317,6 +16728,767 @@ paths:
       summary: Ubah mata pelajaran
       tags:
       - Mata Pelajaran
+  /teaching-assignments:
+    get:
+      description: 'Tugas mengajar semester kerja, filter teacher_id, class_id, subject_id,
+        grade_level. Izin: teaching_assignments.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Filter guru
+        in: query
+        name: teacher_id
+        type: string
+      - description: Filter kelas
+        in: query
+        name: class_id
+        type: string
+      - description: Filter mapel
+        in: query
+        name: subject_id
+        type: string
+      - description: Filter tingkat
+        in: query
+        name: grade_level
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.AssignmentListResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: SEMESTER_NOT_FOUND
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar pembagian tugas mengajar
+      tags:
+      - Pembagian Tugas Mengajar
+    post:
+      consumes:
+      - application/json
+      description: 'Guru × kelas × mapel × JP/minggu pada semester kerja. Guru harus
+        pengguna aktif ber-role teacher di sekolah yang sama; kelas dari tahun pelajaran
+        semester; mapel aktif. Total JP mapel di satu kelas (semua guru) tidak boleh
+        melebihi alokasi kurikulum tingkat kelas itu (bila ada). role kosong = main
+        bila belum ada guru utama, selain itu team. Kode error: NOT_A_TEACHER, CLASS_NOT_IN_SEMESTER,
+        SUBJECT_NOT_USABLE, ALLOCATION_EXCEEDED (422); ASSIGNMENT_EXISTS, MAIN_TEACHER_EXISTS
+        (409). Hanya pengguna sekolah. Izin: teaching_assignments.create.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Tugas mengajar
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.AssignmentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.AssignmentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah tugas mengajar
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/{id}:
+    delete:
+      description: 'Izin: teaching_assignments.delete.'
+      parameters:
+      - description: Assignment ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus tugas mengajar
+      tags:
+      - Pembagian Tugas Mengajar
+    get:
+      description: 'Izin: teaching_assignments.view.'
+      parameters:
+      - description: Assignment ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.AssignmentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail tugas mengajar
+      tags:
+      - Pembagian Tugas Mengajar
+    put:
+      consumes:
+      - application/json
+      description: 'Mengubah guru, JP, peran, atau catatan (field kosong tidak diubah);
+        kelas dan mapel tetap. Pemeriksaan sama seperti tambah. Izin: teaching_assignments.update.'
+      parameters:
+      - description: Assignment ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Perubahan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.UpdateAssignmentRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.AssignmentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah tugas mengajar
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/bulk:
+    post:
+      consumes:
+      - application/json
+      description: 'Semua atau tidak sama sekali (maks 500 butir). Butir divalidasi
+        berurutan seperti tambah satu (alokasi kurikulum memperhitungkan butir sebelumnya);
+        error per butir di field items[i]. Izin: teaching_assignments.create.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Daftar tugas mengajar
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.BulkAssignmentRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.BulkAssignmentResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah banyak tugas mengajar
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/copy:
+    post:
+      consumes:
+      - application/json
+      description: 'Menyalin tugas mengajar (dan tugas tambahan bila include_duties,
+        bawaan true) dari source_semester_id ke semester kerja. Satu tahun pelajaran:
+        kelas sama. Lintas tahun: kelas dipetakan berdasarkan nama kelas; yang tidak
+        ada di tahun tujuan dilaporkan di unmapped_classes. Butir yang bentrok (sudah
+        ada, guru utama ganda, guru/mapel nonaktif, melebihi alokasi) dilewati dengan
+        alasan. Izin: teaching_assignments.create.'
+      parameters:
+      - description: 'Semester tujuan (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Semester asal
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.CopyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.CopyReport'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Salin pembagian tugas dari semester lain
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/copy/preview:
+    post:
+      consumes:
+      - application/json
+      description: 'Hasil sama persis dengan salin, tetapi tidak disimpan. Tetap boleh
+        saat produk Administrasi tidak aktif. Izin: teaching_assignments.create.'
+      parameters:
+      - description: 'Semester tujuan (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Semester asal
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.CopyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.CopyReport'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pratinjau salin semester
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/export/sk:
+    get:
+      description: 'PDF (A4 landscape) atau Excel: per guru mapel, kelas, JP, tugas
+        tambahan, dan total JP; kop dari nama sekolah. Isian SK dari parameter; yang
+        kosong diambil dari pengaturan Administrasi (kepala sekolah, NIP, kota) lalu
+        data sekolah. sk_date kosong = hari ini. Izin: teaching_assignments.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: pdf (bawaan) atau xlsx
+        in: query
+        name: format
+        type: string
+      - description: Nomor SK
+        in: query
+        name: sk_number
+        type: string
+      - description: Tanggal SK (YYYY-MM-DD)
+        in: query
+        name: sk_date
+        type: string
+      - description: Nama kepala sekolah
+        in: query
+        name: principal_name
+        type: string
+      - description: NIP kepala sekolah
+        in: query
+        name: principal_nip
+        type: string
+      - description: Kota penetapan
+        in: query
+        name: city
+        type: string
+      produces:
+      - application/pdf
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Lampiran SK Pembagian Tugas Mengajar
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/import:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 'Unggah .xlsx (maks 5 MB, 2000 baris) sesuai template. Setiap baris
+        diproses seperti tambah tugas mengajar dalam savepoint sendiri: baris gagal
+        tidak membatalkan baris lain, dan alokasi kurikulum memperhitungkan baris
+        sebelumnya. Laporan berisi status per baris (created/failed) beserta alasannya.
+        Izin: teaching_assignments.create.'
+      parameters:
+      - description: File Excel .xlsx
+        in: formData
+        name: file
+        required: true
+        type: file
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.ImportReport'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Impor pembagian tugas dari Excel
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/import/preview:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 'Hasil per baris sama persis dengan impor, tetapi tidak disimpan.
+        Tetap boleh saat produk Administrasi tidak aktif. Izin: teaching_assignments.create.'
+      parameters:
+      - description: File Excel .xlsx
+        in: formData
+        name: file
+        required: true
+        type: file
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.ImportReport'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pratinjau impor pembagian tugas
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/import/template:
+    get:
+      description: 'File .xlsx: sheet isian (guru, kelas, mapel, jp, peran, catatan)
+        dan sheet Referensi berisi guru aktif, kelas tahun pelajaran semester kerja,
+        dan mapel aktif. Izin: teaching_assignments.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Unduh template impor pembagian tugas
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/matrix:
+    get:
+      description: 'Setiap sel: alokasi, JP terbagi, status, dan guru (guru utama
+        lebih dulu). Izin: teaching_assignments.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.MatrixResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Matriks kelas × mapel
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/me:
+    get:
+      description: 'Tugas mengajar guru yang login pada semester kerja. Izin: my_teaching_load.view.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.AssignmentListResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tugas mengajar saya
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/validation:
+    get:
+      description: 'Mapel-kelas dari struktur kurikulum yang belum ada gurunya (unassigned),
+        kurang (under) atau lebih (over) JP, serta mapel-kelas yang diajar tanpa alokasi
+        (no_allocation). all=true menyertakan yang sudah lengkap (complete). Izin:
+        teaching_assignments.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Sertakan mapel-kelas yang lengkap
+        in: query
+        name: all
+        type: boolean
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.ValidationResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Laporan validasi pembagian tugas
+      tags:
+      - Pembagian Tugas Mengajar
   /users:
     get:
       description: 'User platform melihat semua user (atau satu sekolah dengan school_id);
@@ -15562,6 +17734,198 @@ paths:
       summary: Ubah user
       tags:
       - Users
+  /workload:
+    get:
+      description: 'Per guru: JP mengajar + ekuivalensi tugas tambahan, ditandai terhadap
+        ambang sekolah (bawaan 24–40 JP): below, ok, above. Guru aktif tanpa tugas
+        tetap tampil. Izin: workload_recap.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.WorkloadResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Rekap beban mengajar
+      tags:
+      - Beban Mengajar
+  /workload/export:
+    get:
+      description: 'Sheet Rekap (per guru), Rincian (tugas mengajar), dan Tugas Tambahan.
+        Izin: workload_recap.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ekspor rekap beban mengajar (Excel)
+      tags:
+      - Beban Mengajar
+  /workload/me:
+    get:
+      description: 'Tugas mengajar, tugas tambahan, total JP, dan status terhadap
+        ambang sekolah untuk guru yang login. Izin: my_teaching_load.view.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.MyWorkloadResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Beban mengajar saya
+      tags:
+      - Beban Mengajar
+  /workload/settings:
+    get:
+      description: 'Ambang beban mengajar (bawaan 24–40 JP) dan data penandatangan
+        SK. Izin: workload_recap.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.SettingsResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pengaturan Administrasi
+      tags:
+      - Beban Mengajar
+    put:
+      consumes:
+      - application/json
+      description: 'min_weekly_hours ≤ max_weekly_hours (0–80). Izin: workload_recap.update.'
+      parameters:
+      - description: Pengaturan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_teachingassignment.SettingsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.SettingsResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah pengaturan Administrasi
+      tags:
+      - Beban Mengajar
 schemes:
 - http
 - https
