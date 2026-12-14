@@ -2595,6 +2595,12 @@ definitions:
       notes:
         example: Praktikum dilanjutkan
         type: string
+      outside_assignment:
+        description: |-
+          OutsideAssignment: kelas-mapel tidak ada di pembagian tugas mengajar guru pada semester itu.
+          Hanya diperiksa bila produk Administrasi aktif dan guru punya tugas mengajar; tidak memblokir.
+        example: false
+        type: boolean
       period_from:
         example: 1
         type: integer
@@ -2613,6 +2619,10 @@ definitions:
         type: string
       updated_at:
         example: "2026-10-19T09:00:00+07:00"
+        type: string
+      warning:
+        example: Kelas dan mapel ini tidak ada di pembagian tugas mengajar Anda pada
+          semester ini
         type: string
     type: object
   internal_modules_journal.ListResponse:
@@ -2635,6 +2645,37 @@ definitions:
       periods:
         example: 24
         type: integer
+    type: object
+  internal_modules_journal.OptionItem:
+    properties:
+      class:
+        $ref: '#/definitions/internal_modules_journal.Ref'
+      hours_per_week:
+        example: 4
+        type: integer
+      role:
+        enum:
+        - main
+        - team
+        example: main
+        type: string
+      subject:
+        $ref: '#/definitions/internal_modules_journal.Ref'
+    type: object
+  internal_modules_journal.OptionsResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_journal.OptionItem'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_journal.SemesterRef'
+      source:
+        enum:
+        - assignments
+        - free
+        example: assignments
+        type: string
     type: object
   internal_modules_journal.Ref:
     properties:
@@ -2782,6 +2823,644 @@ definitions:
         type: integer
       semester:
         $ref: '#/definitions/internal_modules_journal.SemesterRef'
+    type: object
+  internal_modules_learningdoc.CompletenessResponse:
+    properties:
+      by_doc_type:
+        items:
+          $ref: '#/definitions/internal_modules_learningdoc.DocTypeCompleteness'
+        type: array
+      by_subject:
+        items:
+          $ref: '#/definitions/internal_modules_learningdoc.SubjectCompleteness'
+        type: array
+      by_teacher:
+        items:
+          $ref: '#/definitions/internal_modules_learningdoc.TeacherCompleteness'
+        type: array
+      school:
+        $ref: '#/definitions/internal_modules_learningdoc.Counts'
+      semester:
+        $ref: '#/definitions/internal_modules_learningdoc.SemesterRef'
+      today:
+        example: "2026-08-10"
+        type: string
+    type: object
+  internal_modules_learningdoc.Counts:
+    properties:
+      approved:
+        example: 8
+        type: integer
+      completion_percent:
+        description: diterima / wajib
+        example: 40
+        type: number
+      overdue:
+        example: 3
+        type: integer
+      pending:
+        example: 6
+        type: integer
+      progress_percent:
+        description: (diajukan + diterima) / wajib
+        example: 60
+        type: number
+      required:
+        example: 20
+        type: integer
+      revision:
+        example: 2
+        type: integer
+      submitted:
+        example: 4
+        type: integer
+    type: object
+  internal_modules_learningdoc.DocTypeCompleteness:
+    properties:
+      approved:
+        example: 8
+        type: integer
+      completion_percent:
+        description: diterima / wajib
+        example: 40
+        type: number
+      doc_type:
+        $ref: '#/definitions/internal_modules_learningdoc.DocTypeRef'
+      due_date:
+        example: "2026-08-15"
+        type: string
+      overdue:
+        example: 3
+        type: integer
+      pending:
+        example: 6
+        type: integer
+      progress_percent:
+        description: (diajukan + diterima) / wajib
+        example: 60
+        type: number
+      required:
+        example: 20
+        type: integer
+      revision:
+        example: 2
+        type: integer
+      submitted:
+        example: 4
+        type: integer
+    type: object
+  internal_modules_learningdoc.DocTypeRef:
+    properties:
+      code:
+        example: PROTA
+        type: string
+      id:
+        example: 9a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Program Tahunan
+        type: string
+      scope:
+        example: subject
+        type: string
+    type: object
+  internal_modules_learningdoc.DocTypeRequest:
+    properties:
+      code:
+        example: PROTA
+        maxLength: 30
+        type: string
+      description:
+        example: Program tahunan
+        maxLength: 1000
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      is_required:
+        example: true
+        type: boolean
+      name:
+        example: Program Tahunan
+        maxLength: 100
+        minLength: 2
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      scope:
+        enum:
+        - subject
+        - class
+        example: subject
+        type: string
+      sort_order:
+        example: 10
+        maximum: 1000
+        minimum: 0
+        type: integer
+    required:
+    - code
+    - name
+    - scope
+    type: object
+  internal_modules_learningdoc.DocTypeResponse:
+    properties:
+      code:
+        example: PROTA
+        type: string
+      created_at:
+        example: "2026-07-01T09:00:00+07:00"
+        type: string
+      description:
+        example: Program tahunan
+        type: string
+      id:
+        example: 9a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      is_required:
+        example: true
+        type: boolean
+      name:
+        example: Program Tahunan
+        type: string
+      scope:
+        description: 'Scope: subject = satu dokumen per guru × mapel × tingkat; class
+          = per guru × mapel × kelas.'
+        enum:
+        - subject
+        - class
+        example: subject
+        type: string
+      sort_order:
+        example: 10
+        type: integer
+      updated_at:
+        example: "2026-07-01T09:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_learningdoc.FileResponse:
+    properties:
+      media_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      mime_type:
+        example: application/pdf
+        type: string
+      original_name:
+        example: prota-mtk-x.pdf
+        type: string
+      size_bytes:
+        example: 204800
+        type: integer
+      uploaded_at:
+        example: "2026-08-01T09:00:00+07:00"
+        type: string
+      url:
+        example: http://localhost:9000/exam-media/...&X-Amz-Signature=...
+        type: string
+      url_expires_at:
+        example: "2026-08-01T09:05:00+07:00"
+        type: string
+    type: object
+  internal_modules_learningdoc.FileURLResponse:
+    properties:
+      expires_at:
+        example: "2026-08-01T09:05:00+07:00"
+        type: string
+      url:
+        example: http://localhost:9000/exam-media/...&X-Amz-Signature=...
+        type: string
+    type: object
+  internal_modules_learningdoc.HistoryResponse:
+    properties:
+      action:
+        enum:
+        - upload
+        - remove
+        - submit
+        - approve
+        - revision
+        - reopen
+        example: submit
+        type: string
+      actor:
+        $ref: '#/definitions/internal_modules_learningdoc.Ref'
+      created_at:
+        example: "2026-08-01T09:00:00+07:00"
+        type: string
+      from_status:
+        example: pending
+        type: string
+      note:
+        example: Mohon diperiksa
+        type: string
+      to_status:
+        example: submitted
+        type: string
+      version:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_learningdoc.MyObligationsResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_learningdoc.ObligationResponse'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_learningdoc.SemesterRef'
+      summary:
+        $ref: '#/definitions/internal_modules_learningdoc.Counts'
+      today:
+        example: "2026-08-10"
+        type: string
+    type: object
+  internal_modules_learningdoc.NoteRequest:
+    properties:
+      note:
+        example: Sudah diperbaiki sesuai catatan
+        maxLength: 2000
+        type: string
+    type: object
+  internal_modules_learningdoc.ObligationResponse:
+    properties:
+      class:
+        allOf:
+        - $ref: '#/definitions/internal_modules_learningdoc.Ref'
+        description: Class hanya untuk scope class.
+      classes:
+        description: 'Classes: kelas yang tercakup (scope subject).'
+        example:
+        - X-1
+        - X-2
+        items:
+          type: string
+        type: array
+      doc_type:
+        $ref: '#/definitions/internal_modules_learningdoc.DocTypeRef'
+      due_date:
+        example: "2026-08-15"
+        type: string
+      file_count:
+        example: 0
+        type: integer
+      grade_level:
+        description: 'GradeLevel: tingkat (scope subject) atau tingkat kelas (scope
+          class).'
+        example: 10
+        type: integer
+      overdue:
+        example: false
+        type: boolean
+      required:
+        example: true
+        type: boolean
+      review_note:
+        example: Lengkapi asesmen diagnostik
+        type: string
+      reviewed_at:
+        example: "2026-08-02T09:00:00+07:00"
+        type: string
+      status:
+        enum:
+        - pending
+        - submitted
+        - revision
+        - approved
+        example: pending
+        type: string
+      subject:
+        $ref: '#/definitions/internal_modules_learningdoc.SubjectRef'
+      submission_id:
+        example: 1c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      submitted_at:
+        example: "2026-08-01T09:00:00+07:00"
+        type: string
+      teacher:
+        $ref: '#/definitions/internal_modules_learningdoc.TeacherRef'
+      version:
+        example: 0
+        type: integer
+    type: object
+  internal_modules_learningdoc.PresetRequest:
+    properties:
+      preset:
+        enum:
+        - merdeka
+        - k13
+        example: merdeka
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - preset
+    type: object
+  internal_modules_learningdoc.PresetResponse:
+    properties:
+      created:
+        example:
+        - MODUL_AJAR
+        - ATP
+        items:
+          type: string
+        type: array
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_learningdoc.DocTypeResponse'
+        type: array
+      preset:
+        example: merdeka
+        type: string
+      skipped:
+        example:
+        - PROTA
+        items:
+          type: string
+        type: array
+    type: object
+  internal_modules_learningdoc.QueueResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_learningdoc.SubmissionResponse'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_learningdoc.SemesterRef'
+    type: object
+  internal_modules_learningdoc.Ref:
+    properties:
+      id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: X-1
+        type: string
+    type: object
+  internal_modules_learningdoc.RequirementInput:
+    properties:
+      doc_type_id:
+        example: 9a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      due_date:
+        description: DueDate YYYY-MM-DD; kosong/null = tanpa batas waktu.
+        example: "2026-08-15"
+        type: string
+      is_active:
+        example: true
+        type: boolean
+    required:
+    - doc_type_id
+    type: object
+  internal_modules_learningdoc.RequirementItem:
+    properties:
+      configured:
+        description: 'Configured: sudah ada pengaturan khusus semester ini.'
+        example: true
+        type: boolean
+      doc_type:
+        $ref: '#/definitions/internal_modules_learningdoc.DocTypeRef'
+      due_date:
+        example: "2026-08-15"
+        type: string
+      is_active:
+        description: 'IsActive: jenis diminta pada semester ini (jenis aktif dan tidak
+          dikecualikan).'
+        example: true
+        type: boolean
+      is_required:
+        example: true
+        type: boolean
+    type: object
+  internal_modules_learningdoc.RequirementListResponse:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_learningdoc.RequirementItem'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_learningdoc.SemesterRef'
+    type: object
+  internal_modules_learningdoc.RequirementsRequest:
+    properties:
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_learningdoc.RequirementInput'
+        maxItems: 100
+        minItems: 1
+        type: array
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - items
+    type: object
+  internal_modules_learningdoc.SemesterRef:
+    properties:
+      academic_year:
+        example: 2026/2027
+        type: string
+      id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      term:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_learningdoc.SubjectCompleteness:
+    properties:
+      approved:
+        example: 8
+        type: integer
+      completion_percent:
+        description: diterima / wajib
+        example: 40
+        type: number
+      overdue:
+        example: 3
+        type: integer
+      pending:
+        example: 6
+        type: integer
+      progress_percent:
+        description: (diajukan + diterima) / wajib
+        example: 60
+        type: number
+      required:
+        example: 20
+        type: integer
+      revision:
+        example: 2
+        type: integer
+      subject:
+        $ref: '#/definitions/internal_modules_learningdoc.SubjectRef'
+      submitted:
+        example: 4
+        type: integer
+    type: object
+  internal_modules_learningdoc.SubjectRef:
+    properties:
+      code:
+        example: MTK
+        type: string
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Matematika
+        type: string
+    type: object
+  internal_modules_learningdoc.SubmissionDetail:
+    properties:
+      class:
+        $ref: '#/definitions/internal_modules_learningdoc.Ref'
+      doc_type:
+        $ref: '#/definitions/internal_modules_learningdoc.DocTypeRef'
+      file_count:
+        example: 1
+        type: integer
+      files:
+        items:
+          $ref: '#/definitions/internal_modules_learningdoc.FileResponse'
+        type: array
+      grade_level:
+        example: 10
+        type: integer
+      history:
+        items:
+          $ref: '#/definitions/internal_modules_learningdoc.HistoryResponse'
+        type: array
+      id:
+        example: 1c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      review_note:
+        example: Lengkapi asesmen diagnostik
+        type: string
+      reviewed_at:
+        example: "2026-08-02T09:00:00+07:00"
+        type: string
+      reviewer:
+        $ref: '#/definitions/internal_modules_learningdoc.Ref'
+      semester_id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      status:
+        enum:
+        - pending
+        - submitted
+        - revision
+        - approved
+        example: submitted
+        type: string
+      subject:
+        $ref: '#/definitions/internal_modules_learningdoc.SubjectRef'
+      submitted_at:
+        example: "2026-08-01T09:00:00+07:00"
+        type: string
+      teacher:
+        $ref: '#/definitions/internal_modules_learningdoc.TeacherRef'
+      updated_at:
+        example: "2026-08-02T09:00:00+07:00"
+        type: string
+      version:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_learningdoc.SubmissionResponse:
+    properties:
+      class:
+        $ref: '#/definitions/internal_modules_learningdoc.Ref'
+      doc_type:
+        $ref: '#/definitions/internal_modules_learningdoc.DocTypeRef'
+      file_count:
+        example: 1
+        type: integer
+      grade_level:
+        example: 10
+        type: integer
+      id:
+        example: 1c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      review_note:
+        example: Lengkapi asesmen diagnostik
+        type: string
+      reviewed_at:
+        example: "2026-08-02T09:00:00+07:00"
+        type: string
+      reviewer:
+        $ref: '#/definitions/internal_modules_learningdoc.Ref'
+      semester_id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      status:
+        enum:
+        - pending
+        - submitted
+        - revision
+        - approved
+        example: submitted
+        type: string
+      subject:
+        $ref: '#/definitions/internal_modules_learningdoc.SubjectRef'
+      submitted_at:
+        example: "2026-08-01T09:00:00+07:00"
+        type: string
+      teacher:
+        $ref: '#/definitions/internal_modules_learningdoc.TeacherRef'
+      updated_at:
+        example: "2026-08-02T09:00:00+07:00"
+        type: string
+      version:
+        example: 1
+        type: integer
+    type: object
+  internal_modules_learningdoc.TeacherCompleteness:
+    properties:
+      approved:
+        example: 8
+        type: integer
+      completion_percent:
+        description: diterima / wajib
+        example: 40
+        type: number
+      overdue:
+        example: 3
+        type: integer
+      pending:
+        example: 6
+        type: integer
+      progress_percent:
+        description: (diajukan + diterima) / wajib
+        example: 60
+        type: number
+      required:
+        example: 20
+        type: integer
+      revision:
+        example: 2
+        type: integer
+      submitted:
+        example: 4
+        type: integer
+      teacher:
+        $ref: '#/definitions/internal_modules_learningdoc.TeacherRef'
+    type: object
+  internal_modules_learningdoc.TeacherRef:
+    properties:
+      id:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Bu Sari
+        type: string
+      username:
+        example: "198501012010012001"
+        type: string
     type: object
   internal_modules_leave.CreateRequest:
     properties:
@@ -5280,6 +5959,104 @@ definitions:
         example: 24
         type: number
     type: object
+  internal_modules_teachingassignment.RealizationItem:
+    properties:
+      assignment_id:
+        example: 7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      class:
+        $ref: '#/definitions/internal_modules_teachingassignment.ClassRef'
+      hours_per_week:
+        example: 4
+        type: integer
+      meetings:
+        example: 18
+        type: integer
+      percent:
+        example: 90
+        type: number
+      planned_hours:
+        description: PlannedHours = hours_per_week × effective_weeks.
+        example: 40
+        type: number
+      realized_hours:
+        description: 'RealizedHours: jumlah JP jurnal (jam akhir - jam awal + 1) sampai
+          until.'
+        example: 36
+        type: integer
+      role:
+        example: main
+        type: string
+      schedule_status:
+        enum:
+        - match
+        - unscheduled
+        - under
+        - over
+        example: match
+        type: string
+      scheduled_hours_per_week:
+        description: 'ScheduledHoursPerWeek: JP per minggu di jadwal mengajar untuk
+          guru-kelas-mapel ini.'
+        example: 4
+        type: integer
+      subject:
+        $ref: '#/definitions/internal_modules_teachingassignment.SubjectRef'
+      teacher:
+        $ref: '#/definitions/internal_modules_teachingassignment.TeacherRef'
+    type: object
+  internal_modules_teachingassignment.RealizationResponse:
+    properties:
+      days_per_week:
+        example: 5
+        type: integer
+      effective_days:
+        example: 80
+        type: integer
+      effective_weeks:
+        example: 16
+        type: number
+      items:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.RealizationItem'
+        type: array
+      schedule_mismatches:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.ScheduleMismatchItem'
+        type: array
+      semester:
+        $ref: '#/definitions/internal_modules_teachingassignment.SemesterRef'
+      summary:
+        $ref: '#/definitions/internal_modules_teachingassignment.RealizationSummary'
+      unassigned_journals:
+        items:
+          $ref: '#/definitions/internal_modules_teachingassignment.UnassignedJournalItem'
+        type: array
+      until:
+        example: "2026-10-31"
+        type: string
+    type: object
+  internal_modules_teachingassignment.RealizationSummary:
+    properties:
+      assignments:
+        example: 12
+        type: integer
+      percent:
+        example: 89.6
+        type: number
+      planned_hours:
+        example: 480
+        type: number
+      realized_hours:
+        example: 430
+        type: integer
+      schedule_mismatches:
+        example: 2
+        type: integer
+      unassigned_journals:
+        example: 1
+        type: integer
+    type: object
   internal_modules_teachingassignment.Ref:
     properties:
       id:
@@ -5288,6 +6065,29 @@ definitions:
       name:
         example: X-1
         type: string
+    type: object
+  internal_modules_teachingassignment.ScheduleMismatchItem:
+    properties:
+      assigned_hours_per_week:
+        example: 4
+        type: integer
+      class:
+        $ref: '#/definitions/internal_modules_teachingassignment.ClassRef'
+      scheduled_hours_per_week:
+        example: 2
+        type: integer
+      status:
+        enum:
+        - unscheduled
+        - under
+        - over
+        - unassigned
+        example: under
+        type: string
+      subject:
+        $ref: '#/definitions/internal_modules_teachingassignment.SubjectRef'
+      teacher:
+        $ref: '#/definitions/internal_modules_teachingassignment.TeacherRef'
     type: object
   internal_modules_teachingassignment.SemesterRef:
     properties:
@@ -5381,6 +6181,21 @@ definitions:
       min_weekly_hours:
         example: 24
         type: integer
+    type: object
+  internal_modules_teachingassignment.UnassignedJournalItem:
+    properties:
+      class:
+        $ref: '#/definitions/internal_modules_teachingassignment.ClassRef'
+      meetings:
+        example: 3
+        type: integer
+      realized_hours:
+        example: 6
+        type: integer
+      subject:
+        $ref: '#/definitions/internal_modules_teachingassignment.SubjectRef'
+      teacher:
+        $ref: '#/definitions/internal_modules_teachingassignment.TeacherRef'
     type: object
   internal_modules_teachingassignment.UpdateAllocationRequest:
     properties:
@@ -11651,7 +12466,9 @@ paths:
         Tanggal tidak setelah hari ini, paling lama edit_window_days ke belakang,
         di dalam semester kerja, dan hari sekolah. Kode error: JOURNAL_DATE_FUTURE,
         JOURNAL_DATE_TOO_OLD, JOURNAL_DATE_OUTSIDE_SEMESTER, NOT_SCHOOL_DAY, JOURNAL_PERIOD_INVALID,
-        CLASS_NOT_IN_SEMESTER (422); JOURNAL_PERIOD_OVERLAP (409). Izin: my_journals.create.'
+        CLASS_NOT_IN_SEMESTER (422); JOURNAL_PERIOD_OVERLAP (409). Bila Administrasi
+        aktif dan kelas-mapel di luar tugas mengajar guru, jurnal tetap disimpan dengan
+        outside_assignment=true dan warning. Izin: my_journals.create.'
       parameters:
       - description: 'Semester kerja (bawaan: semester aktif)'
         in: query
@@ -12169,6 +12986,1038 @@ paths:
       summary: Ringkasan jurnal saya
       tags:
       - Jurnal Mengajar
+  /journals/options:
+    get:
+      description: 'Bila produk Administrasi aktif dan guru punya tugas mengajar pada
+        semester kerja: source=assignments dengan kelas-mapel dari pembagian tugas.
+        Selain itu source=free (pakai daftar kelas dan mapel biasa). Jurnal di luar
+        tugas mengajar tetap boleh, hanya diberi outside_assignment dan warning. Izin:
+        my_journals.view.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_journal.OptionsResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: SEMESTER_NOT_FOUND
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: NO_ACTIVE_SEMESTER
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pilihan kelas & mapel jurnal
+      tags:
+      - Jurnal Mengajar
+  /learning-doc-requirements:
+    get:
+      description: 'Setiap jenis perangkat dengan batas waktu dan status diminta pada
+        semester kerja. Tanpa pengaturan khusus (configured=false) jenis aktif diminta
+        tanpa batas waktu. Izin: learning_doc_types.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.RequirementListResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pengaturan perangkat per semester
+      tags:
+      - Perangkat Pembelajaran
+    put:
+      consumes:
+      - application/json
+      description: 'Upsert batas waktu (due_date, null = tanpa batas) dan is_active
+        (false = tidak diminta semester ini) per jenis untuk semester kerja. Izin:
+        learning_doc_types.update.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Pengaturan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_learningdoc.RequirementsRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.RequirementListResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Simpan pengaturan perangkat per semester
+      tags:
+      - Perangkat Pembelajaran
+  /learning-doc-types:
+    get:
+      description: 'Semua jenis perangkat sekolah (aktif dan nonaktif), urut sort_order.
+        Izin: learning_doc_types.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_learningdoc.DocTypeResponse'
+                  type: array
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Jenis perangkat pembelajaran
+      tags:
+      - Perangkat Pembelajaran
+    post:
+      consumes:
+      - application/json
+      description: 'Kode unik per sekolah (huruf besar, angka, _ dan -). scope subject
+        = satu dokumen per guru × mapel × tingkat; class = per guru × mapel × kelas.
+        Duplikat kode 409. Izin: learning_doc_types.create.'
+      parameters:
+      - description: Jenis perangkat
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_learningdoc.DocTypeRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.DocTypeResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Tambah jenis perangkat
+      tags:
+      - Perangkat Pembelajaran
+  /learning-doc-types/{id}:
+    delete:
+      description: 'Jenis yang sudah memiliki pengumpulan tidak dapat dihapus (409
+        IN_USE); nonaktifkan saja. Izin: learning_doc_types.delete.'
+      parameters:
+      - description: ID jenis perangkat
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus jenis perangkat
+      tags:
+      - Perangkat Pembelajaran
+    put:
+      consumes:
+      - application/json
+      description: 'Mengganti semua field. scope tidak dapat diubah bila sudah ada
+        pengumpulan (409 IN_USE). Izin: learning_doc_types.update.'
+      parameters:
+      - description: ID jenis perangkat
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Jenis perangkat
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_learningdoc.DocTypeRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.DocTypeResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah jenis perangkat
+      tags:
+      - Perangkat Pembelajaran
+  /learning-doc-types/presets:
+    post:
+      consumes:
+      - application/json
+      description: 'merdeka: Modul Ajar, ATP, Prota, Promes, KKTP/Asesmen. k13: RPP,
+        Silabus, Prota, Promes, KKM. Idempoten: kode yang sudah ada dilewati (skipped).
+        Izin: learning_doc_types.create.'
+      parameters:
+      - description: Preset
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_learningdoc.PresetRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.PresetResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Muat preset jenis perangkat
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/completeness:
+    get:
+      description: 'Kewajiban wajib semester kerja: jumlah per status, lewat batas
+        (batas waktu lewat dan belum diajukan/diterima), completion_percent (diterima/wajib)
+        dan progress_percent ((diajukan+diterima)/wajib) untuk sekolah, per guru,
+        per mapel, dan per jenis. Izin: learning_doc_recap.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.CompletenessResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Rekap kelengkapan perangkat
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/completeness/export:
+    get:
+      description: 'Sheet Ringkasan, Per Guru, Per Mapel, Per Jenis, dan Rincian (setiap
+        kewajiban dengan status, batas waktu, versi, dan catatan peninjau) untuk supervisi/akreditasi.
+        Izin: learning_doc_recap.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+      responses:
+        "200":
+          description: OK
+          schema:
+            type: file
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ekspor rekap kelengkapan (Excel)
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/me:
+    get:
+      description: 'Kewajiban perangkat guru yang login pada semester kerja, diturunkan
+        dari tugas mengajarnya (jenis scope subject: per mapel × tingkat; class: per
+        mapel × kelas), beserta status (pending bila belum ada unggahan), batas waktu,
+        dan lewat batas. Izin: my_learning_docs.view.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.MyObligationsResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Perangkat saya
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/me/files:
+    post:
+      consumes:
+      - multipart/form-data
+      description: 'Menambahkan satu berkas (pdf, docx, xlsx, pptx, jpg, png, webp;
+        ukuran maksimal LEARNING_DOC_MAX_FILE_MB) ke kewajiban sendiri. Isi grade_level
+        untuk jenis scope subject atau class_id untuk scope class. Hanya saat pending
+        atau revisi (409 LEARNING_DOC_LOCKED); bukan kewajiban 422 LEARNING_DOC_NOT_REQUIRED;
+        jenis berkas 415; terlalu besar 413. Izin: my_learning_docs.create.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Jenis perangkat
+        in: formData
+        name: doc_type_id
+        required: true
+        type: string
+      - description: Mapel
+        in: formData
+        name: subject_id
+        required: true
+        type: string
+      - description: Tingkat (scope subject)
+        in: formData
+        name: grade_level
+        type: integer
+      - description: Kelas (scope class)
+        in: formData
+        name: class_id
+        type: string
+      - description: Berkas
+        in: formData
+        name: file
+        required: true
+        type: file
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.SubmissionDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "413":
+          description: Request Entity Too Large
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "415":
+          description: Unsupported Media Type
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Unggah berkas perangkat
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/me/submissions/{id}:
+    get:
+      description: 'Pengumpulan milik sendiri beserta berkas (URL unduhan bertanda
+        tangan) dan riwayat. Milik guru lain 404. Izin: my_learning_docs.view.'
+      parameters:
+      - description: ID pengumpulan
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.SubmissionDetail'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail perangkat saya
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/me/submissions/{id}/files/{media_id}:
+    delete:
+      description: 'Menghapus satu berkas dari pengumpulan sendiri (pending atau revisi).
+        Izin: my_learning_docs.delete.'
+      parameters:
+      - description: ID pengumpulan
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: ID berkas
+        in: path
+        name: media_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.SubmissionDetail'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus berkas perangkat
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/me/submissions/{id}/submit:
+    post:
+      consumes:
+      - application/json
+      description: 'Mengajukan pengumpulan sendiri untuk diverifikasi (pending/revisi
+        → submitted, versi +1). Minimal satu berkas (422 LEARNING_DOC_EMPTY). Izin:
+        my_learning_docs.update.'
+      parameters:
+      - description: ID pengumpulan
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Catatan untuk peninjau
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_learningdoc.NoteRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.SubmissionDetail'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ajukan perangkat
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/submissions:
+    get:
+      description: 'Pengumpulan semester kerja. Tanpa status: submitted, revision,
+        approved; status dapat berisi beberapa nilai dipisah koma (pending = sudah
+        unggah, belum diajukan). Izin: learning_doc_review.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: pending, submitted, revision, approved (koma)
+        in: query
+        name: status
+        type: string
+      - description: Guru
+        in: query
+        name: teacher_id
+        type: string
+      - description: Mapel
+        in: query
+        name: subject_id
+        type: string
+      - description: Jenis perangkat
+        in: query
+        name: doc_type_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.QueueResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Antrean verifikasi perangkat
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/submissions/{id}:
+    get:
+      description: 'Pengumpulan beserta berkas (URL unduhan bertanda tangan) dan riwayat.
+        Izin: learning_doc_review.view.'
+      parameters:
+      - description: ID pengumpulan
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.SubmissionDetail'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail pengumpulan (peninjau)
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/submissions/{id}/approve:
+    post:
+      consumes:
+      - application/json
+      description: 'submitted → approved (catatan opsional). Status lain 409 LEARNING_DOC_STATUS_INVALID.
+        Izin: learning_doc_review.update.'
+      parameters:
+      - description: ID pengumpulan
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Catatan
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_learningdoc.NoteRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.SubmissionDetail'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Terima perangkat
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/submissions/{id}/files/{media_id}/url:
+    get:
+      description: 'URL bertanda tangan berumur pendek (attachment). Pemilik pengumpulan,
+        atau pemegang learning_doc_review.view / learning_doc_recap.view di sekolah
+        yang sama; selain itu 404. Izin: my_learning_docs.view atau learning_doc_review.view.'
+      parameters:
+      - description: ID pengumpulan
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: ID berkas
+        in: path
+        name: media_id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.FileURLResponse'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: URL unduhan berkas perangkat
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/submissions/{id}/reopen:
+    post:
+      consumes:
+      - application/json
+      description: 'approved → revision; catatan wajib. Setelah dibuka ulang guru
+        dapat mengganti berkas. Izin: learning_doc_review.update.'
+      parameters:
+      - description: ID pengumpulan
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Alasan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_learningdoc.NoteRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.SubmissionDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Buka ulang perangkat yang diterima
+      tags:
+      - Perangkat Pembelajaran
+  /learning-docs/submissions/{id}/revision:
+    post:
+      consumes:
+      - application/json
+      description: 'submitted → revision; catatan wajib. Guru dapat mengganti berkas
+        lalu mengajukan ulang. Izin: learning_doc_review.update.'
+      parameters:
+      - description: ID pengumpulan
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Catatan revisi
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_learningdoc.NoteRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_learningdoc.SubmissionDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Termasuk PRODUCT_INACTIVE
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Minta revisi perangkat
+      tags:
+      - Perangkat Pembelajaran
   /leaves:
     get:
       description: 'Status pending diurutkan dari yang paling lama diajukan. Izin:
@@ -17439,6 +19288,109 @@ paths:
       security:
       - BearerAuth: []
       summary: Tugas mengajar saya
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/me/realization:
+    get:
+      description: 'Seperti realisasi vs rencana JP, untuk tugas mengajar guru yang
+        login. Izin: my_teaching_load.view.'
+      parameters:
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Sampai tanggal YYYY-MM-DD (bawaan hari ini, maks akhir semester)
+        in: query
+        name: until
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.RealizationResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Realisasi JP saya
+      tags:
+      - Pembagian Tugas Mengajar
+  /teaching-assignments/realization:
+    get:
+      description: 'Per tugas mengajar semester kerja: rencana = JP/minggu × minggu
+        efektif (hari sekolah dari awal semester sampai until dibagi hari kerja per
+        minggu), terlaksana = jumlah JP jurnal (jam akhir - jam awal + 1). Juga ketidakcocokan
+        jadwal mengajar (JP terjadwal per minggu vs JP ditugaskan, termasuk jadwal
+        tanpa tugas) dan jurnal di luar tugas mengajar. Izin: teaching_assignments.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: 'Semester kerja (bawaan: semester aktif)'
+        in: query
+        name: semester_id
+        type: string
+      - description: Alternatif semester_id
+        in: header
+        name: X-Semester-ID
+        type: string
+      - description: Satu guru
+        in: query
+        name: teacher_id
+        type: string
+      - description: Sampai tanggal YYYY-MM-DD (bawaan hari ini, maks akhir semester)
+        in: query
+        name: until
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_teachingassignment.RealizationResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Realisasi vs rencana JP
       tags:
       - Pembagian Tugas Mengajar
   /teaching-assignments/validation:

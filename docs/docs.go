@@ -8997,7 +8997,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Jurnal milik guru yang login (teacher_id tidak diterima dari body). Tanggal tidak setelah hari ini, paling lama edit_window_days ke belakang, di dalam semester kerja, dan hari sekolah. Kode error: JOURNAL_DATE_FUTURE, JOURNAL_DATE_TOO_OLD, JOURNAL_DATE_OUTSIDE_SEMESTER, NOT_SCHOOL_DAY, JOURNAL_PERIOD_INVALID, CLASS_NOT_IN_SEMESTER (422); JOURNAL_PERIOD_OVERLAP (409). Izin: my_journals.create.",
+                "description": "Jurnal milik guru yang login (teacher_id tidak diterima dari body). Tanggal tidak setelah hari ini, paling lama edit_window_days ke belakang, di dalam semester kerja, dan hari sekolah. Kode error: JOURNAL_DATE_FUTURE, JOURNAL_DATE_TOO_OLD, JOURNAL_DATE_OUTSIDE_SEMESTER, NOT_SCHOOL_DAY, JOURNAL_PERIOD_INVALID, CLASS_NOT_IN_SEMESTER (422); JOURNAL_PERIOD_OVERLAP (409). Bila Administrasi aktif dan kelas-mapel di luar tugas mengajar guru, jurnal tetap disimpan dengan outside_assignment=true dan warning. Izin: my_journals.create.",
                 "consumes": [
                     "application/json"
                 ],
@@ -9504,6 +9504,81 @@ const docTemplate = `{
                 }
             }
         },
+        "/journals/options": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Bila produk Administrasi aktif dan guru punya tugas mengajar pada semester kerja: source=assignments dengan kelas-mapel dari pembagian tugas. Selain itu source=free (pakai daftar kelas dan mapel biasa). Jurnal di luar tugas mengajar tetap boleh, hanya diberi outside_assignment dan warning. Izin: my_journals.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Jurnal Mengajar"
+                ],
+                "summary": "Pilihan kelas \u0026 mapel jurnal",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_journal.OptionsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "SEMESTER_NOT_FOUND",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "NO_ACTIVE_SEMESTER",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/journals/{id}": {
             "get": {
                 "security": [
@@ -9791,6 +9866,1561 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-doc-requirements": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Setiap jenis perangkat dengan batas waktu dan status diminta pada semester kerja. Tanpa pengaturan khusus (configured=false) jenis aktif diminta tanpa batas waktu. Izin: learning_doc_types.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Pengaturan perangkat per semester",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.RequirementListResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Upsert batas waktu (due_date, null = tanpa batas) dan is_active (false = tidak diminta semester ini) per jenis untuk semester kerja. Izin: learning_doc_types.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Simpan pengaturan perangkat per semester",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "description": "Pengaturan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_learningdoc.RequirementsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.RequirementListResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-doc-types": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Semua jenis perangkat sekolah (aktif dan nonaktif), urut sort_order. Izin: learning_doc_types.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Jenis perangkat pembelajaran",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_learningdoc.DocTypeResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Kode unik per sekolah (huruf besar, angka, _ dan -). scope subject = satu dokumen per guru × mapel × tingkat; class = per guru × mapel × kelas. Duplikat kode 409. Izin: learning_doc_types.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Tambah jenis perangkat",
+                "parameters": [
+                    {
+                        "description": "Jenis perangkat",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_learningdoc.DocTypeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.DocTypeResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-doc-types/presets": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "merdeka: Modul Ajar, ATP, Prota, Promes, KKTP/Asesmen. k13: RPP, Silabus, Prota, Promes, KKM. Idempoten: kode yang sudah ada dilewati (skipped). Izin: learning_doc_types.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Muat preset jenis perangkat",
+                "parameters": [
+                    {
+                        "description": "Preset",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_learningdoc.PresetRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.PresetResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-doc-types/{id}": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengganti semua field. scope tidak dapat diubah bila sudah ada pengumpulan (409 IN_USE). Izin: learning_doc_types.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Ubah jenis perangkat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID jenis perangkat",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Jenis perangkat",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_learningdoc.DocTypeRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.DocTypeResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jenis yang sudah memiliki pengumpulan tidak dapat dihapus (409 IN_USE); nonaktifkan saja. Izin: learning_doc_types.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Hapus jenis perangkat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID jenis perangkat",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/completeness": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Kewajiban wajib semester kerja: jumlah per status, lewat batas (batas waktu lewat dan belum diajukan/diterima), completion_percent (diterima/wajib) dan progress_percent ((diajukan+diterima)/wajib) untuk sekolah, per guru, per mapel, dan per jenis. Izin: learning_doc_recap.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Rekap kelengkapan perangkat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.CompletenessResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/completeness/export": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Sheet Ringkasan, Per Guru, Per Mapel, Per Jenis, dan Rincian (setiap kewajiban dengan status, batas waktu, versi, dan catatan peninjau) untuk supervisi/akreditasi. Izin: learning_doc_recap.view.",
+                "produces": [
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Ekspor rekap kelengkapan (Excel)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "type": "file"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/me": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Kewajiban perangkat guru yang login pada semester kerja, diturunkan dari tugas mengajarnya (jenis scope subject: per mapel × tingkat; class: per mapel × kelas), beserta status (pending bila belum ada unggahan), batas waktu, dan lewat batas. Izin: my_learning_docs.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Perangkat saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.MyObligationsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/me/files": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menambahkan satu berkas (pdf, docx, xlsx, pptx, jpg, png, webp; ukuran maksimal LEARNING_DOC_MAX_FILE_MB) ke kewajiban sendiri. Isi grade_level untuk jenis scope subject atau class_id untuk scope class. Hanya saat pending atau revisi (409 LEARNING_DOC_LOCKED); bukan kewajiban 422 LEARNING_DOC_NOT_REQUIRED; jenis berkas 415; terlalu besar 413. Izin: my_learning_docs.create.",
+                "consumes": [
+                    "multipart/form-data"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Unggah berkas perangkat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Jenis perangkat",
+                        "name": "doc_type_id",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Mapel",
+                        "name": "subject_id",
+                        "in": "formData",
+                        "required": true
+                    },
+                    {
+                        "type": "integer",
+                        "description": "Tingkat (scope subject)",
+                        "name": "grade_level",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Kelas (scope class)",
+                        "name": "class_id",
+                        "in": "formData"
+                    },
+                    {
+                        "type": "file",
+                        "description": "Berkas",
+                        "name": "file",
+                        "in": "formData",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.SubmissionDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "413": {
+                        "description": "Request Entity Too Large",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "415": {
+                        "description": "Unsupported Media Type",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/me/submissions/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Pengumpulan milik sendiri beserta berkas (URL unduhan bertanda tangan) dan riwayat. Milik guru lain 404. Izin: my_learning_docs.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Detail perangkat saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID pengumpulan",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.SubmissionDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/me/submissions/{id}/files/{media_id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Menghapus satu berkas dari pengumpulan sendiri (pending atau revisi). Izin: my_learning_docs.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Hapus berkas perangkat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID pengumpulan",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "ID berkas",
+                        "name": "media_id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.SubmissionDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/me/submissions/{id}/submit": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengajukan pengumpulan sendiri untuk diverifikasi (pending/revisi → submitted, versi +1). Minimal satu berkas (422 LEARNING_DOC_EMPTY). Izin: my_learning_docs.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Ajukan perangkat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID pengumpulan",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Catatan untuk peninjau",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_learningdoc.NoteRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.SubmissionDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/submissions": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Pengumpulan semester kerja. Tanpa status: submitted, revision, approved; status dapat berisi beberapa nilai dipisah koma (pending = sudah unggah, belum diajukan). Izin: learning_doc_review.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Antrean verifikasi perangkat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "pending, submitted, revision, approved (koma)",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Guru",
+                        "name": "teacher_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Mapel",
+                        "name": "subject_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Jenis perangkat",
+                        "name": "doc_type_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.QueueResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/submissions/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Pengumpulan beserta berkas (URL unduhan bertanda tangan) dan riwayat. Izin: learning_doc_review.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Detail pengumpulan (peninjau)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID pengumpulan",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.SubmissionDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/submissions/{id}/approve": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "submitted → approved (catatan opsional). Status lain 409 LEARNING_DOC_STATUS_INVALID. Izin: learning_doc_review.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Terima perangkat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID pengumpulan",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Catatan",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_learningdoc.NoteRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.SubmissionDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/submissions/{id}/files/{media_id}/url": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "URL bertanda tangan berumur pendek (attachment). Pemilik pengumpulan, atau pemegang learning_doc_review.view / learning_doc_recap.view di sekolah yang sama; selain itu 404. Izin: my_learning_docs.view atau learning_doc_review.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "URL unduhan berkas perangkat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID pengumpulan",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "ID berkas",
+                        "name": "media_id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.FileURLResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/submissions/{id}/reopen": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "approved → revision; catatan wajib. Setelah dibuka ulang guru dapat mengganti berkas. Izin: learning_doc_review.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Buka ulang perangkat yang diterima",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID pengumpulan",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Alasan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_learningdoc.NoteRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.SubmissionDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/learning-docs/submissions/{id}/revision": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "submitted → revision; catatan wajib. Guru dapat mengganti berkas lalu mengajukan ulang. Izin: learning_doc_review.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Perangkat Pembelajaran"
+                ],
+                "summary": "Minta revisi perangkat",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID pengumpulan",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Catatan revisi",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_learningdoc.NoteRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_learningdoc.SubmissionDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -17952,6 +19582,168 @@ const docTemplate = `{
                 }
             }
         },
+        "/teaching-assignments/me/realization": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Seperti realisasi vs rencana JP, untuk tugas mengajar guru yang login. Izin: my_teaching_load.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Realisasi JP saya",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sampai tanggal YYYY-MM-DD (bawaan hari ini, maks akhir semester)",
+                        "name": "until",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.RealizationResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teaching-assignments/realization": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Per tugas mengajar semester kerja: rencana = JP/minggu × minggu efektif (hari sekolah dari awal semester sampai until dibagi hari kerja per minggu), terlaksana = jumlah JP jurnal (jam akhir - jam awal + 1). Juga ketidakcocokan jadwal mengajar (JP terjadwal per minggu vs JP ditugaskan, termasuk jadwal tanpa tugas) dan jurnal di luar tugas mengajar. Izin: teaching_assignments.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Pembagian Tugas Mengajar"
+                ],
+                "summary": "Realisasi vs rencana JP",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Semester kerja (bawaan: semester aktif)",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Alternatif semester_id",
+                        "name": "X-Semester-ID",
+                        "in": "header"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Satu guru",
+                        "name": "teacher_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sampai tanggal YYYY-MM-DD (bawaan hari ini, maks akhir semester)",
+                        "name": "until",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_teachingassignment.RealizationResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/teaching-assignments/validation": {
             "get": {
                 "security": [
@@ -22460,6 +24252,11 @@ const docTemplate = `{
                     "type": "string",
                     "example": "Praktikum dilanjutkan"
                 },
+                "outside_assignment": {
+                    "description": "OutsideAssignment: kelas-mapel tidak ada di pembagian tugas mengajar guru pada semester itu.\nHanya diperiksa bila produk Administrasi aktif dan guru punya tugas mengajar; tidak memblokir.",
+                    "type": "boolean",
+                    "example": false
+                },
                 "period_from": {
                     "type": "integer",
                     "example": 1
@@ -22485,6 +24282,10 @@ const docTemplate = `{
                 "updated_at": {
                     "type": "string",
                     "example": "2026-10-19T09:00:00+07:00"
+                },
+                "warning": {
+                    "type": "string",
+                    "example": "Kelas dan mapel ini tidak ada di pembagian tugas mengajar Anda pada semester ini"
                 }
             }
         },
@@ -22516,6 +24317,51 @@ const docTemplate = `{
                 "periods": {
                     "type": "integer",
                     "example": 24
+                }
+            }
+        },
+        "internal_modules_journal.OptionItem": {
+            "type": "object",
+            "properties": {
+                "class": {
+                    "$ref": "#/definitions/internal_modules_journal.Ref"
+                },
+                "hours_per_week": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "role": {
+                    "type": "string",
+                    "enum": [
+                        "main",
+                        "team"
+                    ],
+                    "example": "main"
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_journal.Ref"
+                }
+            }
+        },
+        "internal_modules_journal.OptionsResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_journal.OptionItem"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_journal.SemesterRef"
+                },
+                "source": {
+                    "type": "string",
+                    "enum": [
+                        "assignments",
+                        "free"
+                    ],
+                    "example": "assignments"
                 }
             }
         },
@@ -22717,6 +24563,889 @@ const docTemplate = `{
                 },
                 "semester": {
                     "$ref": "#/definitions/internal_modules_journal.SemesterRef"
+                }
+            }
+        },
+        "internal_modules_learningdoc.CompletenessResponse": {
+            "type": "object",
+            "properties": {
+                "by_doc_type": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_learningdoc.DocTypeCompleteness"
+                    }
+                },
+                "by_subject": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_learningdoc.SubjectCompleteness"
+                    }
+                },
+                "by_teacher": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_learningdoc.TeacherCompleteness"
+                    }
+                },
+                "school": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.Counts"
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.SemesterRef"
+                },
+                "today": {
+                    "type": "string",
+                    "example": "2026-08-10"
+                }
+            }
+        },
+        "internal_modules_learningdoc.Counts": {
+            "type": "object",
+            "properties": {
+                "approved": {
+                    "type": "integer",
+                    "example": 8
+                },
+                "completion_percent": {
+                    "description": "diterima / wajib",
+                    "type": "number",
+                    "example": 40
+                },
+                "overdue": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "pending": {
+                    "type": "integer",
+                    "example": 6
+                },
+                "progress_percent": {
+                    "description": "(diajukan + diterima) / wajib",
+                    "type": "number",
+                    "example": 60
+                },
+                "required": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "revision": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "submitted": {
+                    "type": "integer",
+                    "example": 4
+                }
+            }
+        },
+        "internal_modules_learningdoc.DocTypeCompleteness": {
+            "type": "object",
+            "properties": {
+                "approved": {
+                    "type": "integer",
+                    "example": 8
+                },
+                "completion_percent": {
+                    "description": "diterima / wajib",
+                    "type": "number",
+                    "example": 40
+                },
+                "doc_type": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.DocTypeRef"
+                },
+                "due_date": {
+                    "type": "string",
+                    "example": "2026-08-15"
+                },
+                "overdue": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "pending": {
+                    "type": "integer",
+                    "example": 6
+                },
+                "progress_percent": {
+                    "description": "(diajukan + diterima) / wajib",
+                    "type": "number",
+                    "example": 60
+                },
+                "required": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "revision": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "submitted": {
+                    "type": "integer",
+                    "example": 4
+                }
+            }
+        },
+        "internal_modules_learningdoc.DocTypeRef": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "example": "PROTA"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "9a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Program Tahunan"
+                },
+                "scope": {
+                    "type": "string",
+                    "example": "subject"
+                }
+            }
+        },
+        "internal_modules_learningdoc.DocTypeRequest": {
+            "type": "object",
+            "required": [
+                "code",
+                "name",
+                "scope"
+            ],
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "maxLength": 30,
+                    "example": "PROTA"
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 1000,
+                    "example": "Program tahunan"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "is_required": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "minLength": 2,
+                    "example": "Program Tahunan"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "scope": {
+                    "type": "string",
+                    "enum": [
+                        "subject",
+                        "class"
+                    ],
+                    "example": "subject"
+                },
+                "sort_order": {
+                    "type": "integer",
+                    "maximum": 1000,
+                    "minimum": 0,
+                    "example": 10
+                }
+            }
+        },
+        "internal_modules_learningdoc.DocTypeResponse": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "example": "PROTA"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-07-01T09:00:00+07:00"
+                },
+                "description": {
+                    "type": "string",
+                    "example": "Program tahunan"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "9a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "is_required": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Program Tahunan"
+                },
+                "scope": {
+                    "description": "Scope: subject = satu dokumen per guru × mapel × tingkat; class = per guru × mapel × kelas.",
+                    "type": "string",
+                    "enum": [
+                        "subject",
+                        "class"
+                    ],
+                    "example": "subject"
+                },
+                "sort_order": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-07-01T09:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_learningdoc.FileResponse": {
+            "type": "object",
+            "properties": {
+                "media_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "mime_type": {
+                    "type": "string",
+                    "example": "application/pdf"
+                },
+                "original_name": {
+                    "type": "string",
+                    "example": "prota-mtk-x.pdf"
+                },
+                "size_bytes": {
+                    "type": "integer",
+                    "example": 204800
+                },
+                "uploaded_at": {
+                    "type": "string",
+                    "example": "2026-08-01T09:00:00+07:00"
+                },
+                "url": {
+                    "type": "string",
+                    "example": "http://localhost:9000/exam-media/...\u0026X-Amz-Signature=..."
+                },
+                "url_expires_at": {
+                    "type": "string",
+                    "example": "2026-08-01T09:05:00+07:00"
+                }
+            }
+        },
+        "internal_modules_learningdoc.FileURLResponse": {
+            "type": "object",
+            "properties": {
+                "expires_at": {
+                    "type": "string",
+                    "example": "2026-08-01T09:05:00+07:00"
+                },
+                "url": {
+                    "type": "string",
+                    "example": "http://localhost:9000/exam-media/...\u0026X-Amz-Signature=..."
+                }
+            }
+        },
+        "internal_modules_learningdoc.HistoryResponse": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "enum": [
+                        "upload",
+                        "remove",
+                        "submit",
+                        "approve",
+                        "revision",
+                        "reopen"
+                    ],
+                    "example": "submit"
+                },
+                "actor": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.Ref"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-08-01T09:00:00+07:00"
+                },
+                "from_status": {
+                    "type": "string",
+                    "example": "pending"
+                },
+                "note": {
+                    "type": "string",
+                    "example": "Mohon diperiksa"
+                },
+                "to_status": {
+                    "type": "string",
+                    "example": "submitted"
+                },
+                "version": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_learningdoc.MyObligationsResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_learningdoc.ObligationResponse"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.SemesterRef"
+                },
+                "summary": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.Counts"
+                },
+                "today": {
+                    "type": "string",
+                    "example": "2026-08-10"
+                }
+            }
+        },
+        "internal_modules_learningdoc.NoteRequest": {
+            "type": "object",
+            "properties": {
+                "note": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "example": "Sudah diperbaiki sesuai catatan"
+                }
+            }
+        },
+        "internal_modules_learningdoc.ObligationResponse": {
+            "type": "object",
+            "properties": {
+                "class": {
+                    "description": "Class hanya untuk scope class.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_modules_learningdoc.Ref"
+                        }
+                    ]
+                },
+                "classes": {
+                    "description": "Classes: kelas yang tercakup (scope subject).",
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "X-1",
+                        "X-2"
+                    ]
+                },
+                "doc_type": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.DocTypeRef"
+                },
+                "due_date": {
+                    "type": "string",
+                    "example": "2026-08-15"
+                },
+                "file_count": {
+                    "type": "integer",
+                    "example": 0
+                },
+                "grade_level": {
+                    "description": "GradeLevel: tingkat (scope subject) atau tingkat kelas (scope class).",
+                    "type": "integer",
+                    "example": 10
+                },
+                "overdue": {
+                    "type": "boolean",
+                    "example": false
+                },
+                "required": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "review_note": {
+                    "type": "string",
+                    "example": "Lengkapi asesmen diagnostik"
+                },
+                "reviewed_at": {
+                    "type": "string",
+                    "example": "2026-08-02T09:00:00+07:00"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "pending",
+                        "submitted",
+                        "revision",
+                        "approved"
+                    ],
+                    "example": "pending"
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.SubjectRef"
+                },
+                "submission_id": {
+                    "type": "string",
+                    "example": "1c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "submitted_at": {
+                    "type": "string",
+                    "example": "2026-08-01T09:00:00+07:00"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.TeacherRef"
+                },
+                "version": {
+                    "type": "integer",
+                    "example": 0
+                }
+            }
+        },
+        "internal_modules_learningdoc.PresetRequest": {
+            "type": "object",
+            "required": [
+                "preset"
+            ],
+            "properties": {
+                "preset": {
+                    "type": "string",
+                    "enum": [
+                        "merdeka",
+                        "k13"
+                    ],
+                    "example": "merdeka"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_learningdoc.PresetResponse": {
+            "type": "object",
+            "properties": {
+                "created": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "MODUL_AJAR",
+                        "ATP"
+                    ]
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_learningdoc.DocTypeResponse"
+                    }
+                },
+                "preset": {
+                    "type": "string",
+                    "example": "merdeka"
+                },
+                "skipped": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "PROTA"
+                    ]
+                }
+            }
+        },
+        "internal_modules_learningdoc.QueueResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_learningdoc.SubmissionResponse"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.SemesterRef"
+                }
+            }
+        },
+        "internal_modules_learningdoc.Ref": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "X-1"
+                }
+            }
+        },
+        "internal_modules_learningdoc.RequirementInput": {
+            "type": "object",
+            "required": [
+                "doc_type_id"
+            ],
+            "properties": {
+                "doc_type_id": {
+                    "type": "string",
+                    "example": "9a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "due_date": {
+                    "description": "DueDate YYYY-MM-DD; kosong/null = tanpa batas waktu.",
+                    "type": "string",
+                    "example": "2026-08-15"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "internal_modules_learningdoc.RequirementItem": {
+            "type": "object",
+            "properties": {
+                "configured": {
+                    "description": "Configured: sudah ada pengaturan khusus semester ini.",
+                    "type": "boolean",
+                    "example": true
+                },
+                "doc_type": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.DocTypeRef"
+                },
+                "due_date": {
+                    "type": "string",
+                    "example": "2026-08-15"
+                },
+                "is_active": {
+                    "description": "IsActive: jenis diminta pada semester ini (jenis aktif dan tidak dikecualikan).",
+                    "type": "boolean",
+                    "example": true
+                },
+                "is_required": {
+                    "type": "boolean",
+                    "example": true
+                }
+            }
+        },
+        "internal_modules_learningdoc.RequirementListResponse": {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_learningdoc.RequirementItem"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.SemesterRef"
+                }
+            }
+        },
+        "internal_modules_learningdoc.RequirementsRequest": {
+            "type": "object",
+            "required": [
+                "items"
+            ],
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_learningdoc.RequirementInput"
+                    }
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_learningdoc.SemesterRef": {
+            "type": "object",
+            "properties": {
+                "academic_year": {
+                    "type": "string",
+                    "example": "2026/2027"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "term": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_learningdoc.SubjectCompleteness": {
+            "type": "object",
+            "properties": {
+                "approved": {
+                    "type": "integer",
+                    "example": 8
+                },
+                "completion_percent": {
+                    "description": "diterima / wajib",
+                    "type": "number",
+                    "example": 40
+                },
+                "overdue": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "pending": {
+                    "type": "integer",
+                    "example": 6
+                },
+                "progress_percent": {
+                    "description": "(diajukan + diterima) / wajib",
+                    "type": "number",
+                    "example": 60
+                },
+                "required": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "revision": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.SubjectRef"
+                },
+                "submitted": {
+                    "type": "integer",
+                    "example": 4
+                }
+            }
+        },
+        "internal_modules_learningdoc.SubjectRef": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string",
+                    "example": "MTK"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Matematika"
+                }
+            }
+        },
+        "internal_modules_learningdoc.SubmissionDetail": {
+            "type": "object",
+            "properties": {
+                "class": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.Ref"
+                },
+                "doc_type": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.DocTypeRef"
+                },
+                "file_count": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "files": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_learningdoc.FileResponse"
+                    }
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "history": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_learningdoc.HistoryResponse"
+                    }
+                },
+                "id": {
+                    "type": "string",
+                    "example": "1c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "review_note": {
+                    "type": "string",
+                    "example": "Lengkapi asesmen diagnostik"
+                },
+                "reviewed_at": {
+                    "type": "string",
+                    "example": "2026-08-02T09:00:00+07:00"
+                },
+                "reviewer": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.Ref"
+                },
+                "semester_id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "pending",
+                        "submitted",
+                        "revision",
+                        "approved"
+                    ],
+                    "example": "submitted"
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.SubjectRef"
+                },
+                "submitted_at": {
+                    "type": "string",
+                    "example": "2026-08-01T09:00:00+07:00"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.TeacherRef"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-08-02T09:00:00+07:00"
+                },
+                "version": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_learningdoc.SubmissionResponse": {
+            "type": "object",
+            "properties": {
+                "class": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.Ref"
+                },
+                "doc_type": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.DocTypeRef"
+                },
+                "file_count": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "grade_level": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "id": {
+                    "type": "string",
+                    "example": "1c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "review_note": {
+                    "type": "string",
+                    "example": "Lengkapi asesmen diagnostik"
+                },
+                "reviewed_at": {
+                    "type": "string",
+                    "example": "2026-08-02T09:00:00+07:00"
+                },
+                "reviewer": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.Ref"
+                },
+                "semester_id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "pending",
+                        "submitted",
+                        "revision",
+                        "approved"
+                    ],
+                    "example": "submitted"
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.SubjectRef"
+                },
+                "submitted_at": {
+                    "type": "string",
+                    "example": "2026-08-01T09:00:00+07:00"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.TeacherRef"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-08-02T09:00:00+07:00"
+                },
+                "version": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
+        "internal_modules_learningdoc.TeacherCompleteness": {
+            "type": "object",
+            "properties": {
+                "approved": {
+                    "type": "integer",
+                    "example": 8
+                },
+                "completion_percent": {
+                    "description": "diterima / wajib",
+                    "type": "number",
+                    "example": 40
+                },
+                "overdue": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "pending": {
+                    "type": "integer",
+                    "example": 6
+                },
+                "progress_percent": {
+                    "description": "(diajukan + diterima) / wajib",
+                    "type": "number",
+                    "example": 60
+                },
+                "required": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "revision": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "submitted": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_learningdoc.TeacherRef"
+                }
+            }
+        },
+        "internal_modules_learningdoc.TeacherRef": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Bu Sari"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "198501012010012001"
                 }
             }
         },
@@ -26075,6 +28804,139 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_modules_teachingassignment.RealizationItem": {
+            "type": "object",
+            "properties": {
+                "assignment_id": {
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "class": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.ClassRef"
+                },
+                "hours_per_week": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "meetings": {
+                    "type": "integer",
+                    "example": 18
+                },
+                "percent": {
+                    "type": "number",
+                    "example": 90
+                },
+                "planned_hours": {
+                    "description": "PlannedHours = hours_per_week × effective_weeks.",
+                    "type": "number",
+                    "example": 40
+                },
+                "realized_hours": {
+                    "description": "RealizedHours: jumlah JP jurnal (jam akhir - jam awal + 1) sampai until.",
+                    "type": "integer",
+                    "example": 36
+                },
+                "role": {
+                    "type": "string",
+                    "example": "main"
+                },
+                "schedule_status": {
+                    "type": "string",
+                    "enum": [
+                        "match",
+                        "unscheduled",
+                        "under",
+                        "over"
+                    ],
+                    "example": "match"
+                },
+                "scheduled_hours_per_week": {
+                    "description": "ScheduledHoursPerWeek: JP per minggu di jadwal mengajar untuk guru-kelas-mapel ini.",
+                    "type": "integer",
+                    "example": 4
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SubjectRef"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.TeacherRef"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.RealizationResponse": {
+            "type": "object",
+            "properties": {
+                "days_per_week": {
+                    "type": "integer",
+                    "example": 5
+                },
+                "effective_days": {
+                    "type": "integer",
+                    "example": 80
+                },
+                "effective_weeks": {
+                    "type": "number",
+                    "example": 16
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.RealizationItem"
+                    }
+                },
+                "schedule_mismatches": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.ScheduleMismatchItem"
+                    }
+                },
+                "semester": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SemesterRef"
+                },
+                "summary": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.RealizationSummary"
+                },
+                "unassigned_journals": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_teachingassignment.UnassignedJournalItem"
+                    }
+                },
+                "until": {
+                    "type": "string",
+                    "example": "2026-10-31"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.RealizationSummary": {
+            "type": "object",
+            "properties": {
+                "assignments": {
+                    "type": "integer",
+                    "example": 12
+                },
+                "percent": {
+                    "type": "number",
+                    "example": 89.6
+                },
+                "planned_hours": {
+                    "type": "number",
+                    "example": 480
+                },
+                "realized_hours": {
+                    "type": "integer",
+                    "example": 430
+                },
+                "schedule_mismatches": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "unassigned_journals": {
+                    "type": "integer",
+                    "example": 1
+                }
+            }
+        },
         "internal_modules_teachingassignment.Ref": {
             "type": "object",
             "properties": {
@@ -26085,6 +28947,38 @@ const docTemplate = `{
                 "name": {
                     "type": "string",
                     "example": "X-1"
+                }
+            }
+        },
+        "internal_modules_teachingassignment.ScheduleMismatchItem": {
+            "type": "object",
+            "properties": {
+                "assigned_hours_per_week": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "class": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.ClassRef"
+                },
+                "scheduled_hours_per_week": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "unscheduled",
+                        "under",
+                        "over",
+                        "unassigned"
+                    ],
+                    "example": "under"
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SubjectRef"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.TeacherRef"
                 }
             }
         },
@@ -26213,6 +29107,28 @@ const docTemplate = `{
                 "min_weekly_hours": {
                     "type": "integer",
                     "example": 24
+                }
+            }
+        },
+        "internal_modules_teachingassignment.UnassignedJournalItem": {
+            "type": "object",
+            "properties": {
+                "class": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.ClassRef"
+                },
+                "meetings": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "realized_hours": {
+                    "type": "integer",
+                    "example": 6
+                },
+                "subject": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.SubjectRef"
+                },
+                "teacher": {
+                    "$ref": "#/definitions/internal_modules_teachingassignment.TeacherRef"
                 }
             }
         },
