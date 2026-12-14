@@ -98,10 +98,11 @@ type SemesterRef struct {
 	AcademicYearID uuid.UUID
 	Term           int16
 	StartDate      date.Date
+	EndDate        date.Date
 	IsActive       bool
 }
 
 func toRef(s *Semester) SemesterRef {
 	return SemesterRef{ID: s.ID, SchoolID: s.SchoolID, AcademicYearID: s.AcademicYearID,
-		Term: s.Term, StartDate: s.StartDate, IsActive: s.IsActive}
+		Term: s.Term, StartDate: s.StartDate, EndDate: s.EndDate, IsActive: s.IsActive}
 }

@@ -29,6 +29,13 @@ type Config struct {
 	Attendance AttendanceConfig
 	Jobs       JobsConfig
 	Journal    JournalConfig
+	Exam       ExamConfig
+}
+
+// ExamConfig mengatur event ujian. PricePerParticipant (rupiah) dipakai sebelum harga diambil dari
+// paket langganan (fase penagihan).
+type ExamConfig struct {
+	PricePerParticipant int
 }
 
 // JournalConfig mengatur ekspor Excel jurnal mengajar.
@@ -56,6 +63,8 @@ type JobsConfig struct {
 	Enabled           bool
 	CloseDaysInterval time.Duration
 	CleanupInterval   time.Duration
+	// CloseEventsInterval: interval penutupan otomatis event ujian yang sudah lewat ends_on.
+	CloseEventsInterval time.Duration
 }
 
 // StorageConfig mengatur penyimpanan objek (MinIO/S3) untuk media soal.
@@ -167,9 +176,13 @@ func Load() (*Config, error) {
 			UploadPerMinute:    l.int("RATE_LIMIT_UPLOAD_PER_MINUTE", 20),
 		},
 		Jobs: JobsConfig{
-			Enabled:           l.bool("JOBS_ENABLED", true),
-			CloseDaysInterval: time.Duration(l.int("JOB_CLOSE_DAYS_INTERVAL_SECONDS", 300)) * time.Second,
-			CleanupInterval:   time.Duration(l.int("JOB_CLEANUP_INTERVAL_MINUTES", 60)) * time.Minute,
+			Enabled:             l.bool("JOBS_ENABLED", true),
+			CloseDaysInterval:   time.Duration(l.int("JOB_CLOSE_DAYS_INTERVAL_SECONDS", 300)) * time.Second,
+			CleanupInterval:     time.Duration(l.int("JOB_CLEANUP_INTERVAL_MINUTES", 60)) * time.Minute,
+			CloseEventsInterval: time.Duration(l.int("JOB_CLOSE_EVENTS_INTERVAL_SECONDS", 300)) * time.Second,
+		},
+		Exam: ExamConfig{
+			PricePerParticipant: l.int("EXAM_PRICE_PER_PARTICIPANT", 0),
 		},
 		Journal: JournalConfig{
 			ExportMaxRows:   l.int("EXPORT_MAX_ROWS", 50000),
@@ -218,6 +231,13 @@ func Load() (*Config, error) {
 	}
 	if cfg.Jobs.CloseDaysInterval < 10*time.Second || cfg.Jobs.CleanupInterval < time.Minute {
 		l.errs = append(l.errs, "JOB_CLOSE_DAYS_INTERVAL_SECONDS minimal 10 dan JOB_CLEANUP_INTERVAL_MINUTES minimal 1")
+	}
+
+	if cfg.Jobs.CloseEventsInterval < 10*time.Second {
+		l.errs = append(l.errs, "JOB_CLOSE_EVENTS_INTERVAL_SECONDS minimal 10")
+	}
+	if cfg.Exam.PricePerParticipant < 0 {
+		l.errs = append(l.errs, "EXAM_PRICE_PER_PARTICIPANT tidak boleh negatif")
 	}
 
 	if cfg.Journal.ExportMaxRows < 100 || cfg.Journal.ExportPerMinute < 1 {
