@@ -40,6 +40,8 @@ func TestMenuProducts(t *testing.T) {
 		"administration":        product.Admin, "curriculum_structure": product.Admin,
 		"teaching_assignments": product.Admin, "additional_duties": product.Admin,
 		"workload_recap": product.Admin, "my_teaching_load": product.Admin,
+		"learning_doc_types": product.Admin, "my_learning_docs": product.Admin,
+		"learning_doc_review": product.Admin, "learning_doc_recap": product.Admin,
 	}
 	for code, p := range want {
 		assert.Equal(t, p, got[code], "menu %s", code)
