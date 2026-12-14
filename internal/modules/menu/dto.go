@@ -15,6 +15,8 @@ type MenuRequest struct {
 	Path      string     `json:"path" validate:"omitempty,max=255" example:"/question-bank"`
 	Icon      string     `json:"icon" validate:"omitempty,max=50" example:"pi pi-book"`
 	SortOrder int        `json:"sort_order" validate:"min=0" example:"10"`
+	// Product: core|admin|learning|exam. Kosong = core saat create, tidak berubah saat update.
+	Product string `json:"product" validate:"omitempty,oneof=core admin learning exam" example:"exam"`
 	// IsActive hanya dipakai saat update; saat create menu selalu aktif.
 	IsActive *bool `json:"is_active" example:"true"`
 }
@@ -40,6 +42,7 @@ type MenuResponse struct {
 	SortOrder int            `json:"sort_order" example:"20"`
 	IsActive  bool           `json:"is_active" example:"true"`
 	IsSystem  bool           `json:"is_system" example:"true"`
+	Product   string         `json:"product" enums:"core,admin,learning,exam" example:"core"`
 	CreatedAt time.Time      `json:"created_at" example:"2025-01-15T08:00:00Z"`
 	UpdatedAt time.Time      `json:"updated_at" example:"2025-01-15T08:00:00Z"`
 	Children  []MenuResponse `json:"children,omitempty"`
@@ -57,6 +60,7 @@ func toResponse(m *Menu) MenuResponse {
 		SortOrder: m.SortOrder,
 		IsActive:  m.IsActive,
 		IsSystem:  m.IsSystem,
+		Product:   m.Product,
 		CreatedAt: m.CreatedAt,
 		UpdatedAt: m.UpdatedAt,
 	}

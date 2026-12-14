@@ -97,6 +97,7 @@ type SidebarMenu struct {
 	Path      *string       `json:"path" example:"/users"`
 	Icon      *string       `json:"icon" example:"pi pi-users"`
 	SortOrder int           `json:"sort_order" example:"20"`
+	Product   string        `json:"product" enums:"core,admin,learning,exam" example:"core"`
 	Children  []SidebarMenu `json:"children,omitempty"`
 }
 

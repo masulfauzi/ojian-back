@@ -10,6 +10,7 @@ import (
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
+	"github.com/masulfauzi/ojian-back/internal/shared/product"
 )
 
 // ---- fakes (tanpa database) ----
@@ -227,4 +228,24 @@ func TestBuildTree(t *testing.T) {
 	assert.Equal(t, "master", tree[0].Code)
 	require.Len(t, tree[0].Children, 1)
 	assert.Equal(t, "users", tree[0].Children[0].Code)
+}
+
+func TestProduct_DefaultKeepAndValidate(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+
+	res, err := f.svc.Create(ctx, platform, MenuRequest{Code: "grp", Name: "Grup", Type: TypeGroup})
+	require.NoError(t, err)
+	assert.Equal(t, product.Core, res.Product) // kosong → core
+
+	res, err = f.svc.Update(ctx, platform, res.ID, MenuRequest{Code: "grp", Name: "Grup", Type: TypeGroup, Product: product.Exam})
+	require.NoError(t, err)
+	assert.Equal(t, product.Exam, res.Product)
+
+	res, err = f.svc.Update(ctx, platform, res.ID, MenuRequest{Code: "grp", Name: "Grup Baru", Type: TypeGroup})
+	require.NoError(t, err)
+	assert.Equal(t, product.Exam, res.Product) // kosong saat update → tidak berubah
+
+	_, err = f.svc.Create(ctx, platform, MenuRequest{Code: "bad", Name: "Salah", Type: TypeGroup, Product: "billing"})
+	requireCode(t, err, apperror.CodeValidation)
 }

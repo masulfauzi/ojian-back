@@ -10,6 +10,7 @@ import (
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
+	"github.com/masulfauzi/ojian-back/internal/shared/product"
 )
 
 var codePattern = regexp.MustCompile(`^[a-z][a-z0-9_.-]{1,49}$`)
@@ -174,6 +175,15 @@ func (s *Service) apply(ctx context.Context, m *Menu, req MenuRequest, isNew boo
 			{Field: "code", Message: "harus diawali huruf kecil, lalu huruf kecil, angka, titik, garis bawah, atau tanda hubung (2-50 karakter)"},
 		})
 	}
+	prod := strings.TrimSpace(req.Product)
+	switch {
+	case prod == "" && isNew:
+		prod = product.Core
+	case prod == "":
+		prod = m.Product
+	case !product.Valid(prod):
+		return apperror.Validation([]apperror.FieldError{{Field: "product", Message: "harus salah satu dari core, admin, learning, exam"}})
+	}
 	path := strings.TrimSpace(req.Path)
 	switch req.Type {
 	case TypePage:
@@ -209,6 +219,7 @@ func (s *Service) apply(ctx context.Context, m *Menu, req MenuRequest, isNew boo
 	m.Path = optional(path)
 	m.Icon = optional(req.Icon)
 	m.SortOrder = req.SortOrder
+	m.Product = prod
 
 	all, err := s.repo.FindAll(ctx)
 	if err != nil {

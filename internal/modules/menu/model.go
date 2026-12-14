@@ -26,6 +26,8 @@ type Menu struct {
 	SortOrder int
 	IsActive  bool
 	IsSystem  bool
+	// Product: produk SaaS pemilik menu (internal/shared/product).
+	Product   string
 	CreatedAt time.Time
 	UpdatedAt time.Time
 }

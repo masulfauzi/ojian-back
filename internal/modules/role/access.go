@@ -119,7 +119,7 @@ func (a *AccessService) MenuTree(ctx context.Context, roleID uuid.UUID) ([]Sideb
 		for _, r := range items {
 			node := SidebarMenu{
 				ID: r.ID, ParentID: r.ParentID, Code: r.Code, Name: r.Name,
-				Type: r.Type, Path: r.Path, Icon: r.Icon, SortOrder: r.SortOrder,
+				Type: r.Type, Path: r.Path, Icon: r.Icon, SortOrder: r.SortOrder, Product: r.Product,
 			}
 			if kids := children[r.ID]; len(kids) > 0 {
 				node.Children = build(kids)

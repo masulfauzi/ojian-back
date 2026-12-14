@@ -60,6 +60,7 @@ type SidebarRow struct {
 	Path      *string
 	Icon      *string
 	SortOrder int
+	Product   string
 }
 
 // Repository adalah satu-satunya lapisan yang memakai GORM untuk tabel roles dan role_menus.
@@ -266,7 +267,7 @@ func (r *gormRepository) Sidebar(ctx context.Context, roleID uuid.UUID) ([]Sideb
 		    JOIN visible v ON v.parent_id = p.id
 		    WHERE p.is_active
 		)
-		SELECT id, parent_id, code, name, type, path, icon, sort_order
+		SELECT id, parent_id, code, name, type, path, icon, sort_order, product
 		FROM visible
 		ORDER BY sort_order, name`, roleID).Scan(&rows).Error
 	return rows, err

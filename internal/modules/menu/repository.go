@@ -85,7 +85,7 @@ func (r *gormRepository) CountChildren(ctx context.Context, id uuid.UUID) (int64
 
 func (r *gormRepository) Update(ctx context.Context, m *Menu) error {
 	res := r.db.WithContext(ctx).Model(m).
-		Select("parent_id", "code", "name", "type", "path", "icon", "sort_order", "is_active", "updated_at").
+		Select("parent_id", "code", "name", "type", "path", "icon", "sort_order", "is_active", "product", "updated_at").
 		Updates(m)
 	if errors.Is(res.Error, gorm.ErrDuplicatedKey) {
 		return ErrDuplicate
