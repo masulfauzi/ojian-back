@@ -10,6 +10,7 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/date"
 	"github.com/masulfauzi/ojian-back/internal/shared/examtoken"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 )
@@ -21,11 +22,13 @@ type fakeRepo struct {
 	attempts     map[uuid.UUID]int64
 	classMembers []uuid.UUID // siswa di kelas target (untuk sync)
 	remedial     []Participant
+	registered   map[uuid.UUID]bool // peserta event (exam_event_students)
+	unregistered int64
 }
 
 func newFakeRepo() *fakeRepo {
 	return &fakeRepo{schedules: map[uuid.UUID]*Schedule{}, participants: map[uuid.UUID][]Participant{},
-		classes: map[uuid.UUID][]uuid.UUID{}, attempts: map[uuid.UUID]int64{}}
+		classes: map[uuid.UUID][]uuid.UUID{}, attempts: map[uuid.UUID]int64{}, registered: map[uuid.UUID]bool{}}
 }
 
 func (r *fakeRepo) Create(_ context.Context, s *Schedule) error {
@@ -158,6 +161,14 @@ func (r *fakeRepo) SyncParticipants(_ context.Context, id uuid.UUID) (int64, err
 	return n, nil
 }
 
+func (r *fakeRepo) UnregisteredCount(context.Context, uuid.UUID) (int64, error) {
+	return r.unregistered, nil
+}
+
+func (r *fakeRepo) EventStudent(_ context.Context, _, studentID uuid.UUID) (bool, error) {
+	return r.registered[studentID], nil
+}
+
 func (r *fakeRepo) EligibleCount(_ context.Context, id uuid.UUID) (int64, error) {
 	var n int64
 	for _, p := range r.participants[id] {
@@ -193,14 +204,15 @@ func (f fakeExams) ExamStatus(_ context.Context, _, id uuid.UUID) (string, error
 	return st, nil
 }
 
-type fakeCalendar map[uuid.UUID]uuid.UUID
+type fakeEvents map[uuid.UUID]*EventInfo
 
-func (f fakeCalendar) SemesterYear(_ context.Context, _, id uuid.UUID) (uuid.UUID, error) {
-	y, ok := f[id]
+func (f fakeEvents) Event(_ context.Context, _, id uuid.UUID) (*EventInfo, error) {
+	ev, ok := f[id]
 	if !ok {
-		return uuid.Nil, apperror.NotFound("Semester tidak ditemukan")
+		return nil, apperror.NotFound("Event ujian tidak ditemukan")
 	}
-	return y, nil
+	cp := *ev
+	return &cp, nil
 }
 
 type fakeDeadlines struct{ calls []*uuid.UUID }
@@ -222,6 +234,8 @@ type fixture struct {
 	teacher   identity.Identity
 	exam      uuid.UUID
 	semester  uuid.UUID
+	event     *EventInfo
+	class     uuid.UUID // kelas sasaran event
 	now       time.Time
 }
 
@@ -229,13 +243,18 @@ func newFixture() *fixture {
 	f := &fixture{repo: newFakeRepo(), deadlines: &fakeDeadlines{}, school: uuid.New(), exam: uuid.New(),
 		semester: uuid.New(), now: time.Date(2025, 3, 10, 0, 0, 0, 0, time.UTC)}
 	f.teacher = identity.Identity{UserID: uuid.New(), SchoolID: &f.school, RoleCode: identity.RoleTeacher}
-	f.svc = NewService(f.repo, fakeExams{f.exam: "published"}, fakeCalendar{f.semester: uuid.New()}, f.deadlines, noTx{})
+	f.class = uuid.New()
+	// now = 10 Mar 2025 08:00 WITA; event 10–20 Mar (zona Asia/Makassar).
+	f.event = &EventInfo{ID: uuid.New(), SemesterID: f.semester, AcademicYearID: uuid.New(), Name: "PTS Genap",
+		Status: "active", StartsOn: date.MustParse("2025-03-10"), EndsOn: date.MustParse("2025-03-20"),
+		Timezone: "Asia/Makassar", ClassIDs: []uuid.UUID{f.class}}
+	f.svc = NewService(f.repo, fakeExams{f.exam: "published"}, fakeEvents{f.event.ID: f.event}, f.deadlines, noTx{})
 	f.svc.now = func() time.Time { return f.now }
 	return f
 }
 
 func (f *fixture) request() ScheduleRequest {
-	return ScheduleRequest{ExamID: f.exam, SemesterID: f.semester, Title: "PTS Informatika",
+	return ScheduleRequest{ExamID: f.exam, ExamEventID: f.event.ID, Title: "PTS Informatika",
 		StartsAt: f.now.Add(time.Hour), EndsAt: f.now.Add(3 * time.Hour), DurationMinutes: 90}
 }
 
@@ -246,6 +265,10 @@ func TestScheduleCreateDefaultsAndValidation(t *testing.T) {
 	res, err := f.svc.Create(ctx, f.teacher, f.request())
 	require.NoError(t, err)
 	assert.Equal(t, StatusDraft, res.Status)
+	assert.Equal(t, CategoryMain, res.Category)
+	assert.Equal(t, f.event.ID, res.ExamEventID)
+	assert.Equal(t, f.semester, res.SemesterID, "semester diambil dari event")
+	assert.Equal(t, f.event.AcademicYearID, res.AcademicYearID)
 	assert.True(t, res.HardDeadline)
 	assert.Equal(t, int16(1), res.MaxAttempts)
 	assert.Equal(t, "best", res.ScorePolicy)
@@ -323,7 +346,7 @@ func TestSchedulePublishAndChangeRules(t *testing.T) {
 	assert.True(t, apperror.HasCode(err, apperror.CodeBadRequest))
 	f.repo.schedules[res.ID].Status = StatusDraft // transaksi dibatalkan
 
-	classes, err := f.svc.SetClasses(ctx, f.teacher, nil, res.ID, ClassesRequest{ClassIDs: []uuid.UUID{uuid.New()}})
+	classes, err := f.svc.SetClasses(ctx, f.teacher, nil, res.ID, ClassesRequest{ClassIDs: []uuid.UUID{f.class}})
 	require.NoError(t, err)
 	assert.Len(t, classes.Warnings, 1, "peringatan bentrok dikembalikan")
 	f.repo.classMembers = []uuid.UUID{uuid.New(), uuid.New()}
@@ -473,4 +496,71 @@ func TestScheduleIsolation(t *testing.T) {
 
 	admin := identity.Identity{UserID: uuid.New(), SchoolID: &f.school, RoleCode: identity.RoleSchoolAdmin}
 	require.NoError(t, f.svc.Delete(ctx, admin, nil, res.ID), "admin sekolah mengelola jadwal guru")
+}
+
+func TestScheduleEventRules(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+
+	// Event tidak ditemukan.
+	req := f.request()
+	req.ExamEventID = uuid.New()
+	_, err := f.svc.Create(ctx, f.teacher, req)
+	assert.True(t, apperror.HasCode(err, apperror.CodeValidation))
+
+	// Di luar rentang event (zona waktu sekolah): 9 Mar 23:30 WITA dan 21 Mar 00:30 WITA ditolak,
+	// 20 Mar 22:00–24:00 WITA masih boleh.
+	wita := time.FixedZone("WITA", 8*3600)
+	for name, win := range map[string][2]time.Time{
+		"sebelum mulai": {time.Date(2025, 3, 9, 23, 30, 0, 0, wita), time.Date(2025, 3, 10, 2, 0, 0, 0, wita)},
+		"setelah akhir": {time.Date(2025, 3, 20, 23, 0, 0, 0, wita), time.Date(2025, 3, 21, 0, 30, 0, 0, wita)},
+	} {
+		r := f.request()
+		r.StartsAt, r.EndsAt = win[0], win[1]
+		_, err = f.svc.Create(ctx, f.teacher, r)
+		ae, ok := apperror.As(err)
+		require.True(t, ok, name)
+		assert.Equal(t, apperror.CodeValidation, ae.Code, name)
+		assert.Equal(t, "starts_at", ae.Fields[0].Field, name)
+	}
+	r := f.request()
+	r.StartsAt, r.EndsAt = time.Date(2025, 3, 20, 22, 0, 0, 0, wita), time.Date(2025, 3, 21, 0, 0, 0, 0, wita)
+	res, err := f.svc.Create(ctx, f.teacher, r)
+	require.NoError(t, err, "batas akhir = awal hari setelah ends_on")
+
+	// Perpanjangan melewati akhir event ditolak.
+	_, err = f.svc.Extend(ctx, f.teacher, nil, res.ID, ExtendRequest{EndsAt: r.EndsAt.Add(time.Minute)})
+	assert.True(t, apperror.HasCode(err, apperror.CodeValidation))
+
+	// Kelas di luar kelas sasaran event ditolak.
+	_, err = f.svc.SetClasses(ctx, f.teacher, nil, res.ID, ClassesRequest{ClassIDs: []uuid.UUID{f.class, uuid.New()}})
+	assert.True(t, apperror.HasCode(err, apperror.CodeValidation))
+	_, err = f.svc.SetClasses(ctx, f.teacher, nil, res.ID, ClassesRequest{ClassIDs: []uuid.UUID{f.class}})
+	require.NoError(t, err)
+
+	// Peserta manual harus sudah terdaftar di event.
+	st := uuid.New()
+	_, err = f.svc.AddParticipant(ctx, f.teacher, nil, res.ID, AddParticipantRequest{StudentID: st})
+	assert.True(t, apperror.HasCode(err, CodeParticipantNotRegistered))
+	f.repo.registered[st] = true
+	_, err = f.svc.AddParticipant(ctx, f.teacher, nil, res.ID, AddParticipantRequest{StudentID: st})
+	require.NoError(t, err)
+
+	// Event belum aktif / ditutup: membuat dan mempublikasikan ditolak.
+	f.event.Status = "awaiting_payment"
+	_, err = f.svc.Create(ctx, f.teacher, f.request())
+	assert.True(t, apperror.HasCode(err, CodeEventNotActive))
+	f.event.Status = "closed"
+	_, err = f.svc.Publish(ctx, f.teacher, nil, res.ID)
+	assert.True(t, apperror.HasCode(err, CodeEventNotActive))
+	f.event.Status = "active"
+	pub, err := f.svc.Publish(ctx, f.teacher, nil, res.ID)
+	require.NoError(t, err)
+	assert.Equal(t, StatusPublished, pub.Status)
+
+	// Sync melaporkan siswa kelas target yang belum terdaftar di event.
+	f.repo.unregistered = 2
+	sync, err := f.svc.SyncParticipants(ctx, f.teacher, nil, res.ID)
+	require.NoError(t, err)
+	assert.Equal(t, int64(2), sync.Unregistered)
 }

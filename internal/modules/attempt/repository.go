@@ -169,6 +169,7 @@ func (r *gormRepository) Start(ctx context.Context, scheduleID, studentID uuid.U
 		       ?::inet, ?
 		FROM exam_schedules es
 		JOIN exams e             ON e.id = es.exam_id
+		JOIN exam_events ev      ON ev.id = es.exam_event_id AND ev.status = 'active'
 		JOIN exam_participants p ON p.schedule_id = es.id AND p.student_id = ?
 		WHERE es.id = ?
 		  AND es.status = 'published'

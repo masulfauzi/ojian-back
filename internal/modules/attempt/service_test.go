@@ -304,7 +304,7 @@ func newFixture(t *testing.T) *fixture {
 	f.schedules = &fakeSchedules{info: &ScheduleInfo{ID: uuid.New(), SchoolID: school, ExamID: uuid.New(), Title: "PTS",
 		Status: "published", StartsAt: f.now.Add(-time.Hour), EndsAt: f.now.Add(2 * time.Hour), MaxAttempts: 1,
 		TokenEnabled: true, TokenLength: 6, TokenSecret: secret, ResultVisibility: "after_submit",
-		ReviewVisibility: "hidden", Timezone: "Asia/Jayapura"}}
+		ReviewVisibility: "hidden", Timezone: "Asia/Jayapura", EventStatus: "active"}}
 
 	vChoice, vEssay, vShort := uuid.New(), uuid.New(), uuid.New()
 	bank := fakeBank{versions: map[uuid.UUID]*KeyedVersion{

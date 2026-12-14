@@ -32,8 +32,9 @@ func NewHandler(service *Service, validate *validator.Validator) *Handler {
 //	@Produce		json
 //	@Security		BearerAuth
 //	@Param			school_id	query		string	false	"Sekolah (wajib untuk pengguna platform)"
-//	@Param			exam_id		query		string	false	"Filter paket"
-//	@Param			semester_id	query		string	false	"Filter semester"
+//	@Param			exam_id			query		string	false	"Filter paket"
+//	@Param			exam_event_id	query		string	false	"Filter event ujian"
+//	@Param			semester_id		query		string	false	"Filter semester"
 //	@Param			status		query		string	false	"draft | published | cancelled"
 //	@Param			search		query		string	false	"Cari judul jadwal atau paket"
 //	@Param			mine		query		bool	false	"Hanya jadwal buatan saya"
@@ -53,11 +54,15 @@ func (h *Handler) List(c *fiber.Ctx) error {
 	if err != nil {
 		return err
 	}
+	event, err := validator.QueryUUID(c, "exam_event_id")
+	if err != nil {
+		return err
+	}
 	semester, err := validator.QueryUUID(c, "semester_id")
 	if err != nil {
 		return err
 	}
-	q := ListQuery{SchoolID: school, ExamID: exam, SemesterID: semester, Status: c.Query("status"), Search: c.Query("search")}
+	q := ListQuery{SchoolID: school, ExamID: exam, ExamEventID: event, SemesterID: semester, Status: c.Query("status"), Search: c.Query("search")}
 	switch q.Status {
 	case "", StatusDraft, StatusPublished, StatusCancelled:
 	default:
@@ -82,7 +87,7 @@ func (h *Handler) List(c *fiber.Ctx) error {
 // Create godoc
 //
 //	@Summary		Buat jadwal ujian
-//	@Description	Jadwal draft untuk paket yang sudah dipublikasikan. Waktu RFC 3339 dengan zona waktu. Izin: exam_schedules.create.
+//	@Description	Jadwal draft untuk paket yang sudah dipublikasikan, di dalam event ujian aktif (waktu dalam rentang tanggal event, zona waktu sekolah; semester mengikuti event). Waktu RFC 3339 dengan zona waktu. Izin: exam_schedules.create.
 //	@Tags			Jadwal Ujian
 //	@Accept			json
 //	@Produce		json
@@ -142,7 +147,7 @@ func (h *Handler) Get(c *fiber.Ctx) error {
 // Update godoc
 //
 //	@Summary		Ubah jadwal ujian
-//	@Description	Setelah ada pengerjaan: starts_at, durasi, pengacakan, dan token_enabled dikunci; ends_at hanya diperpanjang; max_attempts hanya dinaikkan. Paket dan semester tidak dapat diganti setelah publikasi. Izin: exam_schedules.update.
+//	@Description	Setelah ada pengerjaan: starts_at, durasi, pengacakan, dan token_enabled dikunci; ends_at hanya diperpanjang; max_attempts hanya dinaikkan. Paket dan event tidak dapat diganti setelah publikasi. Event harus aktif; waktu tetap dalam rentang event. Izin: exam_schedules.update.
 //	@Tags			Jadwal Ujian
 //	@Accept			json
 //	@Produce		json
@@ -204,7 +209,7 @@ func (h *Handler) Delete(c *fiber.Ctx) error {
 // SetClasses godoc
 //
 //	@Summary		Atur kelas target
-//	@Description	Mengganti kelas target (satu tahun pelajaran dengan semester jadwal). Balasan menyertakan peringatan jadwal lain yang bentrok. Izin: exam_schedules.update.
+//	@Description	Mengganti kelas target; kelas harus termasuk kelas sasaran event. Balasan menyertakan peringatan jadwal lain yang bentrok. Izin: exam_schedules.update.
 //	@Tags			Jadwal Ujian
 //	@Accept			json
 //	@Produce		json
@@ -267,7 +272,7 @@ func (h *Handler) Participants(c *fiber.Ctx) error {
 // AddParticipant godoc
 //
 //	@Summary		Tambah peserta manual
-//	@Description	Siswa aktif di sekolah (susulan, pindahan). Peserta yang dikecualikan diaktifkan kembali. Izin: exam_schedules.update.
+//	@Description	Siswa aktif yang sudah menjadi peserta event (susulan, pindahan); bila belum, 422 PARTICIPANT_NOT_REGISTERED. Peserta yang dikecualikan diaktifkan kembali. Izin: exam_schedules.update.
 //	@Tags			Jadwal Ujian
 //	@Accept			json
 //	@Produce		json
@@ -342,7 +347,7 @@ func (h *Handler) UpdateParticipant(c *fiber.Ctx) error {
 // SyncParticipants godoc
 //
 //	@Summary		Sinkronkan peserta
-//	@Description	Menambah siswa baru dari kelas target (jadwal yang sudah dipublikasikan). Izin: exam_schedules.update.
+//	@Description	Menambah siswa baru dari kelas target yang sudah menjadi peserta event (jadwal yang sudah dipublikasikan); unregistered = siswa yang dilewati karena belum terdaftar di event. Izin: exam_schedules.update.
 //	@Tags			Jadwal Ujian
 //	@Produce		json
 //	@Security		BearerAuth
@@ -370,7 +375,7 @@ func (h *Handler) SyncParticipants(c *fiber.Ctx) error {
 // Publish godoc
 //
 //	@Summary		Publikasikan jadwal
-//	@Description	Membentuk peserta dari kelas target. Jadwal tanpa peserta ditolak. Izin: exam_schedules.update.
+//	@Description	Event harus aktif (409 EXAM_EVENT_NOT_ACTIVE). Membentuk peserta dari kelas target (hanya siswa yang terdaftar di event). Jadwal tanpa peserta ditolak. Izin: exam_schedules.update.
 //	@Tags			Jadwal Ujian
 //	@Produce		json
 //	@Security		BearerAuth
@@ -426,7 +431,7 @@ func (h *Handler) Cancel(c *fiber.Ctx) error {
 // Extend godoc
 //
 //	@Summary		Perpanjang jadwal
-//	@Description	Memperpanjang ends_at; deadline pengerjaan berjalan dihitung ulang. Izin: exam_schedules.update.
+//	@Description	Memperpanjang ends_at (event aktif, tetap dalam rentang event); deadline pengerjaan berjalan dihitung ulang. Izin: exam_schedules.update.
 //	@Tags			Jadwal Ujian
 //	@Accept			json
 //	@Produce		json
@@ -461,7 +466,7 @@ func (h *Handler) Extend(c *fiber.Ctx) error {
 // Remedial godoc
 //
 //	@Summary		Buat jadwal remedial
-//	@Description	Jadwal draft kategori remedial dengan peserta siswa yang nilai terbaiknya di bawah batas (default KKM) atau belum mengerjakan. Izin: exam_schedules.create.
+//	@Description	Jadwal draft kategori remedial pada event yang sama (event aktif, waktu dalam rentang event) dengan peserta siswa yang nilai terbaiknya di bawah batas (default KKM) atau belum mengerjakan. Izin: exam_schedules.create.
 //	@Tags			Jadwal Ujian
 //	@Accept			json
 //	@Produce		json

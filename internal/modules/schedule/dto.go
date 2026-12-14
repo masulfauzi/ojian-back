@@ -10,14 +10,17 @@ import (
 // waktu (mis. 2025-03-10T07:30:00+07:00); disimpan UTC.
 type ScheduleRequest struct {
 	// SchoolID wajib untuk pengguna platform (tetapi hanya pengguna sekolah yang dapat membuat jadwal).
-	SchoolID        *uuid.UUID `json:"school_id" example:"5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
-	ExamID          uuid.UUID  `json:"exam_id" validate:"required" example:"2e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
-	SemesterID      uuid.UUID  `json:"semester_id" validate:"required" example:"4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
-	Title           string     `json:"title" validate:"required,min=3,max=200" example:"PTS Informatika X - Sesi 1"`
-	Category        string     `json:"category" validate:"omitempty,oneof=daily midterm final school_exam remedial practice other" example:"midterm"`
-	StartsAt        time.Time  `json:"starts_at" validate:"required" example:"2025-03-10T07:30:00+07:00"`
-	EndsAt          time.Time  `json:"ends_at" validate:"required" example:"2025-03-10T09:30:00+07:00"`
-	DurationMinutes int16      `json:"duration_minutes" validate:"required,min=1,max=600" example:"90"`
+	SchoolID *uuid.UUID `json:"school_id" example:"5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	ExamID   uuid.UUID  `json:"exam_id" validate:"required" example:"2e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	// ExamEventID: event ujian induk (harus aktif). Semester dan tahun pelajaran mengikuti event;
+	// waktu jadwal harus di dalam rentang tanggal event.
+	ExamEventID uuid.UUID `json:"exam_event_id" validate:"required" example:"9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Title       string    `json:"title" validate:"required,min=3,max=200" example:"PTS Informatika X - Sesi 1"`
+	// Category: main (utama, default) | makeup (susulan) | remedial. Jenis ujian diwarisi dari event.
+	Category        string    `json:"category" validate:"omitempty,oneof=main makeup remedial" example:"main"`
+	StartsAt        time.Time `json:"starts_at" validate:"required" example:"2025-03-10T07:30:00+07:00"`
+	EndsAt          time.Time `json:"ends_at" validate:"required" example:"2025-03-10T09:30:00+07:00"`
+	DurationMinutes int16     `json:"duration_minutes" validate:"required,min=1,max=600" example:"90"`
 	// HardDeadline default true: pengerjaan tidak boleh melewati ends_at.
 	HardDeadline     *bool `json:"hard_deadline" example:"true"`
 	ShuffleQuestions bool  `json:"shuffle_questions" example:"true"`
@@ -39,14 +42,15 @@ type ScheduleRequest struct {
 }
 
 type ListQuery struct {
-	Page       int
-	Limit      int
-	SchoolID   *uuid.UUID
-	ExamID     *uuid.UUID
-	SemesterID *uuid.UUID
-	Status     string
-	Search     string
-	Mine       bool
+	Page        int
+	Limit       int
+	SchoolID    *uuid.UUID
+	ExamID      *uuid.UUID
+	ExamEventID *uuid.UUID
+	SemesterID  *uuid.UUID
+	Status      string
+	Search      string
+	Mine        bool
 }
 
 type ClassesRequest struct {
@@ -92,10 +96,13 @@ type ScheduleResponse struct {
 	ExamTitle            string     `json:"exam_title" example:"PTS Informatika Kelas X"`
 	SubjectID            uuid.UUID  `json:"subject_id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 	SubjectName          string     `json:"subject_name" example:"Informatika"`
+	ExamEventID          uuid.UUID  `json:"exam_event_id" example:"9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	ExamEventName        string     `json:"exam_event_name" example:"PTS Ganjil 2026/2027"`
+	ExamEventStatus      string     `json:"exam_event_status" example:"active"`
 	SemesterID           uuid.UUID  `json:"semester_id" example:"4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 	AcademicYearID       uuid.UUID  `json:"academic_year_id" example:"4b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 	Title                string     `json:"title" example:"PTS Informatika X - Sesi 1"`
-	Category             string     `json:"category" example:"midterm"`
+	Category             string     `json:"category" example:"main"`
 	RemedialOfScheduleID *uuid.UUID `json:"remedial_of_schedule_id" example:"9b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 	Timezone             string     `json:"timezone" example:"Asia/Jakarta"`
 	StartsAt             time.Time  `json:"starts_at" example:"2025-03-10T07:30:00+07:00"`
@@ -158,6 +165,8 @@ type ParticipantResponse struct {
 
 type SyncResponse struct {
 	Added int64 `json:"added" example:"3"`
+	// Unregistered: siswa aktif kelas target yang dilewati karena belum menjadi peserta berbayar event.
+	Unregistered int64 `json:"unregistered" example:"1"`
 }
 
 type TokenResponse struct {
@@ -256,4 +265,7 @@ type Info struct {
 	ResultsPublishedAt *time.Time
 	CreatedBy          uuid.UUID
 	Timezone           string
+	ExamEventID        uuid.UUID
+	// EventStatus: status event induk; pengerjaan hanya dapat dimulai bila active.
+	EventStatus string
 }

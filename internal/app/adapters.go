@@ -15,6 +15,7 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/modules/auth"
 	"github.com/masulfauzi/ojian-back/internal/modules/classroom"
 	"github.com/masulfauzi/ojian-back/internal/modules/exam"
+	"github.com/masulfauzi/ojian-back/internal/modules/examevent"
 	"github.com/masulfauzi/ojian-back/internal/modules/leave"
 	"github.com/masulfauzi/ojian-back/internal/modules/media"
 	"github.com/masulfauzi/ojian-back/internal/modules/question"
@@ -479,17 +480,33 @@ func (a scheduleExams) ExamStatus(ctx context.Context, schoolID, examID uuid.UUI
 	return info.Status, nil
 }
 
-// scheduleCalendar memenuhi schedule.Calendar.
-type scheduleCalendar struct {
+// scheduleEvents memenuhi schedule.Events.
+type scheduleEvents struct {
+	events *examevent.Service
+}
+
+func (a scheduleEvents) Event(ctx context.Context, schoolID, eventID uuid.UUID) (*schedule.EventInfo, error) {
+	e, err := a.events.Info(ctx, schoolID, eventID)
+	if err != nil {
+		return nil, err
+	}
+	return &schedule.EventInfo{ID: e.ID, SemesterID: e.SemesterID, AcademicYearID: e.AcademicYearID, Name: e.Name,
+		Status: e.Status, StartsOn: e.StartsOn, EndsOn: e.EndsOn, Timezone: e.Timezone, ClassIDs: e.ClassIDs}, nil
+}
+
+// ---- ujian: event ----
+
+// examEventCalendar memenuhi examevent.Calendar.
+type examEventCalendar struct {
 	academic *academic.Service
 }
 
-func (a scheduleCalendar) SemesterYear(ctx context.Context, schoolID, semesterID uuid.UUID) (uuid.UUID, error) {
+func (a examEventCalendar) Semester(ctx context.Context, schoolID, semesterID uuid.UUID) (*examevent.SemesterInfo, error) {
 	s, err := a.academic.Semester(ctx, schoolID, semesterID)
 	if err != nil {
-		return uuid.Nil, err
+		return nil, err
 	}
-	return s.AcademicYearID, nil
+	return &examevent.SemesterInfo{ID: s.ID, AcademicYearID: s.AcademicYearID, StartDate: s.StartDate, EndDate: s.EndDate}, nil
 }
 
 // attemptDeadlines memenuhi schedule.DeadlineUpdater; attempts diisi setelah attempt.Service dibuat.
@@ -531,7 +548,7 @@ func (a attemptSchedules) Info(ctx context.Context, schoolID, scheduleID uuid.UU
 		TokenEnabled: s.TokenEnabled, TokenLength: s.TokenLength, TokenRotateMinutes: s.TokenRotateMinutes,
 		TokenSecret: s.TokenSecret, MaxAttempts: s.MaxAttempts, PassingScore: s.PassingScore,
 		ResultVisibility: s.ResultVisibility, ReviewVisibility: s.ReviewVisibility,
-		ResultsPublishedAt: s.ResultsPublishedAt, Timezone: s.Timezone}, nil
+		ResultsPublishedAt: s.ResultsPublishedAt, Timezone: s.Timezone, EventStatus: s.EventStatus}, nil
 }
 
 func (a attemptSchedules) AdjustParticipant(ctx context.Context, schoolID, scheduleID, studentID uuid.UUID, addMinutes, addAttempts int16) error {

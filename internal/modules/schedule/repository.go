@@ -25,14 +25,15 @@ type GuardError struct{ Message string }
 func (e *GuardError) Error() string { return e.Message }
 
 type ListFilter struct {
-	SchoolID   uuid.UUID
-	ExamID     *uuid.UUID
-	SemesterID *uuid.UUID
-	Status     string
-	Search     string
-	CreatedBy  *uuid.UUID
-	Offset     int
-	Limit      int
+	SchoolID    uuid.UUID
+	ExamID      *uuid.UUID
+	ExamEventID *uuid.UUID
+	SemesterID  *uuid.UUID
+	Status      string
+	Search      string
+	CreatedBy   *uuid.UUID
+	Offset      int
+	Limit       int
 }
 
 // Repository adalah satu-satunya pemakai GORM untuk tabel exam_schedules, exam_schedule_classes,
@@ -59,7 +60,12 @@ type Repository interface {
 	FindParticipant(ctx context.Context, scheduleID, studentID uuid.UUID) (*Participant, error)
 	CreateParticipants(ctx context.Context, items []Participant) error
 	UpdateParticipant(ctx context.Context, p *Participant) error
+	// SyncParticipants menambah siswa aktif kelas target yang sudah menjadi peserta event.
 	SyncParticipants(ctx context.Context, scheduleID uuid.UUID) (int64, error)
+	// UnregisteredCount: siswa aktif kelas target yang belum menjadi peserta event (dilewati sync).
+	UnregisteredCount(ctx context.Context, scheduleID uuid.UUID) (int64, error)
+	// EventStudent: siswa terdaftar sebagai peserta event (exam_event_students).
+	EventStudent(ctx context.Context, eventID, studentID uuid.UUID) (bool, error)
 	EligibleCount(ctx context.Context, scheduleID uuid.UUID) (int64, error)
 	// StudentActive: siswa ada di sekolah dan berstatus aktif; mengembalikan kelasnya pada semester.
 	StudentActive(ctx context.Context, schoolID, studentID, semesterID uuid.UUID) (bool, *uuid.UUID, error)
@@ -90,7 +96,7 @@ func (r *gormRepository) Create(ctx context.Context, s *Schedule) error {
 }
 
 const rowSelect = "es.*, e.title AS exam_title, e.subject_id, sb.name AS subject_name, " +
-	"u.name AS creator_name, sc.timezone"
+	"u.name AS creator_name, sc.timezone, ev.name AS exam_event_name, ev.status AS exam_event_status"
 
 func (r *gormRepository) base(ctx context.Context, schoolID uuid.UUID) *gorm.DB {
 	return r.conn(ctx).Table("exam_schedules es").
@@ -98,6 +104,7 @@ func (r *gormRepository) base(ctx context.Context, schoolID uuid.UUID) *gorm.DB 
 		Joins("JOIN subjects sb ON sb.id = e.subject_id").
 		Joins("JOIN users u ON u.id = es.created_by").
 		Joins("JOIN schools sc ON sc.id = es.school_id").
+		Joins("JOIN exam_events ev ON ev.id = es.exam_event_id").
 		Where("es.school_id = ?", schoolID)
 }
 
@@ -138,6 +145,9 @@ func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]ScheduleRow,
 	if f.ExamID != nil {
 		q = q.Where("es.exam_id = ?", *f.ExamID)
 	}
+	if f.ExamEventID != nil {
+		q = q.Where("es.exam_event_id = ?", *f.ExamEventID)
+	}
 	if f.SemesterID != nil {
 		q = q.Where("es.semester_id = ?", *f.SemesterID)
 	}
@@ -165,7 +175,7 @@ func (r *gormRepository) List(ctx context.Context, f ListFilter) ([]ScheduleRow,
 
 func (r *gormRepository) Update(ctx context.Context, s *Schedule) error {
 	res := r.conn(ctx).Model(s).Where("school_id = ?", s.SchoolID).Select(
-		"exam_id", "semester_id", "academic_year_id", "title", "category", "starts_at", "ends_at",
+		"exam_id", "exam_event_id", "semester_id", "academic_year_id", "title", "category", "starts_at", "ends_at",
 		"duration_minutes", "hard_deadline", "shuffle_questions", "shuffle_options", "token_enabled",
 		"token_length", "token_rotate_minutes", "token_secret", "max_attempts", "score_policy",
 		"passing_score", "result_visibility", "review_visibility",
@@ -285,6 +295,7 @@ func (r *gormRepository) PreviewParticipants(ctx context.Context, scheduleID uui
 		JOIN exam_schedule_classes esc ON esc.schedule_id = es.id
 		JOIN class_students cs         ON cs.class_id = esc.class_id AND cs.semester_id = es.semester_id
 		JOIN students s                ON s.id = cs.student_id AND s.status = 'active' AND s.deleted_at IS NULL
+		JOIN exam_event_students ees   ON ees.event_id = es.exam_event_id AND ees.student_id = cs.student_id
 		JOIN users u                   ON u.id = s.user_id
 		JOIN classes c                 ON c.id = cs.class_id
 		WHERE es.id = ?
@@ -337,9 +348,32 @@ func (r *gormRepository) SyncParticipants(ctx context.Context, scheduleID uuid.U
 		JOIN exam_schedule_classes esc ON esc.schedule_id = es.id
 		JOIN class_students cs         ON cs.class_id = esc.class_id AND cs.semester_id = es.semester_id
 		JOIN students s                ON s.id = cs.student_id AND s.status = 'active' AND s.deleted_at IS NULL
+		JOIN exam_event_students ees   ON ees.event_id = es.exam_event_id AND ees.student_id = cs.student_id
 		WHERE es.id = ?
 		ON CONFLICT (schedule_id, student_id) DO NOTHING`, scheduleID)
 	return res.RowsAffected, translate(res.Error)
+}
+
+func (r *gormRepository) UnregisteredCount(ctx context.Context, scheduleID uuid.UUID) (int64, error) {
+	var n int64
+	err := r.conn(ctx).Raw(`
+		SELECT count(DISTINCT cs.student_id)
+		FROM exam_schedules es
+		JOIN exam_schedule_classes esc ON esc.schedule_id = es.id
+		JOIN class_students cs         ON cs.class_id = esc.class_id AND cs.semester_id = es.semester_id
+		JOIN students s                ON s.id = cs.student_id AND s.status = 'active' AND s.deleted_at IS NULL
+		WHERE es.id = ?
+		  AND NOT EXISTS (SELECT 1 FROM exam_event_students ees
+		                  WHERE ees.event_id = es.exam_event_id AND ees.student_id = cs.student_id)`,
+		scheduleID).Scan(&n).Error
+	return n, err
+}
+
+func (r *gormRepository) EventStudent(ctx context.Context, eventID, studentID uuid.UUID) (bool, error) {
+	var n int64
+	err := r.conn(ctx).Table("exam_event_students").Where("event_id = ? AND student_id = ?", eventID, studentID).
+		Count(&n).Error
+	return n > 0, err
 }
 
 func (r *gormRepository) EligibleCount(ctx context.Context, scheduleID uuid.UUID) (int64, error) {

@@ -16,6 +16,7 @@ import (
 	holidaycal "github.com/masulfauzi/ojian-back/internal/modules/calendar"
 	"github.com/masulfauzi/ojian-back/internal/modules/classroom"
 	"github.com/masulfauzi/ojian-back/internal/modules/exam"
+	"github.com/masulfauzi/ojian-back/internal/modules/examevent"
 	"github.com/masulfauzi/ojian-back/internal/modules/journal"
 	"github.com/masulfauzi/ojian-back/internal/modules/leave"
 	"github.com/masulfauzi/ojian-back/internal/modules/media"
@@ -104,12 +105,15 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	questionService := question.NewService(question.NewRepository(db), subjectService, mediaService)
 	usage.questions = questionService
 
-	// Ujian: paket, jadwal, dan pengerjaan. schedule dan attempt saling membutuhkan:
-	// deadlines.attempts diisi setelah attempt.Service dibuat.
+	// Ujian: event, paket, jadwal, dan pengerjaan. schedule dan attempt saling membutuhkan:
+	// deadlines.attempts diisi setelah attempt.Service dibuat. Harga dan invoice event sementara
+	// statis/no-op sampai fase penagihan.
+	examEventService := examevent.NewService(examevent.NewRepository(db), examEventCalendar{academic: academicService},
+		examevent.StaticPrice(cfg.Exam.PricePerParticipant), examevent.NoopInvoices{}, tx, clk)
 	examService := exam.NewService(exam.NewRepository(db), examQuestions{questions: questionService}, subjectService, tx)
 	deadlines := &attemptDeadlines{}
 	scheduleService := schedule.NewService(schedule.NewRepository(db), scheduleExams{exams: examService},
-		scheduleCalendar{academic: academicService}, deadlines, tx)
+		scheduleEvents{events: examEventService}, deadlines, tx)
 	attemptService := attempt.NewService(attempt.NewRepository(db), attemptStudents{students: studentService},
 		attemptSchedules{schedules: scheduleService}, attemptExams{exams: examService},
 		attemptBank{questions: questionService}, attemptGrader{}, tx)
@@ -139,6 +143,13 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 				}
 				return err
 			}},
+			scheduler.Job{Name: "exam:close_events", Interval: cfg.Jobs.CloseEventsInterval, Run: func(ctx context.Context) error {
+				n, err := examEventService.CloseExpired(ctx)
+				if n > 0 {
+					logger.Info("event ujian ditutup", slog.Int("event", n))
+				}
+				return err
+			}},
 			scheduler.Job{Name: "media:cleanup_expired", Interval: cfg.Jobs.CleanupInterval, Run: func(ctx context.Context) error {
 				_, err := mediaService.CleanupExpired(ctx)
 				return err
@@ -162,6 +173,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		subject.New(subjectService, validate, guard),
 		media.New(mediaService, guard, cfg.Attendance.UploadPerMinute),
 		question.New(questionService, validate, guard),
+		examevent.New(examEventService, validate, guard),
 		exam.New(examService, validate, guard),
 		schedule.New(scheduleService, validate, guard),
 		attempt.New(attemptService, validate, guard),

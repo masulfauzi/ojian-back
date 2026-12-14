@@ -47,7 +47,7 @@ func (h *Handler) MyExams(c *fiber.Ctx) error {
 // Start godoc
 //
 //	@Summary		Mulai mengerjakan
-//	@Description	Memulai pengerjaan (token wajib bila jadwal memakai token; 5 percobaan salah per menit, lalu 429). Bila ada pengerjaan berjalan, pengerjaan itu dikembalikan tanpa token. Izin: my_exams.view.
+//	@Description	Memulai pengerjaan (token wajib bila jadwal memakai token; 5 percobaan salah per menit, lalu 429). Bila ada pengerjaan berjalan, pengerjaan itu dikembalikan tanpa token. Pengerjaan baru hanya bila event ujian induk aktif. Izin: my_exams.view.
 //	@Tags			Pengerjaan Ujian
 //	@Accept			json
 //	@Produce		json

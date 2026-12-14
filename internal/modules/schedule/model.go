@@ -13,6 +13,8 @@ const (
 	StatusPublished = "published"
 	StatusCancelled = "cancelled"
 
+	CategoryMain     = "main"
+	CategoryMakeup   = "makeup"
 	CategoryRemedial = "remedial"
 
 	SourceClass  = "class"
@@ -32,6 +34,7 @@ type Schedule struct {
 	ID                   uuid.UUID `gorm:"type:uuid;primaryKey"`
 	SchoolID             uuid.UUID `gorm:"type:uuid"`
 	ExamID               uuid.UUID `gorm:"type:uuid"`
+	ExamEventID          uuid.UUID `gorm:"type:uuid"`
 	SemesterID           uuid.UUID `gorm:"type:uuid"`
 	AcademicYearID       uuid.UUID `gorm:"type:uuid"`
 	Title                string
@@ -72,6 +75,9 @@ type ScheduleRow struct {
 	SubjectName string
 	CreatorName string
 	Timezone    string
+
+	ExamEventName   string
+	ExamEventStatus string
 }
 
 type ScheduleClass struct {

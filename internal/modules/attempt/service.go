@@ -57,6 +57,8 @@ type ScheduleInfo struct {
 	ReviewVisibility   string
 	ResultsPublishedAt *time.Time
 	Timezone           string
+	// EventStatus: status event ujian induk; pengerjaan baru hanya bila active.
+	EventStatus string
 }
 
 type Schedules interface {
@@ -198,6 +200,11 @@ func (s *Service) Start(ctx context.Context, actor identity.Identity, scheduleID
 		return s.view(ctx, a, info)
 	} else if !errors.Is(err, ErrNotFound) {
 		return nil, apperror.Internal(err)
+	}
+
+	// Event yang belum aktif atau sudah ditutup: hasil tetap bisa dilihat, tetapi tidak bisa mulai.
+	if info.EventStatus != "active" {
+		return nil, apperror.BadRequest("Event ujian tidak aktif; pengerjaan tidak dapat dimulai")
 	}
 
 	p, err := s.repo.Participant(ctx, scheduleID, st.ID)

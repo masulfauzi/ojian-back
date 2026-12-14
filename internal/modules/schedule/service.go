@@ -3,6 +3,8 @@ package schedule
 import (
 	"context"
 	"errors"
+	"net/http"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -10,6 +12,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/date"
 	"github.com/masulfauzi/ojian-back/internal/shared/examtoken"
 	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
@@ -21,11 +24,35 @@ type ExamLookup interface {
 	ExamStatus(ctx context.Context, schoolID, examID uuid.UUID) (string, error)
 }
 
-// Calendar memberi tahun pelajaran sebuah semester (modul academic).
-type Calendar interface {
-	// SemesterYear mengembalikan academic_year_id semester, atau apperror NotFound.
-	SemesterYear(ctx context.Context, schoolID, semesterID uuid.UUID) (uuid.UUID, error)
+// EventInfo adalah event ujian induk jadwal (modul examevent).
+type EventInfo struct {
+	ID             uuid.UUID
+	SemesterID     uuid.UUID
+	AcademicYearID uuid.UUID
+	Name           string
+	Status         string
+	StartsOn       date.Date
+	EndsOn         date.Date
+	Timezone       string
+	ClassIDs       []uuid.UUID
 }
+
+// Events memberi data event ujian (modul examevent).
+type Events interface {
+	// Event mengembalikan event sekolah, atau apperror NotFound.
+	Event(ctx context.Context, schoolID, eventID uuid.UUID) (*EventInfo, error)
+}
+
+// Kode error domain untuk frontend.
+const (
+	// CodeEventNotActive: event induk belum aktif (belum dibayar) atau sudah ditutup.
+	CodeEventNotActive apperror.Code = "EXAM_EVENT_NOT_ACTIVE"
+	// CodeParticipantNotRegistered: siswa belum termasuk peserta berbayar event; frontend
+	// menawarkan "Tambah peserta" (tagihan tambahan).
+	CodeParticipantNotRegistered apperror.Code = "PARTICIPANT_NOT_REGISTERED"
+)
+
+const eventActive = "active"
 
 // DeadlineUpdater menghitung ulang deadline pengerjaan yang sedang berjalan (modul attempt),
 // dipakai saat tambahan waktu peserta atau ends_at berubah. studentID nil = semua peserta.
@@ -42,14 +69,14 @@ type Transactor interface {
 type Service struct {
 	repo      Repository
 	exams     ExamLookup
-	calendar  Calendar
+	events    Events
 	deadlines DeadlineUpdater
 	tx        Transactor
 	now       func() time.Time
 }
 
-func NewService(repo Repository, exams ExamLookup, calendar Calendar, deadlines DeadlineUpdater, tx Transactor) *Service {
-	return &Service{repo: repo, exams: exams, calendar: calendar, deadlines: deadlines, tx: tx, now: time.Now}
+func NewService(repo Repository, exams ExamLookup, events Events, deadlines DeadlineUpdater, tx Transactor) *Service {
+	return &Service{repo: repo, exams: exams, events: events, deadlines: deadlines, tx: tx, now: time.Now}
 }
 
 // manageAll: admin sekolah/platform mengelola semua jadwal; guru hanya jadwal buatannya.
@@ -69,7 +96,7 @@ func (s *Service) List(ctx context.Context, actor identity.Identity, q ListQuery
 		return nil, pagination.Meta{}, err
 	}
 	p := pagination.New(q.Page, q.Limit)
-	f := ListFilter{SchoolID: schoolID, ExamID: q.ExamID, SemesterID: q.SemesterID, Status: q.Status,
+	f := ListFilter{SchoolID: schoolID, ExamID: q.ExamID, ExamEventID: q.ExamEventID, SemesterID: q.SemesterID, Status: q.Status,
 		Search: strings.TrimSpace(q.Search), Offset: p.Offset(), Limit: p.Limit}
 	if q.Mine {
 		f.CreatedBy = &actor.UserID
@@ -125,8 +152,8 @@ func (s *Service) Update(ctx context.Context, actor identity.Identity, schoolPar
 	if published && req.ExamID != old.ExamID {
 		return nil, apperror.Conflict("Paket pada jadwal yang sudah dipublikasikan tidak dapat diganti")
 	}
-	if published && req.SemesterID != old.SemesterID {
-		return nil, apperror.Conflict("Semester pada jadwal yang sudah dipublikasikan tidak dapat diganti")
+	if published && req.ExamEventID != old.ExamEventID {
+		return nil, apperror.Conflict("Event pada jadwal yang sudah dipublikasikan tidak dapat diganti")
 	}
 	attempts, err := s.repo.AttemptCount(ctx, id)
 	if err != nil {
@@ -148,8 +175,8 @@ func (s *Service) Update(ctx context.Context, actor identity.Identity, schoolPar
 			return nil, apperror.Internal(err)
 		}
 		if len(classes) > 0 {
-			return nil, apperror.Validation([]apperror.FieldError{{Field: "semester_id",
-				Message: "semester berbeda tahun pelajaran dengan kelas target; kosongkan kelas target terlebih dahulu"}})
+			return nil, apperror.Validation([]apperror.FieldError{{Field: "exam_event_id",
+				Message: "event berbeda tahun pelajaran dengan kelas target; kosongkan kelas target terlebih dahulu"}})
 		}
 	}
 
@@ -232,6 +259,16 @@ func (s *Service) Publish(ctx context.Context, actor identity.Identity, schoolPa
 		if !cur.EndsAt.After(s.now()) {
 			return apperror.BadRequest("Waktu jadwal sudah lewat; ubah waktu terlebih dahulu")
 		}
+		ev, err := s.event(ctx, cur.SchoolID, cur.ExamEventID)
+		if err != nil {
+			return err
+		}
+		if err := requireActive(ev); err != nil {
+			return err
+		}
+		if err := checkWindow(&cur.Schedule, ev); err != nil {
+			return err
+		}
 		if err := s.repo.UpdateFields(ctx, row.SchoolID, id, map[string]any{"status": StatusPublished}); err != nil {
 			return err
 		}
@@ -279,6 +316,18 @@ func (s *Service) Extend(ctx context.Context, actor identity.Identity, schoolPar
 	}
 	if !req.EndsAt.After(row.EndsAt) {
 		return nil, apperror.Validation([]apperror.FieldError{{Field: "ends_at", Message: "harus setelah waktu selesai saat ini"}})
+	}
+	ev, err := s.event(ctx, row.SchoolID, row.ExamEventID)
+	if err != nil {
+		return nil, err
+	}
+	if err := requireActive(ev); err != nil {
+		return nil, err
+	}
+	extended := row.Schedule
+	extended.EndsAt = req.EndsAt.UTC()
+	if err := checkWindow(&extended, ev); err != nil {
+		return nil, err
 	}
 	err = s.tx.Do(ctx, func(ctx context.Context) error {
 		if err := s.repo.UpdateFields(ctx, row.SchoolID, id, map[string]any{"ends_at": req.EndsAt.UTC()}); err != nil {
@@ -336,6 +385,16 @@ func (s *Service) Remedial(ctx context.Context, actor identity.Identity, schoolP
 	if err := validateWindow(&sc); err != nil {
 		return nil, err
 	}
+	ev, err := s.event(ctx, sc.SchoolID, sc.ExamEventID)
+	if err != nil {
+		return nil, err
+	}
+	if err := requireActive(ev); err != nil {
+		return nil, err
+	}
+	if err := checkWindow(&sc, ev); err != nil {
+		return nil, err
+	}
 	if sc.TokenEnabled {
 		if sc.TokenSecret, err = examtoken.NewSecret(); err != nil {
 			return nil, apperror.Internal(err)
@@ -374,6 +433,16 @@ func (s *Service) SetClasses(ctx context.Context, actor identity.Identity, schoo
 	}
 	if row.Status == StatusCancelled {
 		return nil, apperror.Conflict("Jadwal sudah dibatalkan")
+	}
+	ev, err := s.event(ctx, row.SchoolID, row.ExamEventID)
+	if err != nil {
+		return nil, err
+	}
+	for _, c := range req.ClassIDs {
+		if !slices.Contains(ev.ClassIDs, c) {
+			return nil, apperror.Validation([]apperror.FieldError{{Field: "class_ids",
+				Message: "kelas harus termasuk kelas sasaran event " + ev.Name}})
+		}
 	}
 	seen := map[uuid.UUID]bool{}
 	items := make([]ScheduleClass, 0, len(req.ClassIDs))
@@ -451,6 +520,14 @@ func (s *Service) AddParticipant(ctx context.Context, actor identity.Identity, s
 	}
 	if !active {
 		return nil, apperror.NotFound("Siswa tidak ditemukan atau tidak aktif")
+	}
+	registered, err := s.repo.EventStudent(ctx, row.ExamEventID, req.StudentID)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	if !registered {
+		return nil, apperror.Coded(CodeParticipantNotRegistered, http.StatusUnprocessableEntity,
+			"Siswa belum terdaftar sebagai peserta event ujian; tambahkan peserta ke event terlebih dahulu")
 	}
 	var note *string
 	if n := strings.TrimSpace(req.Note); n != "" {
@@ -539,7 +616,11 @@ func (s *Service) SyncParticipants(ctx context.Context, actor identity.Identity,
 	if err != nil {
 		return nil, mapRepoError(err)
 	}
-	return &SyncResponse{Added: n}, nil
+	unregistered, err := s.repo.UnregisteredCount(ctx, id)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	return &SyncResponse{Added: n, Unregistered: unregistered}, nil
 }
 
 // ---- untuk modul attempt ----
@@ -556,7 +637,7 @@ func (s *Service) Info(ctx context.Context, schoolID, id uuid.UUID) (*Info, erro
 		TokenLength: row.TokenLength, TokenRotateMinutes: row.TokenRotateMinutes, TokenSecret: row.TokenSecret,
 		MaxAttempts: row.MaxAttempts, PassingScore: row.PassingScore, ResultVisibility: row.ResultVisibility,
 		ReviewVisibility: row.ReviewVisibility, ResultsPublishedAt: row.ResultsPublishedAt, CreatedBy: row.CreatedBy,
-		Timezone: row.Timezone}, nil
+		Timezone: row.Timezone, ExamEventID: row.ExamEventID, EventStatus: row.ExamEventStatus}, nil
 }
 
 // AdjustParticipant dipakai pengawas lewat modul attempt: menambah waktu (menit) dan/atau
@@ -786,17 +867,22 @@ func (s *Service) apply(ctx context.Context, sc *Schedule, req ScheduleRequest) 
 			return apperror.Validation([]apperror.FieldError{{Field: "exam_id", Message: "jadwal hanya dapat dibuat untuk paket ujian yang sudah dipublikasikan"}})
 		}
 	}
-	yearID, err := s.calendar.SemesterYear(ctx, sc.SchoolID, req.SemesterID)
+	ev, err := s.event(ctx, sc.SchoolID, req.ExamEventID)
 	if apperror.HasCode(err, apperror.CodeNotFound) {
-		return apperror.Validation([]apperror.FieldError{{Field: "semester_id", Message: "semester tidak ditemukan"}})
+		return apperror.Validation([]apperror.FieldError{{Field: "exam_event_id", Message: "event ujian tidak ditemukan"}})
 	}
 	if err != nil {
-		return apperror.Internal(err)
+		return err
+	}
+	if err := requireActive(ev); err != nil {
+		return err
 	}
 
-	sc.ExamID, sc.SemesterID, sc.AcademicYearID = req.ExamID, req.SemesterID, yearID
+	// Semester dan tahun pelajaran mengikuti event.
+	sc.ExamID, sc.ExamEventID = req.ExamID, ev.ID
+	sc.SemesterID, sc.AcademicYearID = ev.SemesterID, ev.AcademicYearID
 	sc.Title = strings.TrimSpace(req.Title)
-	sc.Category = orDefault(req.Category, "daily")
+	sc.Category = orDefault(req.Category, CategoryMain)
 	if sc.RemedialOfScheduleID != nil {
 		sc.Category = CategoryRemedial
 	}
@@ -827,7 +913,56 @@ func (s *Service) apply(ctx context.Context, sc *Schedule, req ScheduleRequest) 
 		sc.TokenRotateMinutes, sc.TokenSecret = nil, nil
 	}
 	sc.TokenEnabled = req.TokenEnabled
-	return validateWindow(sc)
+	if err := validateWindow(sc); err != nil {
+		return err
+	}
+	return checkWindow(sc, ev)
+}
+
+// event mengambil event induk jadwal; error dari modul examevent sudah berupa apperror.
+func (s *Service) event(ctx context.Context, schoolID, eventID uuid.UUID) (*EventInfo, error) {
+	ev, err := s.events.Event(ctx, schoolID, eventID)
+	if err != nil {
+		if _, ok := apperror.As(err); ok {
+			return nil, err
+		}
+		return nil, apperror.Internal(err)
+	}
+	return ev, nil
+}
+
+// requireActive: jadwal hanya dapat dibuat, digeser, atau dipublikasikan pada event aktif.
+func requireActive(ev *EventInfo) error {
+	if ev.Status == eventActive {
+		return nil
+	}
+	msg := "Event ujian " + ev.Name + " belum aktif; selesaikan pembayaran event terlebih dahulu"
+	switch ev.Status {
+	case "closed":
+		msg = "Event ujian " + ev.Name + " sudah ditutup"
+	case "cancelled":
+		msg = "Event ujian " + ev.Name + " sudah dibatalkan"
+	}
+	return apperror.Coded(CodeEventNotActive, http.StatusConflict, msg)
+}
+
+// checkWindow: waktu jadwal harus di dalam starts_on..ends_on event menurut zona waktu sekolah.
+func checkWindow(sc *Schedule, ev *EventInfo) error {
+	from, to := EventBounds(ev)
+	if sc.StartsAt.Before(from) || sc.EndsAt.After(to) {
+		return apperror.Validation([]apperror.FieldError{{Field: "starts_at",
+			Message: "waktu jadwal harus di dalam rentang event (" + ev.StartsOn.String() + " s.d. " + ev.EndsOn.String() + ")"}})
+	}
+	return nil
+}
+
+// EventBounds mengubah rentang tanggal event menjadi [awal hari mulai, awal hari setelah selesai)
+// dalam zona waktu sekolah.
+func EventBounds(ev *EventInfo) (time.Time, time.Time) {
+	loc := location(ev.Timezone)
+	from := time.Date(ev.StartsOn.Year(), ev.StartsOn.Month(), ev.StartsOn.Day(), 0, 0, 0, 0, loc)
+	to := time.Date(ev.EndsOn.Year(), ev.EndsOn.Month(), ev.EndsOn.Day()+1, 0, 0, 0, 0, loc)
+	return from, to
 }
 
 func validateWindow(sc *Schedule) error {
@@ -858,7 +993,8 @@ func (s *Service) toResponse(row *ScheduleRow, canEdit, hasAttempts bool, classe
 	loc := location(row.Timezone)
 	res := ScheduleResponse{
 		ID: row.ID, SchoolID: row.SchoolID, ExamID: row.ExamID, ExamTitle: row.ExamTitle, SubjectID: row.SubjectID,
-		SubjectName: row.SubjectName, SemesterID: row.SemesterID, AcademicYearID: row.AcademicYearID, Title: row.Title,
+		SubjectName: row.SubjectName, ExamEventID: row.ExamEventID, ExamEventName: row.ExamEventName,
+		ExamEventStatus: row.ExamEventStatus, SemesterID: row.SemesterID, AcademicYearID: row.AcademicYearID, Title: row.Title,
 		Category: row.Category, RemedialOfScheduleID: row.RemedialOfScheduleID, Timezone: loc.String(),
 		StartsAt: row.StartsAt.In(loc), EndsAt: row.EndsAt.In(loc), DurationMinutes: row.DurationMinutes,
 		HardDeadline: row.HardDeadline, ShuffleQuestions: row.ShuffleQuestions, ShuffleOptions: row.ShuffleOptions,
