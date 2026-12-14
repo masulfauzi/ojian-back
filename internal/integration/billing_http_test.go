@@ -22,6 +22,7 @@ import (
 
 	"github.com/masulfauzi/ojian-back/internal/app"
 	"github.com/masulfauzi/ojian-back/internal/config"
+	"github.com/masulfauzi/ojian-back/internal/storage"
 )
 
 // apiClient menjalankan app lengkap (router, guard, modul) di dalam proses terhadap database uji.
@@ -65,7 +66,10 @@ func (c apiClient) do(method, path, token string, body any) apiResult {
 	return out
 }
 
-func newAPI(t *testing.T, db *gorm.DB) apiClient {
+func newAPI(t *testing.T, db *gorm.DB) apiClient { return newAPIWithStore(t, db, nil) }
+
+// newAPIWithStore seperti newAPI dengan penyimpanan objek (mis. memStore untuk unggahan).
+func newAPIWithStore(t *testing.T, db *gorm.DB, store storage.Storage) apiClient {
 	cfg := &config.Config{
 		App:        config.AppConfig{Name: "ojian-test", Env: config.EnvDevelopment, CORSAllowedOrigins: "*"},
 		JWT:        config.JWTConfig{Secret: "rahasia-uji-integrasi-yang-panjangnya-cukup-32", AccessTTL: time.Hour, RefreshTTL: time.Hour},
@@ -78,7 +82,7 @@ func newAPI(t *testing.T, db *gorm.DB) apiClient {
 		Billing: config.BillingConfig{GraceDays: 14, TrialDays: 30, TrialExamMaxParticipants: 50, InvoiceDueDays: 14,
 			CacheTTL: time.Second},
 	}
-	server, _ := app.New(cfg, db, nil, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	server, _ := app.New(cfg, db, store, slog.New(slog.NewTextHandler(io.Discard, nil)))
 	return apiClient{t: t, app: server}
 }
 
