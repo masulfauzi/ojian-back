@@ -288,6 +288,23 @@ func TestLearningDocHTTP(t *testing.T) {
 	res = api.do(fiber.MethodGet, "/api/v1/learning-docs/me/submissions/"+subID, w.teacherToken, nil)
 	require.Equal(t, 200, res.Status)
 	assert.Equal(t, []string{"upload", "submit", "revision", "remove", "upload", "submit", "approve", "reopen"}, history(res.data()))
+
+	// Aksi peninjau tercatat di audit log sekolah (terbaru dulu).
+	audits := api.do(fiber.MethodGet, "/api/v1/audit-logs?entity_type=learning_doc_submission&entity_id="+subID, w.admin, nil)
+	require.Equal(t, 200, audits.Status, string(audits.Raw))
+	var actions []string
+	for _, it := range audits.Body["data"].([]any) {
+		m := it.(map[string]any)
+		actions = append(actions, m["action"].(string))
+		assert.Equal(t, w.school.String(), m["school_id"])
+		assert.Equal(t, "school_admin", m["actor_role"])
+		assert.Equal(t, "Admin Uji", m["actor_name"])
+	}
+	assert.Equal(t, []string{"learning_doc_submission.reopen", "learning_doc_submission.approve",
+		"learning_doc_submission.revision"}, actions)
+	last := audits.Body["data"].([]any)[0].(map[string]any)["changes"].(map[string]any)
+	assert.Equal(t, "approved", last["status_before"])
+	assert.Equal(t, "Format salah", last["note"])
 	newFile := res.data()["files"].([]any)[0].(map[string]any)["media_id"].(string)
 	res = api.do(fiber.MethodGet, "/api/v1/learning-docs/submissions/"+subID+"/files/"+newFile+"/url", w.teacherToken, nil)
 	require.Equal(t, 200, res.Status, string(res.Raw))
