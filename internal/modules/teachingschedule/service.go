@@ -8,11 +8,11 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
-	"github.com/USERNAME/exam-api/internal/shared/clock"
-	"github.com/USERNAME/exam-api/internal/shared/identity"
-	"github.com/USERNAME/exam-api/internal/shared/idtime"
-	"github.com/USERNAME/exam-api/internal/shared/semesterctx"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/clock"
+	"github.com/masulfauzi/ojian-back/internal/shared/identity"
+	"github.com/masulfauzi/ojian-back/internal/shared/idtime"
+	"github.com/masulfauzi/ojian-back/internal/shared/semesterctx"
 )
 
 // CodeOverlap: slot beririsan dengan slot lain milik guru yang sama.

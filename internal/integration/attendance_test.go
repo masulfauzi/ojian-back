@@ -21,9 +21,9 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/USERNAME/exam-api/internal/modules/attendance"
-	"github.com/USERNAME/exam-api/internal/modules/leave"
-	"github.com/USERNAME/exam-api/internal/shared/date"
+	"github.com/masulfauzi/ojian-back/internal/modules/attendance"
+	"github.com/masulfauzi/ojian-back/internal/modules/leave"
+	"github.com/masulfauzi/ojian-back/internal/shared/date"
 )
 
 func openDB(t *testing.T) *gorm.DB {

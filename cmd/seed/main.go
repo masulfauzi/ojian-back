@@ -13,13 +13,13 @@ import (
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 
-	"github.com/USERNAME/exam-api/internal/config"
-	"github.com/USERNAME/exam-api/internal/database"
-	"github.com/USERNAME/exam-api/internal/modules/role"
-	"github.com/USERNAME/exam-api/internal/modules/user"
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
-	"github.com/USERNAME/exam-api/internal/shared/identity"
-	"github.com/USERNAME/exam-api/internal/shared/validator"
+	"github.com/masulfauzi/ojian-back/internal/config"
+	"github.com/masulfauzi/ojian-back/internal/database"
+	"github.com/masulfauzi/ojian-back/internal/modules/role"
+	"github.com/masulfauzi/ojian-back/internal/modules/user"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/identity"
+	"github.com/masulfauzi/ojian-back/internal/shared/validator"
 )
 
 func main() {

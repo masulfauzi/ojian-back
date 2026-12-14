@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/USERNAME/exam-api/internal/shared/date"
+	"github.com/masulfauzi/ojian-back/internal/shared/date"
 )
 
 func entry(t, c, s uuid.UUID, day string, from, to int16) Entry {

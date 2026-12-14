@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
-	"github.com/USERNAME/exam-api/internal/shared/identity"
-	"github.com/USERNAME/exam-api/internal/shared/middleware"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/identity"
+	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
 )
 
 // ---- fake repository (tanpa database) ----

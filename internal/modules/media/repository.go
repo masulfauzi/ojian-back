@@ -8,7 +8,7 @@ import (
 	"github.com/google/uuid"
 	"gorm.io/gorm"
 
-	"github.com/USERNAME/exam-api/internal/database"
+	"github.com/masulfauzi/ojian-back/internal/database"
 )
 
 var ErrNotFound = errors.New("media tidak ditemukan")

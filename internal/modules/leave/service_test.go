@@ -10,10 +10,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
-	"github.com/USERNAME/exam-api/internal/shared/clock"
-	"github.com/USERNAME/exam-api/internal/shared/date"
-	"github.com/USERNAME/exam-api/internal/shared/identity"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/clock"
+	"github.com/masulfauzi/ojian-back/internal/shared/date"
+	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 )
 
 type fakeRepo struct {

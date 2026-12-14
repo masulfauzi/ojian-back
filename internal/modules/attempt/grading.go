@@ -10,10 +10,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/USERNAME/exam-api/internal/database"
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
-	"github.com/USERNAME/exam-api/internal/shared/identity"
-	"github.com/USERNAME/exam-api/internal/shared/pagination"
+	"github.com/masulfauzi/ojian-back/internal/database"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/identity"
+	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
 )
 
 // GradeAttempt menilai semua jawaban satu pengerjaan yang sudah dikumpulkan lalu menjumlahkan skor

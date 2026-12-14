@@ -9,10 +9,10 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
-	"github.com/USERNAME/exam-api/internal/shared/date"
-	"github.com/USERNAME/exam-api/internal/shared/identity"
-	"github.com/USERNAME/exam-api/internal/shared/pagination"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/date"
+	"github.com/masulfauzi/ojian-back/internal/shared/identity"
+	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
 )
 
 var yearNamePattern = regexp.MustCompile(`^[0-9]{4}/[0-9]{4}$`)

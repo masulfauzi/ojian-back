@@ -8,10 +8,10 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/USERNAME/exam-api/internal/database"
-	"github.com/USERNAME/exam-api/internal/shared/date"
-	"github.com/USERNAME/exam-api/internal/shared/pagination"
-	"github.com/USERNAME/exam-api/internal/shared/semesterctx"
+	"github.com/masulfauzi/ojian-back/internal/database"
+	"github.com/masulfauzi/ojian-back/internal/shared/date"
+	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
+	"github.com/masulfauzi/ojian-back/internal/shared/semesterctx"
 )
 
 var (

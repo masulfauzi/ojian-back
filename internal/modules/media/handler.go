@@ -5,10 +5,10 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
-	"github.com/USERNAME/exam-api/internal/shared/middleware"
-	"github.com/USERNAME/exam-api/internal/shared/response"
-	"github.com/USERNAME/exam-api/internal/shared/validator"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
+	"github.com/masulfauzi/ojian-back/internal/shared/response"
+	"github.com/masulfauzi/ojian-back/internal/shared/validator"
 )
 
 // Handler adalah lapisan HTTP modul media.

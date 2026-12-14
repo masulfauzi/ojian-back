@@ -12,7 +12,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/USERNAME/exam-api/internal/config"
+	"github.com/masulfauzi/ojian-back/internal/config"
 )
 
 // Connect membuka koneksi, mengatur connection pool, lalu memastikan database bisa dijangkau.

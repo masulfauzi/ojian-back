@@ -7,8 +7,8 @@ import (
 
 	"github.com/gofiber/fiber/v2"
 
-	"github.com/USERNAME/exam-api/internal/shared/middleware"
-	"github.com/USERNAME/exam-api/internal/shared/ratelimit"
+	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
+	"github.com/masulfauzi/ojian-back/internal/shared/ratelimit"
 )
 
 type Module struct {

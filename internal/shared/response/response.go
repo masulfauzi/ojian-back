@@ -4,8 +4,8 @@ package response
 import (
 	"github.com/gofiber/fiber/v2"
 
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
-	"github.com/USERNAME/exam-api/internal/shared/pagination"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
 )
 
 // SuccessBody adalah bentuk response sukses. `meta` hanya diisi pada endpoint list.

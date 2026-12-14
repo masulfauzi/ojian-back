@@ -18,12 +18,12 @@ import (
 	"github.com/xuri/excelize/v2"
 	"gorm.io/gorm"
 
-	"github.com/USERNAME/exam-api/internal/database"
-	"github.com/USERNAME/exam-api/internal/modules/journal"
-	"github.com/USERNAME/exam-api/internal/modules/teachingschedule"
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
-	"github.com/USERNAME/exam-api/internal/shared/clock"
-	"github.com/USERNAME/exam-api/internal/shared/identity"
+	"github.com/masulfauzi/ojian-back/internal/database"
+	"github.com/masulfauzi/ojian-back/internal/modules/journal"
+	"github.com/masulfauzi/ojian-back/internal/modules/teachingschedule"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/clock"
+	"github.com/masulfauzi/ojian-back/internal/shared/identity"
 )
 
 type allowSubjects struct{}

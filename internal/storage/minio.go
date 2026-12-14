@@ -11,7 +11,7 @@ import (
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
 
-	"github.com/USERNAME/exam-api/internal/config"
+	"github.com/masulfauzi/ojian-back/internal/config"
 )
 
 // region dipakai klien presign agar pembuatan URL tidak perlu memanggil MinIO.

@@ -1,4 +1,4 @@
-module github.com/USERNAME/exam-api
+module github.com/masulfauzi/ojian-back
 
 go 1.23.6
 

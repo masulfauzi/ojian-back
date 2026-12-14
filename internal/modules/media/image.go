@@ -17,7 +17,7 @@ import (
 	"github.com/disintegration/imaging"
 	_ "golang.org/x/image/webp" // hanya decode
 
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
 )
 
 // Kode error unggahan (lihat issue-presensi.md, tabel kode error).

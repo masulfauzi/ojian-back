@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
 )
 
 func TestSchoolScope(t *testing.T) {

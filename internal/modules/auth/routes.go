@@ -6,7 +6,7 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/gofiber/fiber/v2/middleware/limiter"
 
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
 )
 
 const (

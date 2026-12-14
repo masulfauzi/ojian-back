@@ -11,11 +11,11 @@ import (
 	"github.com/gofiber/swagger"
 	"gorm.io/gorm"
 
-	"github.com/USERNAME/exam-api/internal/config"
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
-	"github.com/USERNAME/exam-api/internal/shared/middleware"
-	"github.com/USERNAME/exam-api/internal/shared/response"
-	"github.com/USERNAME/exam-api/internal/storage"
+	"github.com/masulfauzi/ojian-back/internal/config"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
+	"github.com/masulfauzi/ojian-back/internal/shared/response"
+	"github.com/masulfauzi/ojian-back/internal/storage"
 )
 
 // New merakit Fiber app lengkap dengan middleware global dan semua modul. Pekerjaan latar belakang

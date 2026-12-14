@@ -2,8 +2,8 @@
 package exam
 
 import (
-	"github.com/USERNAME/exam-api/internal/shared/middleware"
-	"github.com/USERNAME/exam-api/internal/shared/validator"
+	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
+	"github.com/masulfauzi/ojian-back/internal/shared/validator"
 )
 
 type Module struct {

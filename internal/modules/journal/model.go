@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/USERNAME/exam-api/internal/shared/date"
+	"github.com/masulfauzi/ojian-back/internal/shared/date"
 )
 
 // Journal adalah satu sesi mengajar. DayOfWeek adalah kolom turunan (baca-saja).

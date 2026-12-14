@@ -10,7 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/microcosm-cc/bluemonday"
 
-	"github.com/USERNAME/exam-api/internal/modules/question/grader"
+	"github.com/masulfauzi/ojian-back/internal/modules/question/grader"
 )
 
 // htmlPolicy: HTML dari editor (TipTap) — tag umum konten, kelas KaTeX, dan referensi media

@@ -5,7 +5,7 @@ package identity
 import (
 	"github.com/google/uuid"
 
-	"github.com/USERNAME/exam-api/internal/shared/apperror"
+	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
 )
 
 // Kode role sistem (dibuat oleh migrasi 000008). Dipakai lintas modul untuk aturan hak akses.

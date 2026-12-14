@@ -8,11 +8,11 @@ import (
 	"github.com/gofiber/fiber/v2"
 	"github.com/google/uuid"
 
-	"github.com/USERNAME/exam-api/internal/shared/middleware"
-	"github.com/USERNAME/exam-api/internal/shared/pagination"
-	"github.com/USERNAME/exam-api/internal/shared/response"
-	"github.com/USERNAME/exam-api/internal/shared/semesterctx"
-	"github.com/USERNAME/exam-api/internal/shared/validator"
+	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
+	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
+	"github.com/masulfauzi/ojian-back/internal/shared/response"
+	"github.com/masulfauzi/ojian-back/internal/shared/semesterctx"
+	"github.com/masulfauzi/ojian-back/internal/shared/validator"
 )
 
 // xlsxType adalah Content-Type berkas Excel.

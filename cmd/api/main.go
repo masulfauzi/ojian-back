@@ -21,11 +21,11 @@ import (
 	"time"
 	_ "time/tzdata" // data zona waktu tertanam agar time.LoadLocation jalan di container minimal
 
-	_ "github.com/USERNAME/exam-api/docs"
-	"github.com/USERNAME/exam-api/internal/app"
-	"github.com/USERNAME/exam-api/internal/config"
-	"github.com/USERNAME/exam-api/internal/database"
-	"github.com/USERNAME/exam-api/internal/storage"
+	_ "github.com/masulfauzi/ojian-back/docs"
+	"github.com/masulfauzi/ojian-back/internal/app"
+	"github.com/masulfauzi/ojian-back/internal/config"
+	"github.com/masulfauzi/ojian-back/internal/database"
+	"github.com/masulfauzi/ojian-back/internal/storage"
 )
 
 func main() {

@@ -3,7 +3,7 @@ package student
 import (
 	"github.com/gofiber/fiber/v2"
 
-	"github.com/USERNAME/exam-api/internal/shared/middleware"
+	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
 )
 
 // menuCode adalah kode menu yang menjadi dasar hak akses endpoint modul ini.

@@ -5,7 +5,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/USERNAME/exam-api/internal/database"
+	"github.com/masulfauzi/ojian-back/internal/database"
 )
 
 const (

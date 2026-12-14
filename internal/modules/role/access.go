@@ -7,9 +7,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/USERNAME/exam-api/internal/shared/cache"
-	"github.com/USERNAME/exam-api/internal/shared/identity"
-	"github.com/USERNAME/exam-api/internal/shared/middleware"
+	"github.com/masulfauzi/ojian-back/internal/shared/cache"
+	"github.com/masulfauzi/ojian-back/internal/shared/identity"
+	"github.com/masulfauzi/ojian-back/internal/shared/middleware"
 )
 
 // AccessTTL adalah umur cache hak akses dan info role. Perubahan data tetap langsung berlaku
