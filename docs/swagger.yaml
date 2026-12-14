@@ -582,7 +582,6 @@ definitions:
     properties:
       criteria:
         additionalProperties:
-          format: float64
           type: number
         example:
           k1: 3
@@ -2377,6 +2376,16 @@ definitions:
         example: /question-bank
         maxLength: 255
         type: string
+      product:
+        description: 'Product: core|admin|learning|exam. Kosong = core saat create,
+          tidak berubah saat update.'
+        enum:
+        - core
+        - admin
+        - learning
+        - exam
+        example: exam
+        type: string
       sort_order:
         example: 10
         minimum: 0
@@ -2424,6 +2433,14 @@ definitions:
         type: string
       path:
         example: /users
+        type: string
+      product:
+        enum:
+        - core
+        - admin
+        - learning
+        - exam
+        example: core
         type: string
       sort_order:
         example: 20

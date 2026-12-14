@@ -15135,8 +15135,7 @@ const docTemplate = `{
                 "criteria": {
                     "type": "object",
                     "additionalProperties": {
-                        "type": "number",
-                        "format": "float64"
+                        "type": "number"
                     },
                     "example": {
                         "k1": 3,
@@ -17572,6 +17571,17 @@ const docTemplate = `{
                     "maxLength": 255,
                     "example": "/question-bank"
                 },
+                "product": {
+                    "description": "Product: core|admin|learning|exam. Kosong = core saat create, tidak berubah saat update.",
+                    "type": "string",
+                    "enum": [
+                        "core",
+                        "admin",
+                        "learning",
+                        "exam"
+                    ],
+                    "example": "exam"
+                },
                 "sort_order": {
                     "type": "integer",
                     "minimum": 0,
@@ -17631,6 +17641,16 @@ const docTemplate = `{
                 "path": {
                     "type": "string",
                     "example": "/users"
+                },
+                "product": {
+                    "type": "string",
+                    "enum": [
+                        "core",
+                        "admin",
+                        "learning",
+                        "exam"
+                    ],
+                    "example": "core"
                 },
                 "sort_order": {
                     "type": "integer",
