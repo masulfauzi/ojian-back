@@ -79,15 +79,20 @@ type Permission struct {
 
 // SidebarMenu adalah node pohon menu sidebar role aktif.
 type SidebarMenu struct {
-	ID        uuid.UUID     `json:"id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
-	ParentID  *uuid.UUID    `json:"parent_id" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
-	Code      string        `json:"code" example:"users"`
-	Name      string        `json:"name" example:"Pengguna"`
-	Type      string        `json:"type" example:"page"`
-	Path      *string       `json:"path" example:"/users"`
-	Icon      *string       `json:"icon" example:"pi pi-users"`
-	SortOrder int           `json:"sort_order" example:"20"`
-	Children  []SidebarMenu `json:"children,omitempty"`
+	ID        uuid.UUID  `json:"id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	ParentID  *uuid.UUID `json:"parent_id" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Code      string     `json:"code" example:"users"`
+	Name      string     `json:"name" example:"Pengguna"`
+	Type      string     `json:"type" example:"page"`
+	Path      *string    `json:"path" example:"/users"`
+	Icon      *string    `json:"icon" example:"pi pi-users"`
+	SortOrder int        `json:"sort_order" example:"20"`
+	// Product: produk SaaS pemilik menu (core|admin|learning|exam).
+	Product string `json:"product" enums:"core,admin,learning,exam" example:"learning"`
+	// Locked: produk belum aktif/kedaluwarsa untuk sekolah ini; halaman read-only (tampilkan gembok
+	// dan tombol "Aktifkan"). Selalu false untuk pengguna platform dan produk core/exam.
+	Locked   bool          `json:"locked" example:"false"`
+	Children []SidebarMenu `json:"children,omitempty"`
 }
 
 // RegisterSchoolRequest adalah form pendaftaran mandiri sekolah beserta akun admin sekolahnya.

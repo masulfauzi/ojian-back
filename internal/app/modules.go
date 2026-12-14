@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"log/slog"
+	"time"
 
 	"github.com/gofiber/fiber/v2"
 	"gorm.io/gorm"
@@ -13,6 +14,7 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/modules/attempt"
 	"github.com/masulfauzi/ojian-back/internal/modules/attendance"
 	"github.com/masulfauzi/ojian-back/internal/modules/auth"
+	"github.com/masulfauzi/ojian-back/internal/modules/billing"
 	holidaycal "github.com/masulfauzi/ojian-back/internal/modules/calendar"
 	"github.com/masulfauzi/ojian-back/internal/modules/classroom"
 	"github.com/masulfauzi/ojian-back/internal/modules/exam"
@@ -67,19 +69,33 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	roleService := role.NewService(roleRepo, access, schoolCheck)
 	menuService := menu.NewService(menuRepo, access)
 
+	// Penagihan & langganan. billing dan examevent saling membutuhkan: events.events diisi setelah
+	// examevent.Service dibuat.
+	tx := database.NewTransactor(db)
+	clk := clock.Real{}
+	events := &billingEvents{}
+	billingService := billing.NewService(billing.NewRepository(db), events, tx, clk, billing.Options{
+		GracePeriod:              time.Duration(cfg.Billing.GraceDays) * 24 * time.Hour,
+		TrialPeriod:              time.Duration(cfg.Billing.TrialDays) * 24 * time.Hour,
+		TrialExamMaxParticipants: cfg.Billing.TrialExamMaxParticipants,
+		DuePeriod:                time.Duration(cfg.Billing.InvoiceDueDays) * 24 * time.Hour,
+		CacheTTL:                 cfg.Billing.CacheTTL,
+		FallbackExamPrice:        float64(cfg.Exam.PricePerParticipant),
+	})
+
 	tokens := auth.NewTokenManager(cfg.JWT.Secret, cfg.JWT.AccessTTL, cfg.JWT.RefreshTTL)
 	authService := auth.NewService(
 		authUserFinder{users: userRepo, roles: roleRepo},
 		authSchoolFinder{repo: schoolRepo},
 		authAccessProvider{access: access},
-		schoolRegistrar{tx: database.NewTransactor(db), schools: schoolService, users: userService},
+		schoolRegistrar{tx: tx, schools: schoolService, users: userService, billing: billingService},
+		billingService,
 		tokens,
 		cfg.BcryptCost,
 	)
 
 	// Akademik. student dan classroom saling membutuhkan: classPlacer.classes diisi setelah
 	// classroom.Service dibuat.
-	tx := database.NewTransactor(db)
 	academicService := academic.NewService(academic.NewRepository(db))
 	calendar := academicCalendar{academic: academicService}
 	classPlacer := &studentClassPlacer{calendar: calendar}
@@ -94,7 +110,6 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	subjectService := subject.NewService(subject.NewRepository(db))
 	usage := &mediaUsage{}
 	mediaService := media.NewService(media.NewRepository(db), store, usage, cfg.Storage.URLTTL, cfg.Storage.MaxSizeBytes)
-	clk := clock.Real{}
 	mediaService.ConfigureAttendance(media.AttendanceOptions{
 		Clock: clk, SignedURLTTL: cfg.Attendance.SignedURLTTL,
 		MaxSelfieBytes: cfg.Attendance.MaxSelfieBytes, MaxProofBytes: cfg.Attendance.MaxLeaveFileBytes,
@@ -106,10 +121,10 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 	usage.questions = questionService
 
 	// Ujian: event, paket, jadwal, dan pengerjaan. schedule dan attempt saling membutuhkan:
-	// deadlines.attempts diisi setelah attempt.Service dibuat. Harga dan invoice event sementara
-	// statis/no-op sampai fase penagihan.
+	// deadlines.attempts diisi setelah attempt.Service dibuat. Harga dan invoice event dari billing.
 	examEventService := examevent.NewService(examevent.NewRepository(db), examEventCalendar{academic: academicService},
-		examevent.StaticPrice(cfg.Exam.PricePerParticipant), examevent.NoopInvoices{}, tx, clk)
+		examEventPrices{billing: billingService}, examEventInvoices{billing: billingService}, tx, clk)
+	events.events = examEventService
 	examService := exam.NewService(exam.NewRepository(db), examQuestions{questions: questionService}, subjectService, tx)
 	deadlines := &attemptDeadlines{}
 	scheduleService := schedule.NewService(schedule.NewRepository(db), scheduleExams{exams: examService},
@@ -122,6 +137,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 
 	// Autentikasi (validasi role aktif per request) + otorisasi berbasis menu.
 	guard := middleware.NewGuard(tokens, activeRoleChecker{users: userService, access: access}, access)
+	guard.UseProducts(billingService)
 
 	// Presensi dan izin.
 	perms := permissionAdapter{guard: guard}
@@ -150,6 +166,20 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 				}
 				return err
 			}},
+			scheduler.Job{Name: "exam:cancel_unpaid_events", Interval: cfg.Jobs.CloseEventsInterval, Run: func(ctx context.Context) error {
+				n, err := examEventService.CancelUnpaidExpired(ctx)
+				if n > 0 {
+					logger.Info("event ujian belum dibayar dibatalkan", slog.Int("event", n))
+				}
+				return err
+			}},
+			scheduler.Job{Name: "billing:expire_entitlements", Interval: cfg.Jobs.BillingInterval, Run: func(ctx context.Context) error {
+				n, err := billingService.ExpireEntitlements(ctx)
+				if n > 0 {
+					logger.Info("langganan kedaluwarsa ditandai", slog.Int("langganan", n))
+				}
+				return err
+			}},
 			scheduler.Job{Name: "media:cleanup_expired", Interval: cfg.Jobs.CleanupInterval, Run: func(ctx context.Context) error {
 				_, err := mediaService.CleanupExpired(ctx)
 				return err
@@ -174,6 +204,7 @@ func registerModules(api fiber.Router, cfg *config.Config, db *gorm.DB, store st
 		media.New(mediaService, guard, cfg.Attendance.UploadPerMinute),
 		question.New(questionService, validate, guard),
 		examevent.New(examEventService, validate, guard),
+		billing.New(billingService, validate, guard),
 		exam.New(examService, validate, guard),
 		schedule.New(scheduleService, validate, guard),
 		attempt.New(attemptService, validate, guard),

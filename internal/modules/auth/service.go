@@ -84,6 +84,11 @@ type AccessProvider interface {
 	Permissions(ctx context.Context, roleID uuid.UUID) (map[string]Permission, error)
 }
 
+// ProductChecker memeriksa status produk sekolah (modul billing) untuk gembok menu.
+type ProductChecker interface {
+	IsActive(ctx context.Context, schoolID uuid.UUID, product string) (bool, error)
+}
+
 const msgInvalidCredentials = "Login atau password salah"
 
 // npsnPattern: Nomor Pokok Sekolah Nasional, 8 digit.
@@ -95,6 +100,7 @@ type Service struct {
 	schools    SchoolFinder
 	access     AccessProvider
 	registrar  SchoolRegistrar
+	products   ProductChecker
 	tokens     *TokenManager
 	bcryptCost int
 	now        func() time.Time
@@ -103,10 +109,10 @@ type Service struct {
 }
 
 func NewService(users UserFinder, schools SchoolFinder, access AccessProvider, registrar SchoolRegistrar,
-	tokens *TokenManager, bcryptCost int) *Service {
+	products ProductChecker, tokens *TokenManager, bcryptCost int) *Service {
 	dummy, _ := bcrypt.GenerateFromPassword([]byte("dummy-password-for-timing"), bcryptCost)
 	return &Service{
-		users: users, schools: schools, access: access, registrar: registrar, tokens: tokens,
+		users: users, schools: schools, access: access, registrar: registrar, products: products, tokens: tokens,
 		bcryptCost: bcryptCost, now: time.Now, dummyHash: dummy,
 	}
 }
@@ -239,6 +245,30 @@ func (s *Service) Menus(ctx context.Context, actor identity.Identity) ([]Sidebar
 	}
 	if menus == nil {
 		menus = []SidebarMenu{}
+	}
+	if actor.IsPlatform() || s.products == nil {
+		return menus, nil
+	}
+	active := map[string]bool{}
+	var lockErr error
+	var mark func(items []SidebarMenu)
+	mark = func(items []SidebarMenu) {
+		for i := range items {
+			p := items[i].Product
+			if p != "" && lockErr == nil {
+				ok, seen := active[p]
+				if !seen {
+					ok, lockErr = s.products.IsActive(ctx, *actor.SchoolID, p)
+					active[p] = ok
+				}
+				items[i].Locked = !ok
+			}
+			mark(items[i].Children)
+		}
+	}
+	mark(menus)
+	if lockErr != nil {
+		return nil, apperror.Internal(lockErr)
 	}
 	return menus, nil
 }

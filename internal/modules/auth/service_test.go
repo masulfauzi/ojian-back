@@ -140,7 +140,7 @@ func newFixture(t *testing.T) *fixture {
 	f.tokens = NewTokenManager(testSecret, 15*time.Minute, 24*time.Hour)
 	f.registrar = &fakeRegistrar{users: f.users, schools: f.schools, registered: map[string]bool{"20100001": true},
 		adminRole: AccountRole{ID: uuid.New(), Code: identity.RoleSchoolAdmin, Name: "Admin Sekolah", IsDefault: true, IsActive: true}}
-	f.svc = NewService(f.users, f.schools, fakeAccess{}, f.registrar, f.tokens, bcrypt.MinCost)
+	f.svc = NewService(f.users, f.schools, fakeAccess{}, f.registrar, nil, f.tokens, bcrypt.MinCost)
 	return f
 }
 
@@ -426,4 +426,40 @@ func TestRegisterSchool_PropagatesValidationFromRegistrar(t *testing.T) {
 	_, err := f.svc.RegisterSchool(context.Background(), validRegistration())
 	appErr := requireCode(t, err, apperror.CodeConflict)
 	assert.Equal(t, "Username sudah digunakan", appErr.Message)
+}
+
+type treeAccess struct{ fakeAccess }
+
+func (treeAccess) MenuTree(context.Context, uuid.UUID) ([]SidebarMenu, error) {
+	return []SidebarMenu{
+		{Code: "dashboard", Product: "core"},
+		{Code: "attendance", Product: "learning", Children: []SidebarMenu{{Code: "my_attendance", Product: "learning"}}},
+		{Code: "exam_events", Product: "exam"},
+	}, nil
+}
+
+type fakeProducts map[string]bool
+
+func (f fakeProducts) IsActive(_ context.Context, _ uuid.UUID, p string) (bool, error) {
+	if p == "core" || p == "exam" {
+		return true, nil
+	}
+	return f[p], nil
+}
+
+func TestMenusLocked(t *testing.T) {
+	school := uuid.New()
+	svc := NewService(nil, nil, treeAccess{}, nil, fakeProducts{"learning": false}, nil, bcrypt.MinCost)
+	ctx := context.Background()
+
+	menus, err := svc.Menus(ctx, identity.Identity{UserID: uuid.New(), SchoolID: &school})
+	require.NoError(t, err)
+	assert.False(t, menus[0].Locked, "core")
+	assert.True(t, menus[1].Locked, "learning tidak aktif")
+	assert.True(t, menus[1].Children[0].Locked)
+	assert.False(t, menus[2].Locked, "ujian dikunci per event, bukan per menu")
+
+	menus, err = svc.Menus(ctx, identity.Identity{UserID: uuid.New()})
+	require.NoError(t, err)
+	assert.False(t, menus[1].Locked, "pengguna platform tidak dikunci")
 }

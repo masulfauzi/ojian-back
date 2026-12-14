@@ -167,7 +167,7 @@ func (h *Handler) Me(c *fiber.Ctx) error {
 // Menus godoc
 //
 //	@Summary		Menu sidebar role aktif
-//	@Description	Pohon menu yang boleh dilihat role aktif. Grup tampil bila ada anak yang boleh dilihat.
+//	@Description	Pohon menu yang boleh dilihat role aktif. Grup tampil bila ada anak yang boleh dilihat. Setiap menu membawa product dan locked (produk belum aktif/kedaluwarsa untuk sekolah: halaman read-only, tampilkan gembok + tombol Aktifkan).
 //	@Tags			Auth
 //	@Produce		json
 //	@Security		BearerAuth

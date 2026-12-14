@@ -30,10 +30,25 @@ type Config struct {
 	Jobs       JobsConfig
 	Journal    JournalConfig
 	Exam       ExamConfig
+	Billing    BillingConfig
 }
 
-// ExamConfig mengatur event ujian. PricePerParticipant (rupiah) dipakai sebelum harga diambil dari
-// paket langganan (fase penagihan).
+// BillingConfig mengatur penagihan & langganan (modul billing).
+type BillingConfig struct {
+	// GraceDays: masa tenggang produk semester sejak awal semester (hari).
+	GraceDays int
+	// TrialDays: trial administrasi + pembelajaran saat pendaftaran mandiri sekolah (hari).
+	TrialDays int
+	// TrialExamMaxParticipants: batas peserta event ujian gratis (jatah trial).
+	TrialExamMaxParticipants int
+	// InvoiceDueDays: jatuh tempo invoice sejak terbit (hari).
+	InvoiceDueDays int
+	// CacheTTL: umur cache status produk.
+	CacheTTL time.Duration
+}
+
+// ExamConfig mengatur event ujian. PricePerParticipant (rupiah) hanya cadangan bila belum ada paket
+// ujian aktif di tabel plans.
 type ExamConfig struct {
 	PricePerParticipant int
 }
@@ -63,8 +78,11 @@ type JobsConfig struct {
 	Enabled           bool
 	CloseDaysInterval time.Duration
 	CleanupInterval   time.Duration
-	// CloseEventsInterval: interval penutupan otomatis event ujian yang sudah lewat ends_on.
+	// CloseEventsInterval: interval penutupan otomatis event ujian yang sudah lewat ends_on, juga
+	// pembatalan event yang belum dibayar sampai ends_on lewat.
 	CloseEventsInterval time.Duration
+	// BillingInterval: interval penandaan entitlement yang kedaluwarsa.
+	BillingInterval time.Duration
 }
 
 // StorageConfig mengatur penyimpanan objek (MinIO/S3) untuk media soal.
@@ -180,6 +198,14 @@ func Load() (*Config, error) {
 			CloseDaysInterval:   time.Duration(l.int("JOB_CLOSE_DAYS_INTERVAL_SECONDS", 300)) * time.Second,
 			CleanupInterval:     time.Duration(l.int("JOB_CLEANUP_INTERVAL_MINUTES", 60)) * time.Minute,
 			CloseEventsInterval: time.Duration(l.int("JOB_CLOSE_EVENTS_INTERVAL_SECONDS", 300)) * time.Second,
+			BillingInterval:     time.Duration(l.int("JOB_BILLING_INTERVAL_SECONDS", 300)) * time.Second,
+		},
+		Billing: BillingConfig{
+			GraceDays:                l.int("BILLING_GRACE_DAYS", 14),
+			TrialDays:                l.int("BILLING_TRIAL_DAYS", 30),
+			TrialExamMaxParticipants: l.int("BILLING_TRIAL_EXAM_MAX_PARTICIPANTS", 50),
+			InvoiceDueDays:           l.int("BILLING_INVOICE_DUE_DAYS", 14),
+			CacheTTL:                 time.Duration(l.int("BILLING_CACHE_SECONDS", 60)) * time.Second,
 		},
 		Exam: ExamConfig{
 			PricePerParticipant: l.int("EXAM_PRICE_PER_PARTICIPANT", 0),
@@ -235,6 +261,14 @@ func Load() (*Config, error) {
 
 	if cfg.Jobs.CloseEventsInterval < 10*time.Second {
 		l.errs = append(l.errs, "JOB_CLOSE_EVENTS_INTERVAL_SECONDS minimal 10")
+	}
+	if cfg.Jobs.BillingInterval < 10*time.Second {
+		l.errs = append(l.errs, "JOB_BILLING_INTERVAL_SECONDS minimal 10")
+	}
+	if b := cfg.Billing; b.GraceDays < 0 || b.TrialDays < 0 || b.TrialExamMaxParticipants < 0 ||
+		b.InvoiceDueDays < 1 || b.CacheTTL < time.Second {
+		l.errs = append(l.errs, "BILLING_GRACE_DAYS, BILLING_TRIAL_DAYS, BILLING_TRIAL_EXAM_MAX_PARTICIPANTS tidak boleh negatif; "+
+			"BILLING_INVOICE_DUE_DAYS dan BILLING_CACHE_SECONDS minimal 1")
 	}
 	if cfg.Exam.PricePerParticipant < 0 {
 		l.errs = append(l.errs, "EXAM_PRICE_PER_PARTICIPANT tidak boleh negatif")

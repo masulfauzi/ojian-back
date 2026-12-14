@@ -13,6 +13,7 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/modules/attempt"
 	"github.com/masulfauzi/ojian-back/internal/modules/attendance"
 	"github.com/masulfauzi/ojian-back/internal/modules/auth"
+	"github.com/masulfauzi/ojian-back/internal/modules/billing"
 	"github.com/masulfauzi/ojian-back/internal/modules/classroom"
 	"github.com/masulfauzi/ojian-back/internal/modules/exam"
 	"github.com/masulfauzi/ojian-back/internal/modules/examevent"
@@ -229,7 +230,7 @@ func toSidebar(menus []role.SidebarMenu) []auth.SidebarMenu {
 	for _, m := range menus {
 		node := auth.SidebarMenu{
 			ID: m.ID, ParentID: m.ParentID, Code: m.Code, Name: m.Name,
-			Type: m.Type, Path: m.Path, Icon: m.Icon, SortOrder: m.SortOrder,
+			Type: m.Type, Path: m.Path, Icon: m.Icon, SortOrder: m.SortOrder, Product: m.Product,
 		}
 		if len(m.Children) > 0 {
 			node.Children = toSidebar(m.Children)
@@ -239,12 +240,14 @@ func toSidebar(menus []role.SidebarMenu) []auth.SidebarMenu {
 	return out
 }
 
-// schoolRegistrar memenuhi auth.SchoolRegistrar: membuat sekolah (modul school) dan admin
-// sekolahnya (modul user) dalam satu transaksi, sehingga tidak ada sekolah tanpa admin.
+// schoolRegistrar memenuhi auth.SchoolRegistrar: membuat sekolah (modul school), admin sekolahnya
+// (modul user), dan trial produk (modul billing) dalam satu transaksi, sehingga tidak ada sekolah
+// tanpa admin atau tanpa trial.
 type schoolRegistrar struct {
 	tx      database.Transactor
 	schools *school.Service
 	users   *user.Service
+	billing *billing.Service
 }
 
 func (a schoolRegistrar) NPSNRegistered(ctx context.Context, npsn string) (bool, error) {
@@ -283,7 +286,7 @@ func (a schoolRegistrar) RegisterSchool(ctx context.Context, req auth.RegisterSc
 			return err
 		}
 		adminID = admin.ID
-		return nil
+		return a.billing.StartTrial(ctx, sc.ID)
 	})
 	return adminID, err
 }
@@ -710,4 +713,68 @@ func (a leaveEffects) ApplyLeave(ctx context.Context, in leave.Effect) (int, err
 func (a leaveEffects) RevokeLeave(ctx context.Context, in leave.Effect) (int, error) {
 	return a.attendance.RevokeLeave(ctx, attendance.RevokeLeaveInput{SchoolID: in.SchoolID, LeaveID: in.LeaveID,
 		StudentID: in.StudentID, ActorID: in.ActorID, Reason: in.Reason})
+}
+
+// ---- penagihan: billing ↔ examevent ----
+
+// examEventPrices memenuhi examevent.PriceProvider: harga paket ujian aktif.
+type examEventPrices struct {
+	billing *billing.Service
+}
+
+func (a examEventPrices) PricePerParticipant(ctx context.Context, schoolID uuid.UUID) (float64, error) {
+	return a.billing.ExamPrice(ctx, schoolID)
+}
+
+// examEventInvoices memenuhi examevent.InvoiceIssuer memakai billing.Service (ikut transaksi event).
+type examEventInvoices struct {
+	billing *billing.Service
+}
+
+func toEventIssued(inv *billing.IssuedInvoice) *examevent.IssuedInvoice {
+	return &examevent.IssuedInvoice{ID: inv.ID, Number: inv.Number, UnitPrice: inv.UnitPrice, Amount: inv.Amount, Paid: inv.Paid}
+}
+
+func (a examEventInvoices) IssueEventInvoice(ctx context.Context, req examevent.InvoiceRequest) (*examevent.IssuedInvoice, error) {
+	inv, err := a.billing.IssueEventInvoice(ctx, billing.EventInvoiceInput{SchoolID: req.SchoolID, EventID: req.EventID,
+		EventName: req.EventName, Participants: req.Participants, PricePerParticipant: req.PricePerParticipant})
+	if err != nil {
+		return nil, err
+	}
+	return toEventIssued(inv), nil
+}
+
+func (a examEventInvoices) IssueAddonInvoice(ctx context.Context, req examevent.AddonInvoiceRequest) (*examevent.IssuedInvoice, error) {
+	students := make([]billing.AddonStudent, len(req.Students))
+	for i, s := range req.Students {
+		students[i] = billing.AddonStudent{ID: s.ID, Name: s.Name, NIS: s.NIS}
+	}
+	inv, err := a.billing.IssueAddonInvoice(ctx, billing.AddonInvoiceInput{SchoolID: req.SchoolID, EventID: req.EventID,
+		EventName: req.EventName, PricePerParticipant: req.PricePerParticipant, Students: students})
+	if err != nil {
+		return nil, err
+	}
+	return toEventIssued(inv), nil
+}
+
+func (a examEventInvoices) VoidEventInvoices(ctx context.Context, eventID uuid.UUID, reason string) error {
+	return a.billing.VoidEventInvoices(ctx, eventID, reason)
+}
+
+// billingEvents memenuhi billing.ExamEvents; events diisi setelah examevent.Service dibuat (examevent
+// juga membutuhkan billing untuk harga dan invoice).
+type billingEvents struct {
+	events *examevent.Service
+}
+
+func (a *billingEvents) Activate(ctx context.Context, eventID uuid.UUID) error {
+	return a.events.Activate(ctx, eventID)
+}
+
+func (a *billingEvents) AddParticipants(ctx context.Context, eventID uuid.UUID, studentIDs []uuid.UUID, invoiceID *uuid.UUID) (int, error) {
+	return a.events.AddParticipants(ctx, eventID, studentIDs, invoiceID)
+}
+
+func (a *billingEvents) CancelUnpaid(ctx context.Context, eventID uuid.UUID, reason string) error {
+	return a.events.CancelUnpaid(ctx, eventID, reason)
 }
