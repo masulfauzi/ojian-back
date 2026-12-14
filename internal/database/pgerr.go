@@ -51,3 +51,15 @@ func IsFKViolation(err error) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && pgErr.Code == "23503"
 }
+
+// pgCodeBillingGuard adalah kode error kustom trigger penjaga invoice (BL001).
+const pgCodeBillingGuard = "BL001"
+
+// BillingGuardMessage mengembalikan pesan trigger penjaga invoice (BL001), bila err berasal darinya.
+func BillingGuardMessage(err error) (string, bool) {
+	var pgErr *pgconn.PgError
+	if errors.As(err, &pgErr) && pgErr.Code == pgCodeBillingGuard {
+		return pgErr.Message, true
+	}
+	return "", false
+}
