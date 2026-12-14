@@ -95,6 +95,9 @@ func (r *fakeRepo) UpdateFields(_ context.Context, id uuid.UUID, f map[string]an
 		case "cancelled_at":
 			t := v.(time.Time)
 			e.CancelledAt = &t
+		case "cancel_reason":
+			r := v.(string)
+			e.CancelReason = &r
 		}
 	}
 	return nil
@@ -184,6 +187,37 @@ func (r *fakeRepo) Students(context.Context, uuid.UUID) ([]StudentRow, error) { 
 
 func (r *fakeRepo) CloseExpired(context.Context, time.Time) (int, error) { return 0, nil }
 
+func (r *fakeRepo) Registered(_ context.Context, eventID uuid.UUID, ids []uuid.UUID) ([]uuid.UUID, error) {
+	out := []uuid.UUID{}
+	for _, id := range ids {
+		if _, ok := r.students[eventID][id]; ok {
+			out = append(out, id)
+		}
+	}
+	return out, nil
+}
+
+func (r *fakeRepo) StudentLabels(_ context.Context, ids []uuid.UUID) (map[uuid.UUID]StudentLabel, error) {
+	out := map[uuid.UUID]StudentLabel{}
+	for _, id := range ids {
+		out[id] = StudentLabel{ID: id, Name: "Siswa", NIS: "N1"}
+	}
+	return out, nil
+}
+
+// UnpaidExpired: tanggal WIB (fixture memakai Asia/Jakarta).
+func (r *fakeRepo) UnpaidExpired(_ context.Context, now time.Time) ([]uuid.UUID, error) {
+	loc, _ := time.LoadLocation("Asia/Jakarta")
+	today := date.Of(now.In(loc))
+	out := []uuid.UUID{}
+	for id, e := range r.events {
+		if e.Status == StatusAwaitingPayment && e.EndsOn.Before(today) {
+			out = append(out, id)
+		}
+	}
+	return out, nil
+}
+
 type fakeCalendar map[uuid.UUID]*SemesterInfo
 
 func (f fakeCalendar) Semester(_ context.Context, _, id uuid.UUID) (*SemesterInfo, error) {
@@ -196,16 +230,29 @@ func (f fakeCalendar) Semester(_ context.Context, _, id uuid.UUID) (*SemesterInf
 
 type fakeInvoices struct {
 	issued []InvoiceRequest
+	addons []AddonInvoiceRequest
 	voided []uuid.UUID
 	id     uuid.UUID
+	// trial: invoice berikutnya langsung lunas dengan harga 0.
+	trial bool
 }
 
-func (f *fakeInvoices) IssueEventInvoice(_ context.Context, req InvoiceRequest) (*uuid.UUID, error) {
+func (f *fakeInvoices) IssueEventInvoice(_ context.Context, req InvoiceRequest) (*IssuedInvoice, error) {
 	f.issued = append(f.issued, req)
-	return &f.id, nil
+	if f.trial {
+		f.trial = false
+		return &IssuedInvoice{ID: f.id, Paid: true}, nil
+	}
+	return &IssuedInvoice{ID: f.id, UnitPrice: req.PricePerParticipant, Amount: req.Amount}, nil
 }
 
-func (f *fakeInvoices) VoidEventInvoices(_ context.Context, id uuid.UUID) error {
+func (f *fakeInvoices) IssueAddonInvoice(_ context.Context, req AddonInvoiceRequest) (*IssuedInvoice, error) {
+	f.addons = append(f.addons, req)
+	return &IssuedInvoice{ID: uuid.New(), Number: "INV/2026/11/0002", UnitPrice: req.PricePerParticipant,
+		Amount: float64(len(req.Students)) * req.PricePerParticipant}, nil
+}
+
+func (f *fakeInvoices) VoidEventInvoices(_ context.Context, id uuid.UUID, _ string) error {
 	f.voided = append(f.voided, id)
 	return nil
 }
@@ -434,4 +481,90 @@ func TestEventCancel(t *testing.T) {
 	assert.Equal(t, []uuid.UUID{sub.ID}, f.invoices.voided)
 	_, err = f.svc.AddParticipants(ctx, sub.ID, []uuid.UUID{uuid.New()}, nil)
 	assert.True(t, apperror.HasCode(err, apperror.CodeConflict), "hanya event aktif")
+}
+
+func TestEventSubmitTrialActivatesImmediately(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+	f.repo.classMembers = []uuid.UUID{uuid.New(), uuid.New()}
+	f.invoices.trial = true
+
+	ev, err := f.svc.Create(ctx, f.admin, f.request())
+	require.NoError(t, err)
+	sub, err := f.svc.Submit(ctx, f.admin, nil, ev.ID)
+	require.NoError(t, err)
+	assert.Equal(t, StatusActive, sub.Status, "invoice trial lunas → langsung aktif")
+	require.NotNil(t, sub.PricePerParticipant)
+	assert.Equal(t, 0.0, *sub.PricePerParticipant, "harga terkunci = harga invoice trial")
+	assert.Equal(t, 2, sub.PaidParticipants)
+	assert.NotNil(t, sub.ActivatedAt)
+}
+
+func TestEventRequestParticipants(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+	member := uuid.New()
+	f.repo.classMembers = []uuid.UUID{member}
+
+	ev, err := f.svc.Create(ctx, f.admin, f.request())
+	require.NoError(t, err)
+	_, err = f.svc.Submit(ctx, f.admin, nil, ev.ID)
+	require.NoError(t, err)
+	extra := uuid.New()
+	f.repo.schoolStudents[extra], f.repo.schoolStudents[member] = true, true
+
+	_, err = f.svc.RequestParticipants(ctx, f.admin, nil, ev.ID, AddParticipantsRequest{StudentIDs: []uuid.UUID{extra}})
+	assert.True(t, apperror.HasCode(err, apperror.CodeConflict), "event belum aktif")
+	require.NoError(t, f.svc.Activate(ctx, ev.ID))
+
+	_, err = f.svc.RequestParticipants(ctx, f.admin, nil, ev.ID, AddParticipantsRequest{StudentIDs: []uuid.UUID{member}})
+	assert.True(t, apperror.HasCode(err, apperror.CodeValidation), "sudah peserta")
+	_, err = f.svc.RequestParticipants(ctx, f.admin, nil, ev.ID, AddParticipantsRequest{StudentIDs: []uuid.UUID{uuid.New()}})
+	assert.True(t, apperror.HasCode(err, apperror.CodeValidation), "bukan siswa aktif")
+
+	res, err := f.svc.RequestParticipants(ctx, f.admin, nil, ev.ID, AddParticipantsRequest{StudentIDs: []uuid.UUID{extra, extra}})
+	require.NoError(t, err)
+	assert.Equal(t, 1, res.Participants)
+	assert.Equal(t, 2500.0, res.PricePerParticipant, "harga terkunci event")
+	assert.Equal(t, 2500.0, res.Amount)
+	require.Len(t, f.invoices.addons, 1)
+	assert.Equal(t, extra, f.invoices.addons[0].Students[0].ID)
+	assert.Equal(t, 1, f.repo.events[ev.ID].PaidParticipants, "belum ditambahkan sebelum lunas")
+}
+
+func TestEventCancelUnpaidExpired(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+	f.repo.classMembers = []uuid.UUID{uuid.New()}
+
+	unpaid, err := f.svc.Create(ctx, f.admin, f.request())
+	require.NoError(t, err)
+	_, err = f.svc.Submit(ctx, f.admin, nil, unpaid.ID)
+	require.NoError(t, err)
+	paid, err := f.svc.Create(ctx, f.admin, f.request())
+	require.NoError(t, err)
+	_, err = f.svc.Submit(ctx, f.admin, nil, paid.ID)
+	require.NoError(t, err)
+	require.NoError(t, f.svc.Activate(ctx, paid.ID))
+
+	// 12 Des 23:00 WIB: hari terakhir event, belum lewat.
+	f.clock.Set(time.Date(2026, 12, 12, 16, 0, 0, 0, time.UTC))
+	n, err := f.svc.CancelUnpaidExpired(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, 0, n)
+
+	f.clock.Set(time.Date(2026, 12, 12, 17, 30, 0, 0, time.UTC)) // 13 Des 00:30 WIB
+	n, err = f.svc.CancelUnpaidExpired(ctx)
+	require.NoError(t, err)
+	assert.Equal(t, 1, n)
+	e := f.repo.events[unpaid.ID]
+	assert.Equal(t, StatusCancelled, e.Status)
+	require.NotNil(t, e.CancelReason)
+	assert.Equal(t, ReasonUnpaidExpired, *e.CancelReason)
+	assert.Equal(t, []uuid.UUID{unpaid.ID}, f.invoices.voided)
+	assert.Equal(t, StatusActive, f.repo.events[paid.ID].Status, "event lunas tidak tersentuh")
+
+	// CancelUnpaid tidak mengubah event yang sudah aktif.
+	require.NoError(t, f.svc.CancelUnpaid(ctx, paid.ID, "x"))
+	assert.Equal(t, StatusActive, f.repo.events[paid.ID].Status)
 }

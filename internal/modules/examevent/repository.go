@@ -63,6 +63,12 @@ type Repository interface {
 	StudentCount(ctx context.Context, eventID uuid.UUID) (int, error)
 	Students(ctx context.Context, eventID uuid.UUID) ([]StudentRow, error)
 
+	// Registered mengembalikan siswa dari ids yang sudah menjadi peserta event.
+	Registered(ctx context.Context, eventID uuid.UUID, ids []uuid.UUID) ([]uuid.UUID, error)
+	StudentLabels(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]StudentLabel, error)
+	// UnpaidExpired: event awaiting_payment yang ends_on-nya sudah lewat menurut zona waktu sekolah.
+	UnpaidExpired(ctx context.Context, now time.Time) ([]uuid.UUID, error)
+
 	// CloseExpired menutup event aktif yang ends_on-nya sudah lewat menurut zona waktu sekolah.
 	CloseExpired(ctx context.Context, now time.Time) (int, error)
 }
@@ -322,6 +328,41 @@ func (r *gormRepository) CloseExpired(ctx context.Context, now time.Time) (int, 
 		  AND ev.status = 'active'
 		  AND ev.ends_on < (?::timestamptz AT TIME ZONE sc.timezone)::date`, now, now)
 	return int(res.RowsAffected), translate(res.Error)
+}
+
+func (r *gormRepository) Registered(ctx context.Context, eventID uuid.UUID, ids []uuid.UUID) ([]uuid.UUID, error) {
+	out := []uuid.UUID{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	err := r.conn(ctx).Table("exam_event_students").Where("event_id = ? AND student_id IN ?", eventID, ids).
+		Pluck("student_id", &out).Error
+	return out, err
+}
+
+func (r *gormRepository) StudentLabels(ctx context.Context, ids []uuid.UUID) (map[uuid.UUID]StudentLabel, error) {
+	out := map[uuid.UUID]StudentLabel{}
+	if len(ids) == 0 {
+		return out, nil
+	}
+	var rows []StudentLabel
+	err := r.conn(ctx).Table("students s").Joins("JOIN users u ON u.id = s.user_id").
+		Where("s.id IN ?", ids).Select("s.id, u.name, s.nis").Scan(&rows).Error
+	for _, row := range rows {
+		out[row.ID] = row
+	}
+	return out, err
+}
+
+func (r *gormRepository) UnpaidExpired(ctx context.Context, now time.Time) ([]uuid.UUID, error) {
+	ids := []uuid.UUID{}
+	err := r.conn(ctx).Raw(`
+		SELECT ev.id FROM exam_events ev
+		JOIN schools sc ON sc.id = ev.school_id
+		WHERE ev.status = 'awaiting_payment'
+		  AND ev.ends_on < (?::timestamptz AT TIME ZONE sc.timezone)::date
+		ORDER BY ev.ends_on`, now).Scan(&ids).Error
+	return ids, err
 }
 
 // translate memetakan error database ke sentinel error modul.

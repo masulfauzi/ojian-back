@@ -68,19 +68,21 @@ type EventResponse struct {
 	// Status: draft | awaiting_payment | active | closed | cancelled.
 	Status string `json:"status" example:"draft"`
 	// IsLegacy: event otomatis untuk jadwal yang dibuat sebelum fitur event.
-	IsLegacy            bool             `json:"is_legacy" example:"false"`
-	PricePerParticipant *float64         `json:"price_per_participant" example:"2500"`
-	PaidParticipants    int              `json:"paid_participants" example:"0"`
-	SubmittedAt         *time.Time       `json:"submitted_at" example:"2026-11-01T08:00:00+07:00"`
-	ActivatedAt         *time.Time       `json:"activated_at" example:"2026-11-02T08:00:00+07:00"`
-	ClosedAt            *time.Time       `json:"closed_at" example:"2026-12-13T00:05:00+07:00"`
-	CancelledAt         *time.Time       `json:"cancelled_at" example:"2026-11-01T09:00:00+07:00"`
-	CreatedBy           uuid.UUID        `json:"created_by" example:"2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
-	CreatorName         string           `json:"creator_name" example:"Pak Admin"`
-	Classes             []ClassResponse  `json:"classes,omitempty"`
-	Summary             *SummaryResponse `json:"summary,omitempty"`
-	CreatedAt           time.Time        `json:"created_at" example:"2026-10-20T08:00:00+07:00"`
-	UpdatedAt           time.Time        `json:"updated_at" example:"2026-10-20T08:00:00+07:00"`
+	IsLegacy            bool       `json:"is_legacy" example:"false"`
+	PricePerParticipant *float64   `json:"price_per_participant" example:"2500"`
+	PaidParticipants    int        `json:"paid_participants" example:"0"`
+	SubmittedAt         *time.Time `json:"submitted_at" example:"2026-11-01T08:00:00+07:00"`
+	ActivatedAt         *time.Time `json:"activated_at" example:"2026-11-02T08:00:00+07:00"`
+	ClosedAt            *time.Time `json:"closed_at" example:"2026-12-13T00:05:00+07:00"`
+	CancelledAt         *time.Time `json:"cancelled_at" example:"2026-11-01T09:00:00+07:00"`
+	// CancelReason: alasan pembatalan (oleh sekolah, invoice dibatalkan, atau tidak dibayar).
+	CancelReason *string          `json:"cancel_reason" example:"Dibatalkan oleh sekolah"`
+	CreatedBy    uuid.UUID        `json:"created_by" example:"2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	CreatorName  string           `json:"creator_name" example:"Pak Admin"`
+	Classes      []ClassResponse  `json:"classes,omitempty"`
+	Summary      *SummaryResponse `json:"summary,omitempty"`
+	CreatedAt    time.Time        `json:"created_at" example:"2026-10-20T08:00:00+07:00"`
+	UpdatedAt    time.Time        `json:"updated_at" example:"2026-10-20T08:00:00+07:00"`
 }
 
 type StudentResponse struct {
@@ -120,4 +122,43 @@ type InvoiceRequest struct {
 	Participants        int
 	PricePerParticipant float64
 	Amount              float64
+}
+
+// IssuedInvoice adalah invoice yang diterbitkan billing. Paid = true bila langsung lunas (jatah trial).
+type IssuedInvoice struct {
+	ID        uuid.UUID
+	Number    string
+	UnitPrice float64
+	Amount    float64
+	Paid      bool
+}
+
+// AddonStudent adalah siswa calon peserta tambahan.
+type AddonStudent struct {
+	ID   uuid.UUID
+	Name string
+	NIS  string
+}
+
+// AddonInvoiceRequest adalah data invoice peserta tambahan.
+type AddonInvoiceRequest struct {
+	SchoolID            uuid.UUID
+	EventID             uuid.UUID
+	EventName           string
+	PricePerParticipant float64
+	Students            []AddonStudent
+}
+
+// AddParticipantsRequest: siswa aktif yang belum menjadi peserta event.
+type AddParticipantsRequest struct {
+	StudentIDs []uuid.UUID `json:"student_ids" validate:"required,min=1,max=500" example:"8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+}
+
+// AddonResponse adalah invoice peserta tambahan yang diterbitkan; siswa menjadi peserta setelah lunas.
+type AddonResponse struct {
+	InvoiceID           uuid.UUID `json:"invoice_id" example:"1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	InvoiceNumber       string    `json:"invoice_number" example:"INV/2026/12/0007"`
+	Participants        int       `json:"participants" example:"2"`
+	PricePerParticipant float64   `json:"price_per_participant" example:"2000"`
+	Amount              float64   `json:"amount" example:"4000"`
 }

@@ -15,6 +15,10 @@ const (
 	StatusClosed          = "closed"
 	StatusCancelled       = "cancelled"
 
+	// Alasan pembatalan (exam_events.cancel_reason).
+	ReasonCancelledBySchool = "Dibatalkan oleh sekolah"
+	ReasonUnpaidExpired     = "Tagihan tidak dibayar sampai tanggal selesai event lewat"
+
 	SourceSnapshot = "snapshot"
 	SourceAddition = "addition"
 
@@ -44,6 +48,7 @@ type Event struct {
 	ActivatedAt         *time.Time
 	ClosedAt            *time.Time
 	CancelledAt         *time.Time
+	CancelReason        *string
 	CreatedBy           uuid.UUID `gorm:"type:uuid"`
 	CreatedAt           time.Time
 	UpdatedAt           time.Time
@@ -100,4 +105,11 @@ type StudentRow struct {
 	Source    string
 	InvoiceID *uuid.UUID
 	CreatedAt time.Time
+}
+
+// StudentLabel adalah nama dan NIS siswa (rincian invoice peserta tambahan).
+type StudentLabel struct {
+	ID   uuid.UUID
+	Name string
+	NIS  string `gorm:"column:nis"`
 }

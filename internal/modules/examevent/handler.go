@@ -224,7 +224,7 @@ func (h *Handler) Students(c *fiber.Ctx) error {
 // Submit godoc
 //
 //	@Summary		Ajukan event ujian
-//	@Description	Draft → awaiting_payment. Tanggal mulai tidak boleh lewat. Siswa aktif kelas sasaran dicatat sebagai peserta (snapshot), harga per peserta dikunci, dan tagihan diterbitkan (jumlah peserta × harga). Izin: exam_events.update.
+//	@Description	Draft → awaiting_payment. Tanggal mulai tidak boleh lewat. Siswa aktif kelas sasaran dicatat sebagai peserta (snapshot), harga per peserta (paket ujian aktif) dikunci, dan invoice exam_event diterbitkan (peserta × harga); event aktif setelah invoice lunas. Jatah trial (sekolah baru, maks. 50 peserta): invoice Rp0 langsung lunas dan event langsung aktif. Event yang belum dibayar sampai ends_on lewat dibatalkan otomatis. Izin: exam_events.update.
 //	@Tags			Event Ujian
 //	@Produce		json
 //	@Security		BearerAuth
@@ -278,32 +278,38 @@ func (h *Handler) Cancel(c *fiber.Ctx) error {
 	return response.OK(c, "Event ujian berhasil dibatalkan", res)
 }
 
-// Activate godoc
+// RequestParticipants godoc
 //
-//	@Summary		Aktifkan event ujian (manual)
-//	@Description	awaiting_payment → active (konfirmasi pembayaran manual sebelum fitur penagihan). Hanya pengguna platform; school_id wajib. Izin: exam_events.update.
+//	@Summary		Minta peserta tambahan
+//	@Description	Untuk event aktif: siswa aktif yang belum menjadi peserta (mis. pindahan, kelas terlupa). Diterbitkan invoice exam_event_addon (harga per peserta = harga terkunci event); siswa menjadi peserta setelah invoice ditandai lunas. Siswa yang sudah ada di invoice tambahan lain yang belum lunas ditolak. Izin: exam_events.update.
 //	@Tags			Event Ujian
+//	@Accept			json
 //	@Produce		json
 //	@Security		BearerAuth
-//	@Param			id			path		string	true	"Event ID (UUID)"
-//	@Param			school_id	query		string	true	"Sekolah"
-//	@Success		200			{object}	response.SuccessBody{data=EventResponse}
+//	@Param			id			path		string					true	"Event ID (UUID)"
+//	@Param			school_id	query		string					false	"Sekolah (wajib untuk pengguna platform)"
+//	@Param			body		body		AddParticipantsRequest	true	"Siswa"
+//	@Success		201			{object}	response.SuccessBody{data=AddonResponse}
 //	@Failure		400			{object}	response.ErrorBody
 //	@Failure		401			{object}	response.ErrorBody
 //	@Failure		403			{object}	response.ErrorBody
 //	@Failure		404			{object}	response.ErrorBody
 //	@Failure		409			{object}	response.ErrorBody
-//	@Router			/exam-events/{id}/activate [post]
-func (h *Handler) Activate(c *fiber.Ctx) error {
+//	@Router			/exam-events/{id}/participants [post]
+func (h *Handler) RequestParticipants(c *fiber.Ctx) error {
 	actor, school, id, err := actorSchoolAndID(c)
 	if err != nil {
 		return err
 	}
-	res, err := h.service.ActivateManually(c.UserContext(), actor, school, id)
+	var req AddParticipantsRequest
+	if err := h.validate.BindBody(c, &req); err != nil {
+		return err
+	}
+	res, err := h.service.RequestParticipants(c.UserContext(), actor, school, id, req)
 	if err != nil {
 		return err
 	}
-	return response.OK(c, "Event ujian berhasil diaktifkan", res)
+	return response.Created(c, "Invoice peserta tambahan diterbitkan", res)
 }
 
 func actorAndSchool(c *fiber.Ctx) (identity.Identity, *uuid.UUID, error) {

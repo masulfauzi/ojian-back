@@ -20,5 +20,5 @@ func (m *Module) RegisterRoutes(router fiber.Router) {
 	g.Get("/:id/students", can(middleware.ActionView), m.handler.Students)
 	g.Post("/:id/submit", can(middleware.ActionUpdate), m.handler.Submit)
 	g.Post("/:id/cancel", can(middleware.ActionUpdate), m.handler.Cancel)
-	g.Post("/:id/activate", can(middleware.ActionUpdate), m.handler.Activate)
+	g.Post("/:id/participants", can(middleware.ActionUpdate), m.handler.RequestParticipants)
 }

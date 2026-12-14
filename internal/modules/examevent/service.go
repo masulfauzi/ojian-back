@@ -31,19 +31,22 @@ type Calendar interface {
 	Semester(ctx context.Context, schoolID, semesterID uuid.UUID) (*SemesterInfo, error)
 }
 
-// PriceProvider memberi harga per peserta untuk sebuah sekolah. Fase penagihan menggantinya dengan
-// harga dari paket langganan (plans); sementara memakai StaticPrice.
+// PriceProvider memberi harga per peserta untuk sebuah sekolah (paket ujian aktif di modul billing;
+// StaticPrice untuk test).
 type PriceProvider interface {
 	PricePerParticipant(ctx context.Context, schoolID uuid.UUID) (float64, error)
 }
 
-// InvoiceIssuer menerbitkan dan membatalkan tagihan event. Dipanggil di dalam transaksi pengajuan/
-// pembatalan. Fase penagihan menggantinya; sementara NoopInvoices.
+// InvoiceIssuer menerbitkan dan membatalkan tagihan event (modul billing, lewat adapter). Dipanggil
+// di dalam transaksi pengajuan/pembatalan/penambahan peserta.
 type InvoiceIssuer interface {
 	// IssueEventInvoice menerbitkan tagihan awal event; nil = tidak ada invoice (mis. no-op).
-	IssueEventInvoice(ctx context.Context, req InvoiceRequest) (*uuid.UUID, error)
+	// Paid = true bila invoice langsung lunas (jatah trial) sehingga event langsung aktif.
+	IssueEventInvoice(ctx context.Context, req InvoiceRequest) (*IssuedInvoice, error)
+	// IssueAddonInvoice menerbitkan tagihan peserta tambahan untuk event aktif.
+	IssueAddonInvoice(ctx context.Context, req AddonInvoiceRequest) (*IssuedInvoice, error)
 	// VoidEventInvoices membatalkan tagihan event yang belum lunas (event dibatalkan).
-	VoidEventInvoices(ctx context.Context, eventID uuid.UUID) error
+	VoidEventInvoices(ctx context.Context, eventID uuid.UUID, reason string) error
 }
 
 // Transactor menjalankan beberapa operasi dalam satu transaksi.
@@ -58,14 +61,17 @@ func (p StaticPrice) PricePerParticipant(context.Context, uuid.UUID) (float64, e
 	return float64(p), nil
 }
 
-// NoopInvoices tidak menerbitkan invoice apa pun (sebelum fase penagihan). Event tetap
-// awaiting_payment sampai diaktifkan (POST /exam-events/:id/activate oleh pengguna platform).
+// NoopInvoices tidak menerbitkan invoice apa pun (untuk test). Event tetap awaiting_payment sampai
+// diaktifkan lewat Activate; peserta tambahan tidak dapat diminta.
 type NoopInvoices struct{}
 
-func (NoopInvoices) IssueEventInvoice(context.Context, InvoiceRequest) (*uuid.UUID, error) {
+func (NoopInvoices) IssueEventInvoice(context.Context, InvoiceRequest) (*IssuedInvoice, error) {
 	return nil, nil
 }
-func (NoopInvoices) VoidEventInvoices(context.Context, uuid.UUID) error { return nil }
+func (NoopInvoices) IssueAddonInvoice(context.Context, AddonInvoiceRequest) (*IssuedInvoice, error) {
+	return nil, apperror.Conflict("Penagihan belum tersedia")
+}
+func (NoopInvoices) VoidEventInvoices(context.Context, uuid.UUID, string) error { return nil }
 
 // Service berisi logika event ujian: draft, pengajuan (snapshot peserta + tagihan), aktivasi,
 // pembatalan, penambahan peserta, dan penutupan otomatis.
@@ -271,18 +277,26 @@ func (s *Service) Submit(ctx context.Context, actor identity.Identity, schoolPar
 		if err != nil {
 			return err
 		}
-		invoiceID, err := s.invoices.IssueEventInvoice(ctx, InvoiceRequest{SchoolID: e.SchoolID, EventID: e.ID,
+		inv, err := s.invoices.IssueEventInvoice(ctx, InvoiceRequest{SchoolID: e.SchoolID, EventID: e.ID,
 			EventName: e.Name, Participants: n, PricePerParticipant: price, Amount: amount(n, price)})
 		if err != nil {
 			return err
 		}
-		if invoiceID != nil {
-			if err := s.repo.SetInvoice(ctx, e.ID, *invoiceID); err != nil {
+		if inv != nil {
+			if err := s.repo.SetInvoice(ctx, e.ID, inv.ID); err != nil {
 				return err
 			}
+			// Harga yang dikunci adalah harga di invoice (0 untuk jatah trial).
+			price = inv.UnitPrice
 		}
-		return s.repo.UpdateFields(ctx, e.ID, map[string]any{"status": StatusAwaitingPayment,
-			"submitted_at": s.clock.Now().UTC(), "price_per_participant": price})
+		if err := s.repo.UpdateFields(ctx, e.ID, map[string]any{"status": StatusAwaitingPayment,
+			"submitted_at": s.clock.Now().UTC(), "price_per_participant": price}); err != nil {
+			return err
+		}
+		if inv != nil && inv.Paid {
+			return s.Activate(ctx, e.ID)
+		}
+		return nil
 	})
 	if err != nil {
 		return nil, mapRepoError(err)
@@ -304,12 +318,7 @@ func (s *Service) Cancel(ctx context.Context, actor identity.Identity, schoolPar
 		if e.Status != StatusDraft && e.Status != StatusAwaitingPayment {
 			return apperror.Conflict("Hanya event draft atau yang menunggu pembayaran yang dapat dibatalkan")
 		}
-		if e.Status == StatusAwaitingPayment {
-			if err := s.invoices.VoidEventInvoices(ctx, e.ID); err != nil {
-				return err
-			}
-		}
-		return s.repo.UpdateFields(ctx, e.ID, map[string]any{"status": StatusCancelled, "cancelled_at": s.clock.Now().UTC()})
+		return s.cancel(ctx, e, ReasonCancelledBySchool)
 	})
 	if err != nil {
 		return nil, mapRepoError(err)
@@ -317,7 +326,131 @@ func (s *Service) Cancel(ctx context.Context, actor identity.Identity, schoolPar
 	return s.Get(ctx, actor, &row.SchoolID, id)
 }
 
-// ActivateManually dipakai pengguna platform sebelum fase penagihan (konfirmasi pembayaran manual).
+// cancel membatalkan event terkunci (draft/awaiting_payment) beserta invoice yang belum lunas.
+func (s *Service) cancel(ctx context.Context, e *Event, reason string) error {
+	if e.Status == StatusAwaitingPayment {
+		if err := s.invoices.VoidEventInvoices(ctx, e.ID, "Event dibatalkan: "+reason); err != nil {
+			return err
+		}
+	}
+	return s.repo.UpdateFields(ctx, e.ID, map[string]any{"status": StatusCancelled,
+		"cancelled_at": s.clock.Now().UTC(), "cancel_reason": reason})
+}
+
+// CancelUnpaid membatalkan event yang masih menunggu pembayaran (invoice event di-void platform).
+// Event dengan status lain dibiarkan. Ikut transaksi pemanggil.
+func (s *Service) CancelUnpaid(ctx context.Context, eventID uuid.UUID, reason string) error {
+	return mapRepoError(s.tx.Do(ctx, func(ctx context.Context) error {
+		e, err := s.repo.Lock(ctx, eventID)
+		if err != nil {
+			return err
+		}
+		if e.Status != StatusAwaitingPayment {
+			return nil
+		}
+		return s.cancel(ctx, e, reason)
+	}))
+}
+
+// CancelUnpaidExpired membatalkan event awaiting_payment yang ends_on-nya sudah lewat (zona waktu
+// sekolah) beserta invoice-nya. Dipanggil job scheduler; idempoten.
+func (s *Service) CancelUnpaidExpired(ctx context.Context) (int, error) {
+	ids, err := s.repo.UnpaidExpired(ctx, s.clock.Now().UTC())
+	if err != nil {
+		return 0, err
+	}
+	n := 0
+	for _, id := range ids {
+		err := s.tx.Do(ctx, func(ctx context.Context) error {
+			e, err := s.repo.Lock(ctx, id)
+			if err != nil {
+				return err
+			}
+			if e.Status != StatusAwaitingPayment {
+				return nil
+			}
+			n++
+			return s.cancel(ctx, e, ReasonUnpaidExpired)
+		})
+		if err != nil {
+			return n, err
+		}
+	}
+	return n, nil
+}
+
+// RequestParticipants: sekolah meminta tambahan peserta untuk event aktif. Diterbitkan invoice
+// tambahan (harga per peserta = harga terkunci event); siswa baru menjadi peserta setelah invoice
+// lunas (billing memanggil AddParticipants).
+func (s *Service) RequestParticipants(ctx context.Context, actor identity.Identity, schoolParam *uuid.UUID, id uuid.UUID, req AddParticipantsRequest) (*AddonResponse, error) {
+	if _, err := s.find(ctx, actor, schoolParam, id); err != nil {
+		return nil, err
+	}
+	var res *AddonResponse
+	err := s.tx.Do(ctx, func(ctx context.Context) error {
+		e, err := s.repo.Lock(ctx, id)
+		if err != nil {
+			return err
+		}
+		if e.Status != StatusActive {
+			return apperror.Conflict("Peserta tambahan hanya dapat diminta untuk event yang aktif")
+		}
+		ids := dedupe(req.StudentIDs)
+		if len(ids) == 0 {
+			return apperror.Validation([]apperror.FieldError{{Field: "student_ids", Message: "pilih minimal satu siswa"}})
+		}
+		active, err := s.repo.ActiveStudents(ctx, e.SchoolID, e.SemesterID, ids)
+		if err != nil {
+			return err
+		}
+		if len(active) != len(ids) {
+			return apperror.Validation([]apperror.FieldError{{Field: "student_ids",
+				Message: "sebagian siswa tidak ditemukan atau tidak aktif di sekolah event"}})
+		}
+		registered, err := s.repo.Registered(ctx, e.ID, ids)
+		if err != nil {
+			return err
+		}
+		if len(registered) > 0 {
+			return apperror.Validation([]apperror.FieldError{{Field: "student_ids",
+				Message: "sebagian siswa sudah menjadi peserta event"}})
+		}
+		labels, err := s.repo.StudentLabels(ctx, ids)
+		if err != nil {
+			return err
+		}
+		price := 0.0
+		if e.PricePerParticipant != nil {
+			price = *e.PricePerParticipant
+		}
+		if price == 0 {
+			// Event trial (Rp0): peserta tambahan ditagih dengan harga berlaku.
+			if price, err = s.prices.PricePerParticipant(ctx, e.SchoolID); err != nil {
+				return err
+			}
+		}
+		students := make([]AddonStudent, 0, len(ids))
+		for _, sid := range ids {
+			l := labels[sid]
+			students = append(students, AddonStudent{ID: sid, Name: l.Name, NIS: l.NIS})
+		}
+		inv, err := s.invoices.IssueAddonInvoice(ctx, AddonInvoiceRequest{SchoolID: e.SchoolID, EventID: e.ID,
+			EventName: e.Name, PricePerParticipant: price, Students: students})
+		if err != nil {
+			return err
+		}
+		res = &AddonResponse{InvoiceID: inv.ID, InvoiceNumber: inv.Number, Participants: len(ids),
+			PricePerParticipant: price, Amount: inv.Amount}
+		return nil
+	})
+	if err != nil {
+		return nil, mapRepoError(err)
+	}
+	return res, nil
+}
+
+// ActivateManually mengaktifkan event tanpa invoice (alat internal/test). Jalur resmi: invoice event
+// ditandai lunas di modul billing.
 func (s *Service) ActivateManually(ctx context.Context, actor identity.Identity, schoolParam *uuid.UUID, id uuid.UUID) (*EventResponse, error) {
 	if !actor.IsPlatform() {
 		return nil, apperror.Forbidden("Aktivasi event hanya dapat dilakukan oleh pengguna platform")
@@ -332,8 +465,8 @@ func (s *Service) ActivateManually(ctx context.Context, actor identity.Identity,
 	return s.Get(ctx, actor, &row.SchoolID, id)
 }
 
-// Activate mengaktifkan event yang menunggu pembayaran (dipanggil fase penagihan setelah invoice
-// lunas). paid_participants = jumlah peserta event saat itu. Ikut transaksi pemanggil bila ada.
+// Activate mengaktifkan event yang menunggu pembayaran (dipanggil billing setelah invoice lunas,
+// atau Submit untuk jatah trial). paid_participants = jumlah peserta event saat itu. Ikut transaksi pemanggil bila ada.
 func (s *Service) Activate(ctx context.Context, eventID uuid.UUID) error {
 	return mapRepoError(s.tx.Do(ctx, func(ctx context.Context) error {
 		e, err := s.repo.Lock(ctx, eventID)
@@ -352,7 +485,7 @@ func (s *Service) Activate(ctx context.Context, eventID uuid.UUID) error {
 	}))
 }
 
-// AddParticipants menambah peserta event aktif setelah tagihan tambahan lunas (fase penagihan).
+// AddParticipants menambah peserta event aktif setelah tagihan tambahan lunas (dipanggil billing).
 // Siswa harus aktif di sekolah event; yang sudah terdaftar dilewati. Mengembalikan jumlah yang
 // ditambahkan. Ikut transaksi pemanggil bila ada.
 func (s *Service) AddParticipants(ctx context.Context, eventID uuid.UUID, studentIDs []uuid.UUID, invoiceID *uuid.UUID) (int, error) {
@@ -572,7 +705,7 @@ func toResponse(row *EventRow) EventResponse {
 		IsLegacy: row.IsLegacy, PricePerParticipant: row.PricePerParticipant, PaidParticipants: row.PaidParticipants,
 		SubmittedAt: inLoc(row.SubmittedAt, loc), ActivatedAt: inLoc(row.ActivatedAt, loc),
 		ClosedAt: inLoc(row.ClosedAt, loc), CancelledAt: inLoc(row.CancelledAt, loc),
-		CreatedBy: row.CreatedBy, CreatorName: row.CreatorName,
+		CancelReason: row.CancelReason, CreatedBy: row.CreatedBy, CreatorName: row.CreatorName,
 		CreatedAt: row.CreatedAt.In(loc), UpdatedAt: row.UpdatedAt.In(loc)}
 }
 
