@@ -3349,6 +3349,766 @@ const docTemplate = `{
                 }
             }
         },
+        "/exam-events": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Event ujian sekolah, tanggal mulai terbaru dulu. Izin: exam_events.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Event Ujian"
+                ],
+                "summary": "Daftar event ujian",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Filter semester",
+                        "name": "semester_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "draft | awaiting_payment | active | closed | cancelled",
+                        "name": "status",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "midterm | final | school_exam | tryout | other",
+                        "name": "category",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Cari nama event",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_examevent.EventResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Event draft (gratis): nama, jenis, semester, rentang tanggal (maks. 31 hari, di dalam semester), dan kelas sasaran. Hanya pengguna sekolah. Izin: exam_events.create.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Event Ujian"
+                ],
+                "summary": "Buat event ujian",
+                "parameters": [
+                    {
+                        "description": "Data event",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_examevent.EventRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_examevent.EventResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/exam-events/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Beserta kelas sasaran dan ringkasan (jumlah kelas, siswa aktif, peserta terdaftar/dibayar, jadwal, perkiraan tagihan). Izin: exam_events.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Event Ujian"
+                ],
+                "summary": "Detail event ujian",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_examevent.EventResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Draft: semua data. Aktif: nama dan tanggal (selama belum ada jadwal yang dimulai, tetap maks. 31 hari). Menunggu pembayaran: nama saja. Jenis, semester, dan kelas sasaran terkunci setelah diajukan. Izin: exam_events.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Event Ujian"
+                ],
+                "summary": "Ubah event ujian",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "Data event",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_examevent.EventRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_examevent.EventResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hanya event draft; event yang sudah diajukan dibatalkan lewat /cancel. Izin: exam_events.delete.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Event Ujian"
+                ],
+                "summary": "Hapus event ujian draft",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/exam-events/{id}/activate": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "awaiting_payment → active (konfirmasi pembayaran manual sebelum fitur penagihan). Hanya pengguna platform; school_id wajib. Izin: exam_events.update.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Event Ujian"
+                ],
+                "summary": "Aktifkan event ujian (manual)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah",
+                        "name": "school_id",
+                        "in": "query",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_examevent.EventResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/exam-events/{id}/cancel": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Hanya event draft atau yang menunggu pembayaran (tagihannya ikut dibatalkan). Izin: exam_events.update.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Event Ujian"
+                ],
+                "summary": "Batalkan event ujian",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_examevent.EventResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/exam-events/{id}/students": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Siswa yang terdaftar (dan ditagih) sebagai peserta event: snapshot saat diajukan ditambah peserta tambahan. Jadwal ujian hanya dapat memuat siswa dari daftar ini. Izin: exam_events.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Event Ujian"
+                ],
+                "summary": "Peserta event ujian",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_examevent.StudentResponse"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/exam-events/{id}/submit": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Draft → awaiting_payment. Tanggal mulai tidak boleh lewat. Siswa aktif kelas sasaran dicatat sebagai peserta (snapshot), harga per peserta dikunci, dan tagihan diterbitkan (jumlah peserta × harga). Izin: exam_events.update.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Event Ujian"
+                ],
+                "summary": "Ajukan event ujian",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Event ID (UUID)",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_examevent.EventResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable Entity",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/exam-questions/{id}/analysis": {
             "get": {
                 "security": [
@@ -3554,6 +4314,12 @@ const docTemplate = `{
                     },
                     {
                         "type": "string",
+                        "description": "Filter event ujian",
+                        "name": "exam_event_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
                         "description": "Filter semester",
                         "name": "semester_id",
                         "in": "query"
@@ -3642,7 +4408,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Jadwal draft untuk paket yang sudah dipublikasikan. Waktu RFC 3339 dengan zona waktu. Izin: exam_schedules.create.",
+                "description": "Jadwal draft untuk paket yang sudah dipublikasikan, di dalam event ujian aktif (waktu dalam rentang tanggal event, zona waktu sekolah; semester mengikuti event). Waktu RFC 3339 dengan zona waktu. Izin: exam_schedules.create.",
                 "consumes": [
                     "application/json"
                 ],
@@ -3803,7 +4569,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Setelah ada pengerjaan: starts_at, durasi, pengacakan, dan token_enabled dikunci; ends_at hanya diperpanjang; max_attempts hanya dinaikkan. Paket dan semester tidak dapat diganti setelah publikasi. Izin: exam_schedules.update.",
+                "description": "Setelah ada pengerjaan: starts_at, durasi, pengacakan, dan token_enabled dikunci; ends_at hanya diperpanjang; max_attempts hanya dinaikkan. Paket dan event tidak dapat diganti setelah publikasi. Event harus aktif; waktu tetap dalam rentang event. Izin: exam_schedules.update.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4053,7 +4819,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Mengganti kelas target (satu tahun pelajaran dengan semester jadwal). Balasan menyertakan peringatan jadwal lain yang bentrok. Izin: exam_schedules.update.",
+                "description": "Mengganti kelas target; kelas harus termasuk kelas sasaran event. Balasan menyertakan peringatan jadwal lain yang bentrok. Izin: exam_schedules.update.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4153,7 +4919,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Memperpanjang ends_at; deadline pengerjaan berjalan dihitung ulang. Izin: exam_schedules.update.",
+                "description": "Memperpanjang ends_at (event aktif, tetap dalam rentang event); deadline pengerjaan berjalan dihitung ulang. Izin: exam_schedules.update.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4418,7 +5184,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Siswa aktif di sekolah (susulan, pindahan). Peserta yang dikecualikan diaktifkan kembali. Izin: exam_schedules.update.",
+                "description": "Siswa aktif yang sudah menjadi peserta event (susulan, pindahan); bila belum, 422 PARTICIPANT_NOT_REGISTERED. Peserta yang dikecualikan diaktifkan kembali. Izin: exam_schedules.update.",
                 "consumes": [
                     "application/json"
                 ],
@@ -4518,7 +5284,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Menambah siswa baru dari kelas target (jadwal yang sudah dipublikasikan). Izin: exam_schedules.update.",
+                "description": "Menambah siswa baru dari kelas target yang sudah menjadi peserta event (jadwal yang sudah dipublikasikan); unregistered = siswa yang dilewati karena belum terdaftar di event. Izin: exam_schedules.update.",
                 "produces": [
                     "application/json"
                 ],
@@ -4707,7 +5473,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Membentuk peserta dari kelas target. Jadwal tanpa peserta ditolak. Izin: exam_schedules.update.",
+                "description": "Event harus aktif (409 EXAM_EVENT_NOT_ACTIVE). Membentuk peserta dari kelas target (hanya siswa yang terdaftar di event). Jadwal tanpa peserta ditolak. Izin: exam_schedules.update.",
                 "produces": [
                     "application/json"
                 ],
@@ -4789,7 +5555,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Jadwal draft kategori remedial dengan peserta siswa yang nilai terbaiknya di bawah batas (default KKM) atau belum mengerjakan. Izin: exam_schedules.create.",
+                "description": "Jadwal draft kategori remedial pada event yang sama (event aktif, waktu dalam rentang event) dengan peserta siswa yang nilai terbaiknya di bawah batas (default KKM) atau belum mengerjakan. Izin: exam_schedules.create.",
                 "consumes": [
                     "application/json"
                 ],
@@ -5053,7 +5819,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Memulai pengerjaan (token wajib bila jadwal memakai token; 5 percobaan salah per menit, lalu 429). Bila ada pengerjaan berjalan, pengerjaan itu dikembalikan tanpa token. Izin: my_exams.view.",
+                "description": "Memulai pengerjaan (token wajib bila jadwal memakai token; 5 percobaan salah per menit, lalu 429). Bila ada pengerjaan berjalan, pengerjaan itu dikembalikan tanpa token. Pengerjaan baru hanya bila event ujian induk aktif. Izin: my_exams.view.",
                 "consumes": [
                     "application/json"
                 ],
@@ -16907,6 +17673,270 @@ const docTemplate = `{
                 }
             }
         },
+        "internal_modules_examevent.ClassResponse": {
+            "type": "object",
+            "properties": {
+                "grade_level": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "X IPA 1"
+                }
+            }
+        },
+        "internal_modules_examevent.EventRequest": {
+            "type": "object",
+            "required": [
+                "category",
+                "ends_on",
+                "name",
+                "semester_id",
+                "starts_on"
+            ],
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "enum": [
+                        "midterm",
+                        "final",
+                        "school_exam",
+                        "tryout",
+                        "other"
+                    ],
+                    "example": "final"
+                },
+                "class_ids": {
+                    "type": "array",
+                    "maxItems": 300,
+                    "items": {
+                        "type": "string"
+                    },
+                    "example": [
+                        "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                    ]
+                },
+                "ends_on": {
+                    "type": "string",
+                    "example": "2026-12-12"
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 200,
+                    "minLength": 3,
+                    "example": "PAS Ganjil 2026/2027"
+                },
+                "semester_id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "starts_on": {
+                    "type": "string",
+                    "example": "2026-11-23"
+                }
+            }
+        },
+        "internal_modules_examevent.EventResponse": {
+            "type": "object",
+            "properties": {
+                "academic_year_id": {
+                    "type": "string",
+                    "example": "4b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "academic_year_name": {
+                    "type": "string",
+                    "example": "2026/2027"
+                },
+                "activated_at": {
+                    "type": "string",
+                    "example": "2026-11-02T08:00:00+07:00"
+                },
+                "cancelled_at": {
+                    "type": "string",
+                    "example": "2026-11-01T09:00:00+07:00"
+                },
+                "category": {
+                    "type": "string",
+                    "example": "final"
+                },
+                "classes": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_examevent.ClassResponse"
+                    }
+                },
+                "closed_at": {
+                    "type": "string",
+                    "example": "2026-12-13T00:05:00+07:00"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-10-20T08:00:00+07:00"
+                },
+                "created_by": {
+                    "type": "string",
+                    "example": "2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "creator_name": {
+                    "type": "string",
+                    "example": "Pak Admin"
+                },
+                "days": {
+                    "type": "integer",
+                    "example": 20
+                },
+                "ends_on": {
+                    "type": "string",
+                    "example": "2026-12-12"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_legacy": {
+                    "description": "IsLegacy: event otomatis untuk jadwal yang dibuat sebelum fitur event.",
+                    "type": "boolean",
+                    "example": false
+                },
+                "name": {
+                    "type": "string",
+                    "example": "PAS Ganjil 2026/2027"
+                },
+                "paid_participants": {
+                    "type": "integer",
+                    "example": 0
+                },
+                "price_per_participant": {
+                    "type": "number",
+                    "example": 2500
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "semester_id": {
+                    "type": "string",
+                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "semester_term": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "starts_on": {
+                    "type": "string",
+                    "example": "2026-11-23"
+                },
+                "status": {
+                    "description": "Status: draft | awaiting_payment | active | closed | cancelled.",
+                    "type": "string",
+                    "example": "draft"
+                },
+                "submitted_at": {
+                    "type": "string",
+                    "example": "2026-11-01T08:00:00+07:00"
+                },
+                "summary": {
+                    "$ref": "#/definitions/internal_modules_examevent.SummaryResponse"
+                },
+                "timezone": {
+                    "type": "string",
+                    "example": "Asia/Jakarta"
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-10-20T08:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_examevent.StudentResponse": {
+            "type": "object",
+            "properties": {
+                "class_id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "class_name": {
+                    "type": "string",
+                    "example": "X IPA 1"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-11-01T08:00:00+07:00"
+                },
+                "invoice_id": {
+                    "type": "string",
+                    "example": "1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Ahmad Fauzi"
+                },
+                "nis": {
+                    "type": "string",
+                    "example": "2024001"
+                },
+                "nisn": {
+                    "type": "string",
+                    "example": "0012345678"
+                },
+                "source": {
+                    "description": "Source: snapshot (saat diajukan) | addition (tambahan) | legacy.",
+                    "type": "string",
+                    "example": "snapshot"
+                },
+                "student_id": {
+                    "type": "string",
+                    "example": "8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_examevent.SummaryResponse": {
+            "type": "object",
+            "properties": {
+                "active_students": {
+                    "description": "ActiveStudents: siswa aktif di kelas sasaran saat ini.",
+                    "type": "integer",
+                    "example": 412
+                },
+                "estimated_amount": {
+                    "description": "EstimatedAmount: draft = siswa aktif × harga berlaku; selain itu = peserta terdaftar × harga terkunci.",
+                    "type": "number",
+                    "example": 1030000
+                },
+                "paid_participants": {
+                    "type": "integer",
+                    "example": 410
+                },
+                "price_per_participant": {
+                    "description": "PricePerParticipant: harga terkunci (setelah diajukan) atau harga berlaku (draft).",
+                    "type": "number",
+                    "example": 2500
+                },
+                "registered_participants": {
+                    "description": "RegisteredParticipants: siswa yang terdaftar sebagai peserta event (snapshot + tambahan).",
+                    "type": "integer",
+                    "example": 410
+                },
+                "schedules": {
+                    "type": "integer",
+                    "example": 14
+                },
+                "target_classes": {
+                    "type": "integer",
+                    "example": 12
+                },
+                "unregistered_students": {
+                    "description": "UnregisteredStudents: siswa aktif kelas sasaran yang belum menjadi peserta (perlu tambahan).",
+                    "type": "integer",
+                    "example": 2
+                }
+            }
+        },
         "internal_modules_journal.AttendanceSummary": {
             "type": "object",
             "properties": {
@@ -18921,24 +19951,21 @@ const docTemplate = `{
             "required": [
                 "duration_minutes",
                 "ends_at",
+                "exam_event_id",
                 "exam_id",
-                "semester_id",
                 "starts_at",
                 "title"
             ],
             "properties": {
                 "category": {
+                    "description": "Category: main (utama, default) | makeup (susulan) | remedial. Jenis ujian diwarisi dari event.",
                     "type": "string",
                     "enum": [
-                        "daily",
-                        "midterm",
-                        "final",
-                        "school_exam",
-                        "remedial",
-                        "practice",
-                        "other"
+                        "main",
+                        "makeup",
+                        "remedial"
                     ],
-                    "example": "midterm"
+                    "example": "main"
                 },
                 "duration_minutes": {
                     "type": "integer",
@@ -18949,6 +19976,11 @@ const docTemplate = `{
                 "ends_at": {
                     "type": "string",
                     "example": "2025-03-10T09:30:00+07:00"
+                },
+                "exam_event_id": {
+                    "description": "ExamEventID: event ujian induk (harus aktif). Semester dan tahun pelajaran mengikuti event;\nwaktu jadwal harus di dalam rentang tanggal event.",
+                    "type": "string",
+                    "example": "9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
                 },
                 "exam_id": {
                     "type": "string",
@@ -19008,10 +20040,6 @@ const docTemplate = `{
                     ],
                     "example": "best"
                 },
-                "semester_id": {
-                    "type": "string",
-                    "example": "4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
-                },
                 "shuffle_options": {
                     "type": "boolean",
                     "example": true
@@ -19063,7 +20091,7 @@ const docTemplate = `{
                 },
                 "category": {
                     "type": "string",
-                    "example": "midterm"
+                    "example": "main"
                 },
                 "classes": {
                     "type": "array",
@@ -19090,6 +20118,18 @@ const docTemplate = `{
                 "ends_at": {
                     "type": "string",
                     "example": "2025-03-10T09:30:00+07:00"
+                },
+                "exam_event_id": {
+                    "type": "string",
+                    "example": "9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "exam_event_name": {
+                    "type": "string",
+                    "example": "PTS Ganjil 2026/2027"
+                },
+                "exam_event_status": {
+                    "type": "string",
+                    "example": "active"
                 },
                 "exam_id": {
                     "type": "string",
@@ -19212,6 +20252,11 @@ const docTemplate = `{
                 "added": {
                     "type": "integer",
                     "example": 3
+                },
+                "unregistered": {
+                    "description": "Unregistered: siswa aktif kelas target yang dilewati karena belum menjadi peserta berbayar event.",
+                    "type": "integer",
+                    "example": 1
                 }
             }
         },

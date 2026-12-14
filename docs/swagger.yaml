@@ -1892,6 +1892,208 @@ definitions:
         maxItems: 300
         type: array
     type: object
+  internal_modules_examevent.ClassResponse:
+    properties:
+      grade_level:
+        example: 10
+        type: integer
+      id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: X IPA 1
+        type: string
+    type: object
+  internal_modules_examevent.EventRequest:
+    properties:
+      category:
+        enum:
+        - midterm
+        - final
+        - school_exam
+        - tryout
+        - other
+        example: final
+        type: string
+      class_ids:
+        example:
+        - 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        items:
+          type: string
+        maxItems: 300
+        type: array
+      ends_on:
+        example: "2026-12-12"
+        type: string
+      name:
+        example: PAS Ganjil 2026/2027
+        maxLength: 200
+        minLength: 3
+        type: string
+      semester_id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      starts_on:
+        example: "2026-11-23"
+        type: string
+    required:
+    - category
+    - ends_on
+    - name
+    - semester_id
+    - starts_on
+    type: object
+  internal_modules_examevent.EventResponse:
+    properties:
+      academic_year_id:
+        example: 4b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      academic_year_name:
+        example: 2026/2027
+        type: string
+      activated_at:
+        example: "2026-11-02T08:00:00+07:00"
+        type: string
+      cancelled_at:
+        example: "2026-11-01T09:00:00+07:00"
+        type: string
+      category:
+        example: final
+        type: string
+      classes:
+        items:
+          $ref: '#/definitions/internal_modules_examevent.ClassResponse'
+        type: array
+      closed_at:
+        example: "2026-12-13T00:05:00+07:00"
+        type: string
+      created_at:
+        example: "2026-10-20T08:00:00+07:00"
+        type: string
+      created_by:
+        example: 2a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      creator_name:
+        example: Pak Admin
+        type: string
+      days:
+        example: 20
+        type: integer
+      ends_on:
+        example: "2026-12-12"
+        type: string
+      id:
+        example: 9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_legacy:
+        description: 'IsLegacy: event otomatis untuk jadwal yang dibuat sebelum fitur
+          event.'
+        example: false
+        type: boolean
+      name:
+        example: PAS Ganjil 2026/2027
+        type: string
+      paid_participants:
+        example: 0
+        type: integer
+      price_per_participant:
+        example: 2500
+        type: number
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      semester_id:
+        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      semester_term:
+        example: 1
+        type: integer
+      starts_on:
+        example: "2026-11-23"
+        type: string
+      status:
+        description: 'Status: draft | awaiting_payment | active | closed | cancelled.'
+        example: draft
+        type: string
+      submitted_at:
+        example: "2026-11-01T08:00:00+07:00"
+        type: string
+      summary:
+        $ref: '#/definitions/internal_modules_examevent.SummaryResponse'
+      timezone:
+        example: Asia/Jakarta
+        type: string
+      updated_at:
+        example: "2026-10-20T08:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_examevent.StudentResponse:
+    properties:
+      class_id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      class_name:
+        example: X IPA 1
+        type: string
+      created_at:
+        example: "2026-11-01T08:00:00+07:00"
+        type: string
+      invoice_id:
+        example: 1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Ahmad Fauzi
+        type: string
+      nis:
+        example: "2024001"
+        type: string
+      nisn:
+        example: "0012345678"
+        type: string
+      source:
+        description: 'Source: snapshot (saat diajukan) | addition (tambahan) | legacy.'
+        example: snapshot
+        type: string
+      student_id:
+        example: 8c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_examevent.SummaryResponse:
+    properties:
+      active_students:
+        description: 'ActiveStudents: siswa aktif di kelas sasaran saat ini.'
+        example: 412
+        type: integer
+      estimated_amount:
+        description: 'EstimatedAmount: draft = siswa aktif × harga berlaku; selain
+          itu = peserta terdaftar × harga terkunci.'
+        example: 1030000
+        type: number
+      paid_participants:
+        example: 410
+        type: integer
+      price_per_participant:
+        description: 'PricePerParticipant: harga terkunci (setelah diajukan) atau
+          harga berlaku (draft).'
+        example: 2500
+        type: number
+      registered_participants:
+        description: 'RegisteredParticipants: siswa yang terdaftar sebagai peserta
+          event (snapshot + tambahan).'
+        example: 410
+        type: integer
+      schedules:
+        example: 14
+        type: integer
+      target_classes:
+        example: 12
+        type: integer
+      unregistered_students:
+        description: 'UnregisteredStudents: siswa aktif kelas sasaran yang belum menjadi
+          peserta (perlu tambahan).'
+        example: 2
+        type: integer
+    type: object
   internal_modules_journal.AttendanceSummary:
     properties:
       absent:
@@ -3380,15 +3582,13 @@ definitions:
   internal_modules_schedule.ScheduleRequest:
     properties:
       category:
+        description: 'Category: main (utama, default) | makeup (susulan) | remedial.
+          Jenis ujian diwarisi dari event.'
         enum:
-        - daily
-        - midterm
-        - final
-        - school_exam
+        - main
+        - makeup
         - remedial
-        - practice
-        - other
-        example: midterm
+        example: main
         type: string
       duration_minutes:
         example: 90
@@ -3397,6 +3597,12 @@ definitions:
         type: integer
       ends_at:
         example: "2025-03-10T09:30:00+07:00"
+        type: string
+      exam_event_id:
+        description: |-
+          ExamEventID: event ujian induk (harus aktif). Semester dan tahun pelajaran mengikuti event;
+          waktu jadwal harus di dalam rentang tanggal event.
+        example: 9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
         type: string
       exam_id:
         example: 2e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
@@ -3446,9 +3652,6 @@ definitions:
         - first
         example: best
         type: string
-      semester_id:
-        example: 4a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
-        type: string
       shuffle_options:
         example: true
         type: boolean
@@ -3481,8 +3684,8 @@ definitions:
     required:
     - duration_minutes
     - ends_at
+    - exam_event_id
     - exam_id
-    - semester_id
     - starts_at
     - title
     type: object
@@ -3495,7 +3698,7 @@ definitions:
         example: true
         type: boolean
       category:
-        example: midterm
+        example: main
         type: string
       classes:
         items:
@@ -3515,6 +3718,15 @@ definitions:
         type: integer
       ends_at:
         example: "2025-03-10T09:30:00+07:00"
+        type: string
+      exam_event_id:
+        example: 9e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      exam_event_name:
+        example: PTS Ganjil 2026/2027
+        type: string
+      exam_event_status:
+        example: active
         type: string
       exam_id:
         example: 2e1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
@@ -3606,6 +3818,11 @@ definitions:
     properties:
       added:
         example: 3
+        type: integer
+      unregistered:
+        description: 'Unregistered: siswa aktif kelas target yang dilewati karena
+          belum menjadi peserta berbayar event.'
+        example: 1
         type: integer
     type: object
   internal_modules_schedule.TokenResponse:
@@ -6678,6 +6895,487 @@ paths:
       summary: Salin kelas dari tahun pelajaran lain
       tags:
       - Kelas
+  /exam-events:
+    get:
+      description: 'Event ujian sekolah, tanggal mulai terbaru dulu. Izin: exam_events.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Filter semester
+        in: query
+        name: semester_id
+        type: string
+      - description: draft | awaiting_payment | active | closed | cancelled
+        in: query
+        name: status
+        type: string
+      - description: midterm | final | school_exam | tryout | other
+        in: query
+        name: category
+        type: string
+      - description: Cari nama event
+        in: query
+        name: search
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_examevent.EventResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar event ujian
+      tags:
+      - Event Ujian
+    post:
+      consumes:
+      - application/json
+      description: 'Event draft (gratis): nama, jenis, semester, rentang tanggal (maks.
+        31 hari, di dalam semester), dan kelas sasaran. Hanya pengguna sekolah. Izin:
+        exam_events.create.'
+      parameters:
+      - description: Data event
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_examevent.EventRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_examevent.EventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Buat event ujian
+      tags:
+      - Event Ujian
+  /exam-events/{id}:
+    delete:
+      description: 'Hanya event draft; event yang sudah diajukan dibatalkan lewat
+        /cancel. Izin: exam_events.delete.'
+      parameters:
+      - description: Event ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hapus event ujian draft
+      tags:
+      - Event Ujian
+    get:
+      description: 'Beserta kelas sasaran dan ringkasan (jumlah kelas, siswa aktif,
+        peserta terdaftar/dibayar, jadwal, perkiraan tagihan). Izin: exam_events.view.'
+      parameters:
+      - description: Event ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_examevent.EventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail event ujian
+      tags:
+      - Event Ujian
+    put:
+      consumes:
+      - application/json
+      description: 'Draft: semua data. Aktif: nama dan tanggal (selama belum ada jadwal
+        yang dimulai, tetap maks. 31 hari). Menunggu pembayaran: nama saja. Jenis,
+        semester, dan kelas sasaran terkunci setelah diajukan. Izin: exam_events.update.'
+      parameters:
+      - description: Event ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Data event
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_examevent.EventRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_examevent.EventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ubah event ujian
+      tags:
+      - Event Ujian
+  /exam-events/{id}/activate:
+    post:
+      description: 'awaiting_payment → active (konfirmasi pembayaran manual sebelum
+        fitur penagihan). Hanya pengguna platform; school_id wajib. Izin: exam_events.update.'
+      parameters:
+      - description: Event ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah
+        in: query
+        name: school_id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_examevent.EventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Aktifkan event ujian (manual)
+      tags:
+      - Event Ujian
+  /exam-events/{id}/cancel:
+    post:
+      description: 'Hanya event draft atau yang menunggu pembayaran (tagihannya ikut
+        dibatalkan). Izin: exam_events.update.'
+      parameters:
+      - description: Event ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_examevent.EventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Batalkan event ujian
+      tags:
+      - Event Ujian
+  /exam-events/{id}/students:
+    get:
+      description: 'Siswa yang terdaftar (dan ditagih) sebagai peserta event: snapshot
+        saat diajukan ditambah peserta tambahan. Jadwal ujian hanya dapat memuat siswa
+        dari daftar ini. Izin: exam_events.view.'
+      parameters:
+      - description: Event ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_examevent.StudentResponse'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Peserta event ujian
+      tags:
+      - Event Ujian
+  /exam-events/{id}/submit:
+    post:
+      description: 'Draft → awaiting_payment. Tanggal mulai tidak boleh lewat. Siswa
+        aktif kelas sasaran dicatat sebagai peserta (snapshot), harga per peserta
+        dikunci, dan tagihan diterbitkan (jumlah peserta × harga). Izin: exam_events.update.'
+      parameters:
+      - description: Event ID (UUID)
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_examevent.EventResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "422":
+          description: Unprocessable Entity
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Ajukan event ujian
+      tags:
+      - Event Ujian
   /exam-questions/{id}/analysis:
     get:
       description: 'Sebaran pilihan (pilihan ganda), indeks kesukaran, dan jumlah
@@ -6802,6 +7500,10 @@ paths:
         in: query
         name: exam_id
         type: string
+      - description: Filter event ujian
+        in: query
+        name: exam_event_id
+        type: string
       - description: Filter semester
         in: query
         name: semester_id
@@ -6864,8 +7566,9 @@ paths:
     post:
       consumes:
       - application/json
-      description: 'Jadwal draft untuk paket yang sudah dipublikasikan. Waktu RFC
-        3339 dengan zona waktu. Izin: exam_schedules.create.'
+      description: 'Jadwal draft untuk paket yang sudah dipublikasikan, di dalam event
+        ujian aktif (waktu dalam rentang tanggal event, zona waktu sekolah; semester
+        mengikuti event). Waktu RFC 3339 dengan zona waktu. Izin: exam_schedules.create.'
       parameters:
       - description: Data jadwal
         in: body
@@ -7010,7 +7713,8 @@ paths:
       - application/json
       description: 'Setelah ada pengerjaan: starts_at, durasi, pengacakan, dan token_enabled
         dikunci; ends_at hanya diperpanjang; max_attempts hanya dinaikkan. Paket dan
-        semester tidak dapat diganti setelah publikasi. Izin: exam_schedules.update.'
+        event tidak dapat diganti setelah publikasi. Event harus aktif; waktu tetap
+        dalam rentang event. Izin: exam_schedules.update.'
       parameters:
       - description: Schedule ID (UUID)
         in: path
@@ -7123,7 +7827,7 @@ paths:
     put:
       consumes:
       - application/json
-      description: 'Mengganti kelas target (satu tahun pelajaran dengan semester jadwal).
+      description: 'Mengganti kelas target; kelas harus termasuk kelas sasaran event.
         Balasan menyertakan peringatan jadwal lain yang bentrok. Izin: exam_schedules.update.'
       parameters:
       - description: Schedule ID (UUID)
@@ -7186,8 +7890,8 @@ paths:
     post:
       consumes:
       - application/json
-      description: 'Memperpanjang ends_at; deadline pengerjaan berjalan dihitung ulang.
-        Izin: exam_schedules.update.'
+      description: 'Memperpanjang ends_at (event aktif, tetap dalam rentang event);
+        deadline pengerjaan berjalan dihitung ulang. Izin: exam_schedules.update.'
       parameters:
       - description: Schedule ID (UUID)
         in: path
@@ -7352,8 +8056,9 @@ paths:
     post:
       consumes:
       - application/json
-      description: 'Siswa aktif di sekolah (susulan, pindahan). Peserta yang dikecualikan
-        diaktifkan kembali. Izin: exam_schedules.update.'
+      description: 'Siswa aktif yang sudah menjadi peserta event (susulan, pindahan);
+        bila belum, 422 PARTICIPANT_NOT_REGISTERED. Peserta yang dikecualikan diaktifkan
+        kembali. Izin: exam_schedules.update.'
       parameters:
       - description: Schedule ID (UUID)
         in: path
@@ -7481,8 +8186,9 @@ paths:
       - Jadwal Ujian
   /exam-schedules/{id}/participants/sync:
     post:
-      description: 'Menambah siswa baru dari kelas target (jadwal yang sudah dipublikasikan).
-        Izin: exam_schedules.update.'
+      description: 'Menambah siswa baru dari kelas target yang sudah menjadi peserta
+        event (jadwal yang sudah dipublikasikan); unregistered = siswa yang dilewati
+        karena belum terdaftar di event. Izin: exam_schedules.update.'
       parameters:
       - description: Schedule ID (UUID)
         in: path
@@ -7532,8 +8238,9 @@ paths:
       - Jadwal Ujian
   /exam-schedules/{id}/publish:
     post:
-      description: 'Membentuk peserta dari kelas target. Jadwal tanpa peserta ditolak.
-        Izin: exam_schedules.update.'
+      description: 'Event harus aktif (409 EXAM_EVENT_NOT_ACTIVE). Membentuk peserta
+        dari kelas target (hanya siswa yang terdaftar di event). Jadwal tanpa peserta
+        ditolak. Izin: exam_schedules.update.'
       parameters:
       - description: Schedule ID (UUID)
         in: path
@@ -7585,8 +8292,9 @@ paths:
     post:
       consumes:
       - application/json
-      description: 'Jadwal draft kategori remedial dengan peserta siswa yang nilai
-        terbaiknya di bawah batas (default KKM) atau belum mengerjakan. Izin: exam_schedules.create.'
+      description: 'Jadwal draft kategori remedial pada event yang sama (event aktif,
+        waktu dalam rentang event) dengan peserta siswa yang nilai terbaiknya di bawah
+        batas (default KKM) atau belum mengerjakan. Izin: exam_schedules.create.'
       parameters:
       - description: Schedule ID (UUID)
         in: path
@@ -7752,7 +8460,7 @@ paths:
       - application/json
       description: 'Memulai pengerjaan (token wajib bila jadwal memakai token; 5 percobaan
         salah per menit, lalu 429). Bila ada pengerjaan berjalan, pengerjaan itu dikembalikan
-        tanpa token. Izin: my_exams.view.'
+        tanpa token. Pengerjaan baru hanya bila event ujian induk aktif. Izin: my_exams.view.'
       parameters:
       - description: Schedule ID (UUID)
         in: path
