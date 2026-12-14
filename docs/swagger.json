@@ -2416,6 +2416,143 @@
                 }
             }
         },
+        "/audit-logs": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jejak aksi penting di sekolah sendiri (termasuk aksi platform terhadap sekolah ini, mis. pelunasan dan impersonasi), terbaru dulu. Pengguna platform wajib mengisi school_id. Tanggal from/to dalam WIB, inklusif. Izin: audit_logs.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Audit Log"
+                ],
+                "summary": "Audit log sekolah",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Pelaku",
+                        "name": "actor_user_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Pengguna platform yang menyamar",
+                        "name": "impersonator_user_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Jenis entitas",
+                        "name": "entity_type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "ID entitas",
+                        "name": "entity_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Aksi persis",
+                        "name": "action",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Awalan aksi",
+                        "name": "action_prefix",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sejak tanggal (YYYY-MM-DD, WIB)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sampai tanggal (YYYY-MM-DD, WIB, inklusif)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_auditlog.LogResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/auth/change-password": {
             "post": {
                 "security": [
@@ -2423,7 +2560,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Mengganti password user yang sedang login (wajib password lama) dan mematikan flag must_change_password.",
+                "description": "Mengganti password user yang sedang login (wajib password lama) dan mematikan flag must_change_password. Ditolak selama impersonasi (403 IMPERSONATION_FORBIDDEN).",
                 "consumes": [
                     "application/json"
                 ],
@@ -2460,6 +2597,12 @@
                     },
                     "401": {
                         "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -2673,7 +2816,7 @@
         },
         "/auth/refresh": {
             "post": {
-                "description": "Menukar refresh token dengan pasangan token baru. Role aktif dipertahankan selama masih valid; bila tidak, jatuh ke role default dan role_changed = true.",
+                "description": "Menukar refresh token dengan pasangan token baru. Role aktif dipertahankan selama masih valid; bila tidak, jatuh ke role default dan role_changed = true. Token impersonasi tidak punya refresh token sehingga sesi impersonasi tidak dapat diperpanjang.",
                 "consumes": [
                     "application/json"
                 ],
@@ -2859,7 +3002,7 @@
                         "BearerAuth": []
                     }
                 ],
-                "description": "Mengganti role aktif ke role lain milik user dan mengembalikan pasangan token baru.",
+                "description": "Mengganti role aktif ke role lain milik user dan mengembalikan pasangan token baru. Ditolak selama impersonasi (403 IMPERSONATION_FORBIDDEN).",
                 "consumes": [
                     "application/json"
                 ],
@@ -12896,6 +13039,192 @@
                 }
             }
         },
+        "/platform/audit-logs": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jejak aksi penting semua sekolah dan aksi platform (paket, pelunasan, langganan, event ujian, nilai, penugasan, verifikasi perangkat, hak akses, impersonasi), terbaru dulu. scope=platform: hanya aksi tanpa sekolah. Tanggal from/to dalam WIB, inklusif. Hanya pengguna platform. Izin: platform_audit_logs.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Konsol"
+                ],
+                "summary": "Audit log platform",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah",
+                        "name": "school_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "platform = hanya aksi tanpa sekolah",
+                        "name": "scope",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Pelaku",
+                        "name": "actor_user_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Pengguna platform yang menyamar",
+                        "name": "impersonator_user_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Jenis entitas, mis. invoice",
+                        "name": "entity_type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "ID entitas",
+                        "name": "entity_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Aksi persis, mis. invoice.mark_paid",
+                        "name": "action",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Awalan aksi, mis. exam_event.",
+                        "name": "action_prefix",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sejak tanggal (YYYY-MM-DD, WIB)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sampai tanggal (YYYY-MM-DD, WIB, inklusif)",
+                        "name": "to",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_auditlog.LogResponse"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/dashboard": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Jumlah sekolah (aktif, nonaktif, trial berjalan), sekolah berbayar per produk (administrasi/pembelajaran: langganan berbayar aktif; ujian: invoice event lunas \u003e Rp0 di semester berjalan), pendapatan lunas bulan ini dan semester ini (Jan–Jun / Jul–Des, WIB) total dan per produk, invoice belum lunas dan jatuh tempo, aktivitas ujian 30 hari ke depan, serta langganan yang berakhir dalam 30 hari. Izin: platform_dashboard.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Konsol"
+                ],
+                "summary": "Dasbor platform",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_platform.Dashboard"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/platform/entitlements": {
             "get": {
                 "security": [
@@ -13144,6 +13473,230 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/exam-calendar": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Event ujian aktif dan menunggu pembayaran semua sekolah yang beririsan dengan rentang tanggal (bawaan hari ini s.d. +30 hari, maksimal 92 hari, WIB), serta perkiraan beban per hari dan per jam untuk perencanaan kapasitas: jumlah peserta eligible dari semua jadwal (bukan batal) yang jendelanya beririsan dengan jam/hari tersebut. Angka per jam adalah batas atas peserta serentak (berdasarkan jendela jadwal). Izin: platform_exam_calendar.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Konsol"
+                ],
+                "summary": "Kalender ujian lintas sekolah",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Dari tanggal (YYYY-MM-DD)",
+                        "name": "from",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Sampai tanggal (YYYY-MM-DD, inklusif)",
+                        "name": "to",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_platform.ExamCalendar"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/impersonate": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Super admin platform menyamar sebagai admin sekolah (user_id harus ber-role school_admin aktif di school_id). Mengembalikan access token berumur pendek (bawaan 30 menit) TANPA refresh token; claim imp berisi ID pengguna platform. Selama impersonasi: setiap request tulis dicatat di audit log (impersonator_user_id), resource /platform/* ditolak, ganti password dan ganti role ditolak (403 IMPERSONATION_FORBIDDEN). Alasan wajib dan dicatat (impersonation.start).",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Impersonasi"
+                ],
+                "summary": "Mulai impersonasi admin sekolah",
+                "parameters": [
+                    {
+                        "description": "Sekolah, admin sekolah, dan alasan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_auth.ImpersonateRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Created",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_auth.ImpersonationResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/impersonate/stop": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Dengan token impersonasi: menghentikan sesi token itu (body boleh kosong). Dengan token super admin platform: menghentikan sesi session_id. Token sesi yang dihentikan langsung ditolak (401) walau belum kedaluwarsa. Dicatat sebagai impersonation.stop; idempoten.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Impersonasi"
+                ],
+                "summary": "Hentikan impersonasi",
+                "parameters": [
+                    {
+                        "description": "Sesi (hanya untuk token platform)",
+                        "name": "body",
+                        "in": "body",
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_auth.StopImpersonationRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_auth.StopImpersonationResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -13762,6 +14315,269 @@
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/schools": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Sekolah beserta produk aktif dan masa berlakunya, status trial (administrasi+pembelajaran) dan jatah event ujian gratis, jumlah siswa aktif dan guru aktif, aktivitas terakhir (login terakhir pengguna sekolah), dan total invoice belum lunas. Hanya pengguna platform. Izin: platform_schools.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Konsol"
+                ],
+                "summary": "Daftar sekolah (konsol platform)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Nama, kode, NPSN, atau kota",
+                        "name": "search",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Status aktif sekolah",
+                        "name": "is_active",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Punya produk aktif: admin | learning | exam",
+                        "name": "product",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "active | expired | none",
+                        "name": "trial",
+                        "in": "query"
+                    },
+                    {
+                        "type": "boolean",
+                        "description": "Punya invoice belum lunas",
+                        "name": "has_unpaid",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "name (bawaan) | newest | last_activity | unpaid | students",
+                        "name": "sort",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 1,
+                        "description": "Nomor halaman",
+                        "name": "page",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "default": 10,
+                        "description": "Jumlah per halaman (maks 100)",
+                        "name": "limit",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_platform.SchoolSummary"
+                                            }
+                                        },
+                                        "meta": {
+                                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/platform/schools/{id}": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Ringkasan sekolah, riwayat entitlement, 50 invoice terbaru, ringkasan event ujian (per status dan 10 terbaru), dan pemakaian tahun berjalan (siswa aktif, guru, event tahun ini, peserta ditagih, pembayaran). Izin: platform_schools.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Konsol"
+                ],
+                "summary": "Detail sekolah (konsol platform)",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID sekolah",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_platform.SchoolDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Sekolah nonaktif: penggunanya tidak dapat login maupun refresh token (token akses berjalan berakhir sesuai umurnya). Dicatat di audit log (school.activate / school.deactivate); tanpa perubahan tidak dicatat. Izin: platform_schools.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Konsol"
+                ],
+                "summary": "Aktifkan/nonaktifkan sekolah",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "ID sekolah",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "description": "Status dan alasan",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_platform.UpdateSchoolRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_platform.SchoolDetail"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -22338,6 +23154,75 @@
                 }
             }
         },
+        "internal_modules_auditlog.LogResponse": {
+            "type": "object",
+            "properties": {
+                "action": {
+                    "type": "string",
+                    "example": "invoice.mark_paid"
+                },
+                "actor_name": {
+                    "type": "string",
+                    "example": "Admin Sekolah"
+                },
+                "actor_role": {
+                    "type": "string",
+                    "example": "school_admin"
+                },
+                "actor_user_id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "changes": {
+                    "description": "Changes: ringkasan perubahan, atau {before, after} berisi field yang berubah saja.",
+                    "type": "object"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:00:00Z"
+                },
+                "entity_id": {
+                    "type": "string",
+                    "example": "9f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "entity_type": {
+                    "type": "string",
+                    "example": "invoice"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "7f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "impersonator_name": {
+                    "type": "string",
+                    "example": "Tim Dukungan"
+                },
+                "impersonator_user_id": {
+                    "type": "string",
+                    "example": "1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "ip": {
+                    "type": "string",
+                    "example": "203.0.113.7"
+                },
+                "request_id": {
+                    "type": "string",
+                    "example": "b3d1c7e2-1f0a-4a5b-9c8d-7e6f5a4b3c2d"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "school_name": {
+                    "type": "string",
+                    "example": "SMA Negeri 1 Jakarta"
+                },
+                "user_agent": {
+                    "type": "string",
+                    "example": "Mozilla/5.0"
+                }
+            }
+        },
         "internal_modules_auth.AuthResponse": {
             "type": "object",
             "properties": {
@@ -22351,6 +23236,14 @@
                 },
                 "active_role": {
                     "$ref": "#/definitions/internal_modules_auth.RoleResponse"
+                },
+                "impersonation": {
+                    "description": "Impersonation terisi (hanya di /auth/me) bila sesi ini adalah impersonasi oleh pengguna platform.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_modules_auth.ImpersonationInfo"
+                        }
+                    ]
                 },
                 "refresh_token": {
                     "type": "string",
@@ -22395,6 +23288,91 @@
                     "type": "string",
                     "maxLength": 72,
                     "example": "rahasia123"
+                }
+            }
+        },
+        "internal_modules_auth.ImpersonateRequest": {
+            "type": "object",
+            "required": [
+                "reason",
+                "school_id",
+                "user_id"
+            ],
+            "properties": {
+                "reason": {
+                    "description": "Reason wajib, dicatat di audit log.",
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "Membantu sekolah mengatur jadwal ujian (tiket #123)"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "user_id": {
+                    "description": "UserID harus admin sekolah (role school_admin aktif) di sekolah tersebut.",
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_auth.ImpersonatedUser": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Admin Sekolah"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "admin-sman1"
+                }
+            }
+        },
+        "internal_modules_auth.ImpersonationInfo": {
+            "type": "object",
+            "properties": {
+                "impersonator_user_id": {
+                    "type": "string",
+                    "example": "1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "session_id": {
+                    "type": "string",
+                    "example": "2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_auth.ImpersonationResponse": {
+            "type": "object",
+            "properties": {
+                "access_token": {
+                    "type": "string",
+                    "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+                },
+                "access_token_expires_at": {
+                    "type": "string",
+                    "example": "2025-01-15T08:30:00Z"
+                },
+                "role": {
+                    "$ref": "#/definitions/internal_modules_auth.RoleResponse"
+                },
+                "school": {
+                    "$ref": "#/definitions/internal_modules_auth.SchoolBrief"
+                },
+                "session_id": {
+                    "type": "string",
+                    "example": "2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "token_type": {
+                    "type": "string",
+                    "example": "Bearer"
+                },
+                "user": {
+                    "$ref": "#/definitions/internal_modules_auth.ImpersonatedUser"
                 }
             }
         },
@@ -22615,6 +23593,14 @@
                 "active_role": {
                     "$ref": "#/definitions/internal_modules_auth.RoleResponse"
                 },
+                "impersonation": {
+                    "description": "Impersonation terisi (hanya di /auth/me) bila sesi ini adalah impersonasi oleh pengguna platform.",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_modules_auth.ImpersonationInfo"
+                        }
+                    ]
+                },
                 "roles": {
                     "type": "array",
                     "items": {
@@ -22682,6 +23668,28 @@
                 "type": {
                     "type": "string",
                     "example": "page"
+                }
+            }
+        },
+        "internal_modules_auth.StopImpersonationRequest": {
+            "type": "object",
+            "properties": {
+                "session_id": {
+                    "type": "string",
+                    "example": "2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                }
+            }
+        },
+        "internal_modules_auth.StopImpersonationResponse": {
+            "type": "object",
+            "properties": {
+                "already_ended": {
+                    "type": "boolean",
+                    "example": false
+                },
+                "session_id": {
+                    "type": "string",
+                    "example": "2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
                 }
             }
         },
@@ -25845,6 +26853,671 @@
                     "items": {
                         "$ref": "#/definitions/internal_modules_menu.ReorderItem"
                     }
+                }
+            }
+        },
+        "internal_modules_platform.Dashboard": {
+            "type": "object",
+            "properties": {
+                "exams": {
+                    "$ref": "#/definitions/internal_modules_platform.ExamActivity"
+                },
+                "expiring": {
+                    "description": "Expiring: langganan aktif yang berakhir dalam 30 hari ke depan (termasuk trial).",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_platform.EntitlementItem"
+                    }
+                },
+                "generated_at": {
+                    "type": "string",
+                    "example": "2026-12-14T08:00:00Z"
+                },
+                "paying": {
+                    "$ref": "#/definitions/internal_modules_platform.PayingCounts"
+                },
+                "revenue": {
+                    "$ref": "#/definitions/internal_modules_platform.Revenue"
+                },
+                "schools": {
+                    "$ref": "#/definitions/internal_modules_platform.SchoolCounts"
+                },
+                "unpaid": {
+                    "$ref": "#/definitions/internal_modules_platform.Unpaid"
+                }
+            }
+        },
+        "internal_modules_platform.DayForecast": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "type": "string",
+                    "example": "2026-12-15"
+                },
+                "hours": {
+                    "description": "Hours: jam yang berbeban (\u003e 0 peserta), berurutan.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_platform.HourLoad"
+                    }
+                },
+                "participants": {
+                    "description": "Participants: jumlah peserta semua jadwal yang beririsan dengan hari ini (batas atas harian).",
+                    "type": "integer",
+                    "example": 1450
+                },
+                "peak_concurrent": {
+                    "description": "PeakConcurrent: maksimum per jam dari jumlah peserta jadwal yang beririsan dengan jam tersebut\n(perkiraan peserta serentak; batas atas karena dihitung dari jendela jadwal, bukan durasi).",
+                    "type": "integer",
+                    "example": 620
+                },
+                "peak_hour": {
+                    "type": "string",
+                    "example": "2026-12-15T07:00:00+07:00"
+                },
+                "schedules": {
+                    "description": "Schedules dan Schools: jadwal dan sekolah yang jendela jadwalnya beririsan dengan hari ini.",
+                    "type": "integer",
+                    "example": 12
+                },
+                "schools": {
+                    "type": "integer",
+                    "example": 3
+                }
+            }
+        },
+        "internal_modules_platform.EntitlementItem": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "invoice_number": {
+                    "type": "string",
+                    "example": "INV/2026/07/0001"
+                },
+                "notes": {
+                    "type": "string",
+                    "example": "Kompensasi gangguan"
+                },
+                "plan_name": {
+                    "type": "string",
+                    "example": "Administrasi per Semester"
+                },
+                "product": {
+                    "type": "string",
+                    "example": "admin"
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "school_name": {
+                    "type": "string",
+                    "example": "SMA Negeri 1 Jakarta"
+                },
+                "source": {
+                    "type": "string",
+                    "example": "payment"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "active"
+                },
+                "valid_from": {
+                    "type": "string",
+                    "example": "2026-07-13T00:00:00+07:00"
+                },
+                "valid_until": {
+                    "type": "string",
+                    "example": "2026-12-20T00:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_platform.EventItem": {
+            "type": "object",
+            "properties": {
+                "category": {
+                    "type": "string",
+                    "example": "final"
+                },
+                "ends_on": {
+                    "type": "string",
+                    "example": "2026-12-12"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "8b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "PAS Ganjil 2026"
+                },
+                "paid_participants": {
+                    "type": "integer",
+                    "example": 640
+                },
+                "participants": {
+                    "type": "integer",
+                    "example": 640
+                },
+                "school_id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "school_name": {
+                    "type": "string",
+                    "example": "SMA Negeri 1 Jakarta"
+                },
+                "starts_on": {
+                    "type": "string",
+                    "example": "2026-12-07"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "active"
+                }
+            }
+        },
+        "internal_modules_platform.EventsSummary": {
+            "type": "object",
+            "properties": {
+                "by_status": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "integer"
+                    }
+                },
+                "recent": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_platform.EventItem"
+                    }
+                }
+            }
+        },
+        "internal_modules_platform.ExamActivity": {
+            "type": "object",
+            "properties": {
+                "active_now": {
+                    "type": "integer",
+                    "example": 3
+                },
+                "participants_next": {
+                    "description": "ParticipantsNext: peserta berbayar event aktif yang berjalan atau mulai dalam 30 hari ke depan.",
+                    "type": "integer",
+                    "example": 4200
+                },
+                "upcoming": {
+                    "description": "Upcoming: event aktif/menunggu pembayaran yang mulai dalam 30 hari ke depan.",
+                    "type": "integer",
+                    "example": 5
+                }
+            }
+        },
+        "internal_modules_platform.ExamCalendar": {
+            "type": "object",
+            "properties": {
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_platform.DayForecast"
+                    }
+                },
+                "events": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_platform.EventItem"
+                    }
+                },
+                "from": {
+                    "type": "string",
+                    "example": "2026-12-14"
+                },
+                "peak": {
+                    "description": "Peak: hari dan jam dengan perkiraan peserta serentak terbesar dalam rentang (nil bila kosong).",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/internal_modules_platform.Peak"
+                        }
+                    ]
+                },
+                "timezone": {
+                    "type": "string",
+                    "example": "Asia/Jakarta"
+                },
+                "to": {
+                    "type": "string",
+                    "example": "2027-01-13"
+                }
+            }
+        },
+        "internal_modules_platform.HourLoad": {
+            "type": "object",
+            "properties": {
+                "hour": {
+                    "type": "string",
+                    "example": "2026-12-15T07:00:00+07:00"
+                },
+                "participants": {
+                    "type": "integer",
+                    "example": 620
+                },
+                "schedules": {
+                    "type": "integer",
+                    "example": 4
+                }
+            }
+        },
+        "internal_modules_platform.InvoiceItem": {
+            "type": "object",
+            "properties": {
+                "amount": {
+                    "type": "number",
+                    "example": 400000
+                },
+                "due_at": {
+                    "type": "string",
+                    "example": "2026-07-27T08:00:00Z"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "7b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "issued_at": {
+                    "type": "string",
+                    "example": "2026-07-13T08:00:00Z"
+                },
+                "kind": {
+                    "type": "string",
+                    "example": "subscription"
+                },
+                "number": {
+                    "type": "string",
+                    "example": "INV/2026/07/0001"
+                },
+                "paid_at": {
+                    "type": "string",
+                    "example": "2026-07-14T08:00:00Z"
+                },
+                "product": {
+                    "type": "string",
+                    "example": "learning"
+                },
+                "status": {
+                    "type": "string",
+                    "example": "unpaid"
+                }
+            }
+        },
+        "internal_modules_platform.PayingCounts": {
+            "type": "object",
+            "properties": {
+                "admin": {
+                    "type": "integer",
+                    "example": 10
+                },
+                "exam": {
+                    "type": "integer",
+                    "example": 12
+                },
+                "learning": {
+                    "type": "integer",
+                    "example": 8
+                }
+            }
+        },
+        "internal_modules_platform.Peak": {
+            "type": "object",
+            "properties": {
+                "date": {
+                    "type": "string",
+                    "example": "2026-12-15"
+                },
+                "hour": {
+                    "type": "string",
+                    "example": "2026-12-15T07:00:00+07:00"
+                },
+                "participants": {
+                    "type": "integer",
+                    "example": 620
+                }
+            }
+        },
+        "internal_modules_platform.ProductStatus": {
+            "type": "object",
+            "properties": {
+                "days_left": {
+                    "type": "integer",
+                    "example": 6
+                },
+                "product": {
+                    "type": "string",
+                    "example": "learning"
+                },
+                "source": {
+                    "description": "payment | manual | trial",
+                    "type": "string",
+                    "example": "payment"
+                },
+                "valid_from": {
+                    "type": "string",
+                    "example": "2026-07-13T00:00:00+07:00"
+                },
+                "valid_until": {
+                    "type": "string",
+                    "example": "2026-12-20T00:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_platform.Revenue": {
+            "type": "object",
+            "properties": {
+                "month": {
+                    "type": "number",
+                    "example": 2500000
+                },
+                "month_by_product": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "number"
+                    }
+                },
+                "month_start": {
+                    "description": "MonthStart dan SemesterStart (WIB): semester Januari–Juni atau Juli–Desember.",
+                    "type": "string",
+                    "example": "2026-12-01T00:00:00+07:00"
+                },
+                "semester": {
+                    "type": "number",
+                    "example": 18000000
+                },
+                "semester_by_product": {
+                    "type": "object",
+                    "additionalProperties": {
+                        "type": "number"
+                    }
+                },
+                "semester_start": {
+                    "type": "string",
+                    "example": "2026-07-01T00:00:00+07:00"
+                }
+            }
+        },
+        "internal_modules_platform.SchoolCounts": {
+            "type": "object",
+            "properties": {
+                "active": {
+                    "type": "integer",
+                    "example": 24
+                },
+                "inactive": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "total": {
+                    "type": "integer",
+                    "example": 25
+                },
+                "trial": {
+                    "description": "Trial: sekolah dengan trial administrasi/pembelajaran yang masih berjalan.",
+                    "type": "integer",
+                    "example": 6
+                }
+            }
+        },
+        "internal_modules_platform.SchoolDetail": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "example": "Jakarta Pusat"
+                },
+                "code": {
+                    "type": "string",
+                    "example": "sman1-jkt"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-07-01T08:00:00Z"
+                },
+                "education_level": {
+                    "type": "string",
+                    "example": "SMA"
+                },
+                "entitlements": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_platform.EntitlementItem"
+                    }
+                },
+                "exam_events": {
+                    "$ref": "#/definitions/internal_modules_platform.EventsSummary"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "invoices": {
+                    "description": "Invoices: 50 invoice terbaru.",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_platform.InvoiceItem"
+                    }
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "last_activity_at": {
+                    "description": "LastActivityAt: login terakhir pengguna sekolah mana pun.",
+                    "type": "string",
+                    "example": "2026-12-14T07:12:00Z"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "SMA Negeri 1 Jakarta"
+                },
+                "npsn": {
+                    "type": "string",
+                    "example": "20100001"
+                },
+                "products": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_platform.ProductStatus"
+                    }
+                },
+                "province": {
+                    "type": "string",
+                    "example": "DKI Jakarta"
+                },
+                "students": {
+                    "type": "integer",
+                    "example": 640
+                },
+                "teachers": {
+                    "type": "integer",
+                    "example": 48
+                },
+                "timezone": {
+                    "type": "string",
+                    "example": "Asia/Jakarta"
+                },
+                "trial": {
+                    "$ref": "#/definitions/internal_modules_platform.TrialStatus"
+                },
+                "unpaid_invoices": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "unpaid_total": {
+                    "type": "number",
+                    "example": 400000
+                },
+                "usage": {
+                    "$ref": "#/definitions/internal_modules_platform.UsageResponse"
+                }
+            }
+        },
+        "internal_modules_platform.SchoolSummary": {
+            "type": "object",
+            "properties": {
+                "city": {
+                    "type": "string",
+                    "example": "Jakarta Pusat"
+                },
+                "code": {
+                    "type": "string",
+                    "example": "sman1-jkt"
+                },
+                "created_at": {
+                    "type": "string",
+                    "example": "2026-07-01T08:00:00Z"
+                },
+                "education_level": {
+                    "type": "string",
+                    "example": "SMA"
+                },
+                "id": {
+                    "type": "string",
+                    "example": "5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "is_active": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "last_activity_at": {
+                    "description": "LastActivityAt: login terakhir pengguna sekolah mana pun.",
+                    "type": "string",
+                    "example": "2026-12-14T07:12:00Z"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "SMA Negeri 1 Jakarta"
+                },
+                "npsn": {
+                    "type": "string",
+                    "example": "20100001"
+                },
+                "products": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/internal_modules_platform.ProductStatus"
+                    }
+                },
+                "province": {
+                    "type": "string",
+                    "example": "DKI Jakarta"
+                },
+                "students": {
+                    "type": "integer",
+                    "example": 640
+                },
+                "teachers": {
+                    "type": "integer",
+                    "example": 48
+                },
+                "trial": {
+                    "$ref": "#/definitions/internal_modules_platform.TrialStatus"
+                },
+                "unpaid_invoices": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "unpaid_total": {
+                    "type": "number",
+                    "example": 400000
+                }
+            }
+        },
+        "internal_modules_platform.TrialStatus": {
+            "type": "object",
+            "properties": {
+                "ends_at": {
+                    "type": "string",
+                    "example": "2026-12-20T00:00:00+07:00"
+                },
+                "exam_trial_available": {
+                    "type": "boolean",
+                    "example": true
+                },
+                "status": {
+                    "description": "active | expired | none",
+                    "type": "string",
+                    "example": "active"
+                }
+            }
+        },
+        "internal_modules_platform.Unpaid": {
+            "type": "object",
+            "properties": {
+                "count": {
+                    "type": "integer",
+                    "example": 4
+                },
+                "overdue_count": {
+                    "type": "integer",
+                    "example": 1
+                },
+                "overdue_total": {
+                    "type": "number",
+                    "example": 400000
+                },
+                "total": {
+                    "type": "number",
+                    "example": 1600000
+                }
+            }
+        },
+        "internal_modules_platform.UpdateSchoolRequest": {
+            "type": "object",
+            "required": [
+                "is_active"
+            ],
+            "properties": {
+                "is_active": {
+                    "type": "boolean",
+                    "example": false
+                },
+                "reason": {
+                    "type": "string",
+                    "maxLength": 500,
+                    "example": "Permintaan kepala sekolah"
+                }
+            }
+        },
+        "internal_modules_platform.UsageResponse": {
+            "type": "object",
+            "properties": {
+                "active_students": {
+                    "type": "integer",
+                    "example": 640
+                },
+                "events_this_year": {
+                    "type": "integer",
+                    "example": 2
+                },
+                "paid_this_year": {
+                    "type": "number",
+                    "example": 3560000
+                },
+                "participants_billed": {
+                    "type": "integer",
+                    "example": 1280
+                },
+                "teachers": {
+                    "type": "integer",
+                    "example": 48
+                },
+                "users": {
+                    "type": "integer",
+                    "example": 700
+                },
+                "year": {
+                    "type": "integer",
+                    "example": 2026
                 }
             }
         },

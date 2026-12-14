@@ -1172,6 +1172,58 @@ definitions:
         example: "05:30"
         type: string
     type: object
+  internal_modules_auditlog.LogResponse:
+    properties:
+      action:
+        example: invoice.mark_paid
+        type: string
+      actor_name:
+        example: Admin Sekolah
+        type: string
+      actor_role:
+        example: school_admin
+        type: string
+      actor_user_id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      changes:
+        description: 'Changes: ringkasan perubahan, atau {before, after} berisi field
+          yang berubah saja.'
+        type: object
+      created_at:
+        example: "2025-01-15T08:00:00Z"
+        type: string
+      entity_id:
+        example: 9f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      entity_type:
+        example: invoice
+        type: string
+      id:
+        example: 7f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      impersonator_name:
+        example: Tim Dukungan
+        type: string
+      impersonator_user_id:
+        example: 1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      ip:
+        example: 203.0.113.7
+        type: string
+      request_id:
+        example: b3d1c7e2-1f0a-4a5b-9c8d-7e6f5a4b3c2d
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      school_name:
+        example: SMA Negeri 1 Jakarta
+        type: string
+      user_agent:
+        example: Mozilla/5.0
+        type: string
+    type: object
   internal_modules_auth.AuthResponse:
     properties:
       access_token:
@@ -1182,6 +1234,11 @@ definitions:
         type: string
       active_role:
         $ref: '#/definitions/internal_modules_auth.RoleResponse'
+      impersonation:
+        allOf:
+        - $ref: '#/definitions/internal_modules_auth.ImpersonationInfo'
+        description: Impersonation terisi (hanya di /auth/me) bila sesi ini adalah
+          impersonasi oleh pengguna platform.
       refresh_token:
         example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
         type: string
@@ -1215,6 +1272,68 @@ definitions:
     required:
     - new_password
     - old_password
+    type: object
+  internal_modules_auth.ImpersonateRequest:
+    properties:
+      reason:
+        description: Reason wajib, dicatat di audit log.
+        example: 'Membantu sekolah mengatur jadwal ujian (tiket #123)'
+        maxLength: 500
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      user_id:
+        description: UserID harus admin sekolah (role school_admin aktif) di sekolah
+          tersebut.
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    required:
+    - reason
+    - school_id
+    - user_id
+    type: object
+  internal_modules_auth.ImpersonatedUser:
+    properties:
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Admin Sekolah
+        type: string
+      username:
+        example: admin-sman1
+        type: string
+    type: object
+  internal_modules_auth.ImpersonationInfo:
+    properties:
+      impersonator_user_id:
+        example: 1f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      session_id:
+        example: 2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_auth.ImpersonationResponse:
+    properties:
+      access_token:
+        example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+        type: string
+      access_token_expires_at:
+        example: "2025-01-15T08:30:00Z"
+        type: string
+      role:
+        $ref: '#/definitions/internal_modules_auth.RoleResponse'
+      school:
+        $ref: '#/definitions/internal_modules_auth.SchoolBrief'
+      session_id:
+        example: 2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      token_type:
+        example: Bearer
+        type: string
+      user:
+        $ref: '#/definitions/internal_modules_auth.ImpersonatedUser'
     type: object
   internal_modules_auth.LoginRequest:
     properties:
@@ -1380,6 +1499,11 @@ definitions:
     properties:
       active_role:
         $ref: '#/definitions/internal_modules_auth.RoleResponse'
+      impersonation:
+        allOf:
+        - $ref: '#/definitions/internal_modules_auth.ImpersonationInfo'
+        description: Impersonation terisi (hanya di /auth/me) bila sesi ini adalah
+          impersonasi oleh pengguna platform.
       roles:
         items:
           $ref: '#/definitions/internal_modules_auth.RoleResponse'
@@ -1431,6 +1555,21 @@ definitions:
         type: integer
       type:
         example: page
+        type: string
+    type: object
+  internal_modules_auth.StopImpersonationRequest:
+    properties:
+      session_id:
+        example: 2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+    type: object
+  internal_modules_auth.StopImpersonationResponse:
+    properties:
+      already_ended:
+        example: false
+        type: boolean
+      session_id:
+        example: 2f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
         type: string
     type: object
   internal_modules_auth.SwitchRoleRequest:
@@ -3760,6 +3899,493 @@ definitions:
         type: array
     required:
     - items
+    type: object
+  internal_modules_platform.Dashboard:
+    properties:
+      exams:
+        $ref: '#/definitions/internal_modules_platform.ExamActivity'
+      expiring:
+        description: 'Expiring: langganan aktif yang berakhir dalam 30 hari ke depan
+          (termasuk trial).'
+        items:
+          $ref: '#/definitions/internal_modules_platform.EntitlementItem'
+        type: array
+      generated_at:
+        example: "2026-12-14T08:00:00Z"
+        type: string
+      paying:
+        $ref: '#/definitions/internal_modules_platform.PayingCounts'
+      revenue:
+        $ref: '#/definitions/internal_modules_platform.Revenue'
+      schools:
+        $ref: '#/definitions/internal_modules_platform.SchoolCounts'
+      unpaid:
+        $ref: '#/definitions/internal_modules_platform.Unpaid'
+    type: object
+  internal_modules_platform.DayForecast:
+    properties:
+      date:
+        example: "2026-12-15"
+        type: string
+      hours:
+        description: 'Hours: jam yang berbeban (> 0 peserta), berurutan.'
+        items:
+          $ref: '#/definitions/internal_modules_platform.HourLoad'
+        type: array
+      participants:
+        description: 'Participants: jumlah peserta semua jadwal yang beririsan dengan
+          hari ini (batas atas harian).'
+        example: 1450
+        type: integer
+      peak_concurrent:
+        description: |-
+          PeakConcurrent: maksimum per jam dari jumlah peserta jadwal yang beririsan dengan jam tersebut
+          (perkiraan peserta serentak; batas atas karena dihitung dari jendela jadwal, bukan durasi).
+        example: 620
+        type: integer
+      peak_hour:
+        example: "2026-12-15T07:00:00+07:00"
+        type: string
+      schedules:
+        description: 'Schedules dan Schools: jadwal dan sekolah yang jendela jadwalnya
+          beririsan dengan hari ini.'
+        example: 12
+        type: integer
+      schools:
+        example: 3
+        type: integer
+    type: object
+  internal_modules_platform.EntitlementItem:
+    properties:
+      id:
+        example: 6b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      invoice_number:
+        example: INV/2026/07/0001
+        type: string
+      notes:
+        example: Kompensasi gangguan
+        type: string
+      plan_name:
+        example: Administrasi per Semester
+        type: string
+      product:
+        example: admin
+        type: string
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      school_name:
+        example: SMA Negeri 1 Jakarta
+        type: string
+      source:
+        example: payment
+        type: string
+      status:
+        example: active
+        type: string
+      valid_from:
+        example: "2026-07-13T00:00:00+07:00"
+        type: string
+      valid_until:
+        example: "2026-12-20T00:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_platform.EventItem:
+    properties:
+      category:
+        example: final
+        type: string
+      ends_on:
+        example: "2026-12-12"
+        type: string
+      id:
+        example: 8b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: PAS Ganjil 2026
+        type: string
+      paid_participants:
+        example: 640
+        type: integer
+      participants:
+        example: 640
+        type: integer
+      school_id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      school_name:
+        example: SMA Negeri 1 Jakarta
+        type: string
+      starts_on:
+        example: "2026-12-07"
+        type: string
+      status:
+        example: active
+        type: string
+    type: object
+  internal_modules_platform.EventsSummary:
+    properties:
+      by_status:
+        additionalProperties:
+          type: integer
+        type: object
+      recent:
+        items:
+          $ref: '#/definitions/internal_modules_platform.EventItem'
+        type: array
+    type: object
+  internal_modules_platform.ExamActivity:
+    properties:
+      active_now:
+        example: 3
+        type: integer
+      participants_next:
+        description: 'ParticipantsNext: peserta berbayar event aktif yang berjalan
+          atau mulai dalam 30 hari ke depan.'
+        example: 4200
+        type: integer
+      upcoming:
+        description: 'Upcoming: event aktif/menunggu pembayaran yang mulai dalam 30
+          hari ke depan.'
+        example: 5
+        type: integer
+    type: object
+  internal_modules_platform.ExamCalendar:
+    properties:
+      days:
+        items:
+          $ref: '#/definitions/internal_modules_platform.DayForecast'
+        type: array
+      events:
+        items:
+          $ref: '#/definitions/internal_modules_platform.EventItem'
+        type: array
+      from:
+        example: "2026-12-14"
+        type: string
+      peak:
+        allOf:
+        - $ref: '#/definitions/internal_modules_platform.Peak'
+        description: 'Peak: hari dan jam dengan perkiraan peserta serentak terbesar
+          dalam rentang (nil bila kosong).'
+      timezone:
+        example: Asia/Jakarta
+        type: string
+      to:
+        example: "2027-01-13"
+        type: string
+    type: object
+  internal_modules_platform.HourLoad:
+    properties:
+      hour:
+        example: "2026-12-15T07:00:00+07:00"
+        type: string
+      participants:
+        example: 620
+        type: integer
+      schedules:
+        example: 4
+        type: integer
+    type: object
+  internal_modules_platform.InvoiceItem:
+    properties:
+      amount:
+        example: 400000
+        type: number
+      due_at:
+        example: "2026-07-27T08:00:00Z"
+        type: string
+      id:
+        example: 7b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      issued_at:
+        example: "2026-07-13T08:00:00Z"
+        type: string
+      kind:
+        example: subscription
+        type: string
+      number:
+        example: INV/2026/07/0001
+        type: string
+      paid_at:
+        example: "2026-07-14T08:00:00Z"
+        type: string
+      product:
+        example: learning
+        type: string
+      status:
+        example: unpaid
+        type: string
+    type: object
+  internal_modules_platform.PayingCounts:
+    properties:
+      admin:
+        example: 10
+        type: integer
+      exam:
+        example: 12
+        type: integer
+      learning:
+        example: 8
+        type: integer
+    type: object
+  internal_modules_platform.Peak:
+    properties:
+      date:
+        example: "2026-12-15"
+        type: string
+      hour:
+        example: "2026-12-15T07:00:00+07:00"
+        type: string
+      participants:
+        example: 620
+        type: integer
+    type: object
+  internal_modules_platform.ProductStatus:
+    properties:
+      days_left:
+        example: 6
+        type: integer
+      product:
+        example: learning
+        type: string
+      source:
+        description: payment | manual | trial
+        example: payment
+        type: string
+      valid_from:
+        example: "2026-07-13T00:00:00+07:00"
+        type: string
+      valid_until:
+        example: "2026-12-20T00:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_platform.Revenue:
+    properties:
+      month:
+        example: 2500000
+        type: number
+      month_by_product:
+        additionalProperties:
+          type: number
+        type: object
+      month_start:
+        description: 'MonthStart dan SemesterStart (WIB): semester Januari–Juni atau
+          Juli–Desember.'
+        example: "2026-12-01T00:00:00+07:00"
+        type: string
+      semester:
+        example: 18000000
+        type: number
+      semester_by_product:
+        additionalProperties:
+          type: number
+        type: object
+      semester_start:
+        example: "2026-07-01T00:00:00+07:00"
+        type: string
+    type: object
+  internal_modules_platform.SchoolCounts:
+    properties:
+      active:
+        example: 24
+        type: integer
+      inactive:
+        example: 1
+        type: integer
+      total:
+        example: 25
+        type: integer
+      trial:
+        description: 'Trial: sekolah dengan trial administrasi/pembelajaran yang masih
+          berjalan.'
+        example: 6
+        type: integer
+    type: object
+  internal_modules_platform.SchoolDetail:
+    properties:
+      city:
+        example: Jakarta Pusat
+        type: string
+      code:
+        example: sman1-jkt
+        type: string
+      created_at:
+        example: "2026-07-01T08:00:00Z"
+        type: string
+      education_level:
+        example: SMA
+        type: string
+      entitlements:
+        items:
+          $ref: '#/definitions/internal_modules_platform.EntitlementItem'
+        type: array
+      exam_events:
+        $ref: '#/definitions/internal_modules_platform.EventsSummary'
+      id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      invoices:
+        description: 'Invoices: 50 invoice terbaru.'
+        items:
+          $ref: '#/definitions/internal_modules_platform.InvoiceItem'
+        type: array
+      is_active:
+        example: true
+        type: boolean
+      last_activity_at:
+        description: 'LastActivityAt: login terakhir pengguna sekolah mana pun.'
+        example: "2026-12-14T07:12:00Z"
+        type: string
+      name:
+        example: SMA Negeri 1 Jakarta
+        type: string
+      npsn:
+        example: "20100001"
+        type: string
+      products:
+        items:
+          $ref: '#/definitions/internal_modules_platform.ProductStatus'
+        type: array
+      province:
+        example: DKI Jakarta
+        type: string
+      students:
+        example: 640
+        type: integer
+      teachers:
+        example: 48
+        type: integer
+      timezone:
+        example: Asia/Jakarta
+        type: string
+      trial:
+        $ref: '#/definitions/internal_modules_platform.TrialStatus'
+      unpaid_invoices:
+        example: 1
+        type: integer
+      unpaid_total:
+        example: 400000
+        type: number
+      usage:
+        $ref: '#/definitions/internal_modules_platform.UsageResponse'
+    type: object
+  internal_modules_platform.SchoolSummary:
+    properties:
+      city:
+        example: Jakarta Pusat
+        type: string
+      code:
+        example: sman1-jkt
+        type: string
+      created_at:
+        example: "2026-07-01T08:00:00Z"
+        type: string
+      education_level:
+        example: SMA
+        type: string
+      id:
+        example: 5b1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      is_active:
+        example: true
+        type: boolean
+      last_activity_at:
+        description: 'LastActivityAt: login terakhir pengguna sekolah mana pun.'
+        example: "2026-12-14T07:12:00Z"
+        type: string
+      name:
+        example: SMA Negeri 1 Jakarta
+        type: string
+      npsn:
+        example: "20100001"
+        type: string
+      products:
+        items:
+          $ref: '#/definitions/internal_modules_platform.ProductStatus'
+        type: array
+      province:
+        example: DKI Jakarta
+        type: string
+      students:
+        example: 640
+        type: integer
+      teachers:
+        example: 48
+        type: integer
+      trial:
+        $ref: '#/definitions/internal_modules_platform.TrialStatus'
+      unpaid_invoices:
+        example: 1
+        type: integer
+      unpaid_total:
+        example: 400000
+        type: number
+    type: object
+  internal_modules_platform.TrialStatus:
+    properties:
+      ends_at:
+        example: "2026-12-20T00:00:00+07:00"
+        type: string
+      exam_trial_available:
+        example: true
+        type: boolean
+      status:
+        description: active | expired | none
+        example: active
+        type: string
+    type: object
+  internal_modules_platform.Unpaid:
+    properties:
+      count:
+        example: 4
+        type: integer
+      overdue_count:
+        example: 1
+        type: integer
+      overdue_total:
+        example: 400000
+        type: number
+      total:
+        example: 1600000
+        type: number
+    type: object
+  internal_modules_platform.UpdateSchoolRequest:
+    properties:
+      is_active:
+        example: false
+        type: boolean
+      reason:
+        example: Permintaan kepala sekolah
+        maxLength: 500
+        type: string
+    required:
+    - is_active
+    type: object
+  internal_modules_platform.UsageResponse:
+    properties:
+      active_students:
+        example: 640
+        type: integer
+      events_this_year:
+        example: 2
+        type: integer
+      paid_this_year:
+        example: 3560000
+        type: number
+      participants_billed:
+        example: 1280
+        type: integer
+      teachers:
+        example: 48
+        type: integer
+      users:
+        example: 700
+        type: integer
+      year:
+        example: 2026
+        type: integer
     type: object
   internal_modules_question.CreateQuestionRequest:
     properties:
@@ -8312,12 +8938,102 @@ paths:
       summary: Siswa aktif tanpa kelas
       tags:
       - Admin Presensi
+  /audit-logs:
+    get:
+      description: 'Jejak aksi penting di sekolah sendiri (termasuk aksi platform
+        terhadap sekolah ini, mis. pelunasan dan impersonasi), terbaru dulu. Pengguna
+        platform wajib mengisi school_id. Tanggal from/to dalam WIB, inklusif. Izin:
+        audit_logs.view.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      - description: Pelaku
+        in: query
+        name: actor_user_id
+        type: string
+      - description: Pengguna platform yang menyamar
+        in: query
+        name: impersonator_user_id
+        type: string
+      - description: Jenis entitas
+        in: query
+        name: entity_type
+        type: string
+      - description: ID entitas
+        in: query
+        name: entity_id
+        type: string
+      - description: Aksi persis
+        in: query
+        name: action
+        type: string
+      - description: Awalan aksi
+        in: query
+        name: action_prefix
+        type: string
+      - description: Sejak tanggal (YYYY-MM-DD, WIB)
+        in: query
+        name: from
+        type: string
+      - description: Sampai tanggal (YYYY-MM-DD, WIB, inklusif)
+        in: query
+        name: to
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_auditlog.LogResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Audit log sekolah
+      tags:
+      - Audit Log
   /auth/change-password:
     post:
       consumes:
       - application/json
       description: Mengganti password user yang sedang login (wajib password lama)
-        dan mematikan flag must_change_password.
+        dan mematikan flag must_change_password. Ditolak selama impersonasi (403 IMPERSONATION_FORBIDDEN).
       parameters:
       - description: Password lama dan baru
         in: body
@@ -8338,6 +9054,10 @@ paths:
             $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
         "401":
           description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
           schema:
             $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
       security:
@@ -8475,6 +9195,8 @@ paths:
       - application/json
       description: Menukar refresh token dengan pasangan token baru. Role aktif dipertahankan
         selama masih valid; bila tidak, jatuh ke role default dan role_changed = true.
+        Token impersonasi tidak punya refresh token sehingga sesi impersonasi tidak
+        dapat diperpanjang.
       parameters:
       - description: Refresh token
         in: body
@@ -8588,7 +9310,7 @@ paths:
       consumes:
       - application/json
       description: Mengganti role aktif ke role lain milik user dan mengembalikan
-        pasangan token baru.
+        pasangan token baru. Ditolak selama impersonasi (403 IMPERSONATION_FORBIDDEN).
       parameters:
       - description: Role tujuan
         in: body
@@ -14944,6 +15666,129 @@ paths:
       summary: Ujian saya
       tags:
       - Pengerjaan Ujian
+  /platform/audit-logs:
+    get:
+      description: 'Jejak aksi penting semua sekolah dan aksi platform (paket, pelunasan,
+        langganan, event ujian, nilai, penugasan, verifikasi perangkat, hak akses,
+        impersonasi), terbaru dulu. scope=platform: hanya aksi tanpa sekolah. Tanggal
+        from/to dalam WIB, inklusif. Hanya pengguna platform. Izin: platform_audit_logs.view.'
+      parameters:
+      - description: Sekolah
+        in: query
+        name: school_id
+        type: string
+      - description: platform = hanya aksi tanpa sekolah
+        in: query
+        name: scope
+        type: string
+      - description: Pelaku
+        in: query
+        name: actor_user_id
+        type: string
+      - description: Pengguna platform yang menyamar
+        in: query
+        name: impersonator_user_id
+        type: string
+      - description: Jenis entitas, mis. invoice
+        in: query
+        name: entity_type
+        type: string
+      - description: ID entitas
+        in: query
+        name: entity_id
+        type: string
+      - description: Aksi persis, mis. invoice.mark_paid
+        in: query
+        name: action
+        type: string
+      - description: Awalan aksi, mis. exam_event.
+        in: query
+        name: action_prefix
+        type: string
+      - description: Sejak tanggal (YYYY-MM-DD, WIB)
+        in: query
+        name: from
+        type: string
+      - description: Sampai tanggal (YYYY-MM-DD, WIB, inklusif)
+        in: query
+        name: to
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_auditlog.LogResponse'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Audit log platform
+      tags:
+      - 'Platform: Konsol'
+  /platform/dashboard:
+    get:
+      description: 'Jumlah sekolah (aktif, nonaktif, trial berjalan), sekolah berbayar
+        per produk (administrasi/pembelajaran: langganan berbayar aktif; ujian: invoice
+        event lunas > Rp0 di semester berjalan), pendapatan lunas bulan ini dan semester
+        ini (Jan–Jun / Jul–Des, WIB) total dan per produk, invoice belum lunas dan
+        jatuh tempo, aktivitas ujian 30 hari ke depan, serta langganan yang berakhir
+        dalam 30 hari. Izin: platform_dashboard.view.'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_platform.Dashboard'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Dasbor platform
+      tags:
+      - 'Platform: Konsol'
   /platform/entitlements:
     get:
       description: 'Filter sekolah, produk, status. Hanya pengguna platform. Izin:
@@ -15104,6 +15949,153 @@ paths:
       summary: Cabut langganan
       tags:
       - 'Platform: Penagihan'
+  /platform/exam-calendar:
+    get:
+      description: 'Event ujian aktif dan menunggu pembayaran semua sekolah yang beririsan
+        dengan rentang tanggal (bawaan hari ini s.d. +30 hari, maksimal 92 hari, WIB),
+        serta perkiraan beban per hari dan per jam untuk perencanaan kapasitas: jumlah
+        peserta eligible dari semua jadwal (bukan batal) yang jendelanya beririsan
+        dengan jam/hari tersebut. Angka per jam adalah batas atas peserta serentak
+        (berdasarkan jendela jadwal). Izin: platform_exam_calendar.view.'
+      parameters:
+      - description: Dari tanggal (YYYY-MM-DD)
+        in: query
+        name: from
+        type: string
+      - description: Sampai tanggal (YYYY-MM-DD, inklusif)
+        in: query
+        name: to
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_platform.ExamCalendar'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Kalender ujian lintas sekolah
+      tags:
+      - 'Platform: Konsol'
+  /platform/impersonate:
+    post:
+      consumes:
+      - application/json
+      description: 'Super admin platform menyamar sebagai admin sekolah (user_id harus
+        ber-role school_admin aktif di school_id). Mengembalikan access token berumur
+        pendek (bawaan 30 menit) TANPA refresh token; claim imp berisi ID pengguna
+        platform. Selama impersonasi: setiap request tulis dicatat di audit log (impersonator_user_id),
+        resource /platform/* ditolak, ganti password dan ganti role ditolak (403 IMPERSONATION_FORBIDDEN).
+        Alasan wajib dan dicatat (impersonation.start).'
+      parameters:
+      - description: Sekolah, admin sekolah, dan alasan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_auth.ImpersonateRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_auth.ImpersonationResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Mulai impersonasi admin sekolah
+      tags:
+      - 'Platform: Impersonasi'
+  /platform/impersonate/stop:
+    post:
+      consumes:
+      - application/json
+      description: 'Dengan token impersonasi: menghentikan sesi token itu (body boleh
+        kosong). Dengan token super admin platform: menghentikan sesi session_id.
+        Token sesi yang dihentikan langsung ditolak (401) walau belum kedaluwarsa.
+        Dicatat sebagai impersonation.stop; idempoten.'
+      parameters:
+      - description: Sesi (hanya untuk token platform)
+        in: body
+        name: body
+        schema:
+          $ref: '#/definitions/internal_modules_auth.StopImpersonationRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_auth.StopImpersonationResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Hentikan impersonasi
+      tags:
+      - 'Platform: Impersonasi'
   /platform/invoices:
     get:
       description: 'Filter sekolah, status, jenis, nomor/nama sekolah, dan tanggal
@@ -15493,6 +16485,176 @@ paths:
       summary: Ubah paket harga
       tags:
       - 'Platform: Penagihan'
+  /platform/schools:
+    get:
+      description: 'Sekolah beserta produk aktif dan masa berlakunya, status trial
+        (administrasi+pembelajaran) dan jatah event ujian gratis, jumlah siswa aktif
+        dan guru aktif, aktivitas terakhir (login terakhir pengguna sekolah), dan
+        total invoice belum lunas. Hanya pengguna platform. Izin: platform_schools.view.'
+      parameters:
+      - description: Nama, kode, NPSN, atau kota
+        in: query
+        name: search
+        type: string
+      - description: Status aktif sekolah
+        in: query
+        name: is_active
+        type: boolean
+      - description: 'Punya produk aktif: admin | learning | exam'
+        in: query
+        name: product
+        type: string
+      - description: active | expired | none
+        in: query
+        name: trial
+        type: string
+      - description: Punya invoice belum lunas
+        in: query
+        name: has_unpaid
+        type: boolean
+      - description: name (bawaan) | newest | last_activity | unpaid | students
+        in: query
+        name: sort
+        type: string
+      - default: 1
+        description: Nomor halaman
+        in: query
+        name: page
+        type: integer
+      - default: 10
+        description: Jumlah per halaman (maks 100)
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_platform.SchoolSummary'
+                  type: array
+                meta:
+                  $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_pagination.Meta'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Daftar sekolah (konsol platform)
+      tags:
+      - 'Platform: Konsol'
+  /platform/schools/{id}:
+    get:
+      description: 'Ringkasan sekolah, riwayat entitlement, 50 invoice terbaru, ringkasan
+        event ujian (per status dan 10 terbaru), dan pemakaian tahun berjalan (siswa
+        aktif, guru, event tahun ini, peserta ditagih, pembayaran). Izin: platform_schools.view.'
+      parameters:
+      - description: ID sekolah
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_platform.SchoolDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Detail sekolah (konsol platform)
+      tags:
+      - 'Platform: Konsol'
+    patch:
+      consumes:
+      - application/json
+      description: 'Sekolah nonaktif: penggunanya tidak dapat login maupun refresh
+        token (token akses berjalan berakhir sesuai umurnya). Dicatat di audit log
+        (school.activate / school.deactivate); tanpa perubahan tidak dicatat. Izin:
+        platform_schools.update.'
+      parameters:
+      - description: ID sekolah
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Status dan alasan
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/internal_modules_platform.UpdateSchoolRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  $ref: '#/definitions/internal_modules_platform.SchoolDetail'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Aktifkan/nonaktifkan sekolah
+      tags:
+      - 'Platform: Konsol'
   /promotions:
     post:
       consumes:
