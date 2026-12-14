@@ -12,6 +12,8 @@ const (
 	PurposeAnswer     = "answer"
 	PurposeSelfie     = "selfie"
 	PurposeLeaveProof = "leave_proof"
+	// PurposeLearningDoc: berkas perangkat pembelajaran (modul learningdoc).
+	PurposeLearningDoc = "learning_doc"
 )
 
 // MediaFile adalah entity GORM untuk tabel media_files. File-nya sendiri ada di penyimpanan
