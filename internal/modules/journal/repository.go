@@ -10,6 +10,7 @@ import (
 
 	"github.com/masulfauzi/ojian-back/internal/database"
 	"github.com/masulfauzi/ojian-back/internal/shared/date"
+	"github.com/masulfauzi/ojian-back/internal/shared/enrolment"
 	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
 	"github.com/masulfauzi/ojian-back/internal/shared/semesterctx"
 )
@@ -248,7 +249,8 @@ func (r *gormRepository) Attendance(ctx context.Context, ids []uuid.UUID, today 
 	if len(ids) == 0 {
 		return out, nil
 	}
-	// Presensi pagi kelas pada tanggal jurnal: hari lampau tanpa baris = alpa, hari ini tanpa baris = belum.
+	// Presensi pagi kelas pada tanggal jurnal: hari lampau tanpa baris = alpa; hari ini tanpa baris, atau
+	// siswa yang saat itu belum wajib presensi (baru terdaftar), = belum.
 	rows := []AttendanceCount{}
 	err := r.conn(ctx).Raw(`
 		SELECT j.id AS journal_id, count(*) AS total,
@@ -256,11 +258,14 @@ func (r *gormRepository) Attendance(ctx context.Context, ids []uuid.UUID, today 
 		       count(*) FILTER (WHERE ar.status = 'late')    AS late,
 		       count(*) FILTER (WHERE ar.status = 'excused') AS excused,
 		       count(*) FILTER (WHERE ar.status = 'sick')    AS sick,
-		       count(*) FILTER (WHERE ar.status = 'absent' OR (ar.status IS NULL AND j.journal_date < CAST(@today AS date))) AS absent,
-		       count(*) FILTER (WHERE ar.status IS NULL AND j.journal_date >= CAST(@today AS date)) AS not_yet
+		       count(*) FILTER (WHERE ar.status = 'absent' OR (ar.status IS NULL AND j.journal_date < CAST(@today AS date)
+		                                 AND j.journal_date >= `+enrolment.RequiredSince+`)) AS absent,
+		       count(*) FILTER (WHERE ar.status IS NULL AND (j.journal_date >= CAST(@today AS date)
+		                                 OR j.journal_date < `+enrolment.RequiredSince+`)) AS not_yet
 		FROM teaching_journals j
 		JOIN class_students cs ON cs.class_id = j.class_id AND cs.semester_id = j.semester_id
 		JOIN students s ON s.id = cs.student_id AND s.status = 'active' AND s.deleted_at IS NULL
+		JOIN schools sc ON sc.id = s.school_id
 		LEFT JOIN attendance_records ar ON ar.student_id = s.id AND ar.attendance_date = j.journal_date
 		WHERE j.id IN @ids
 		GROUP BY j.id`, map[string]any{"ids": ids, "today": today}).Scan(&rows).Error
@@ -274,13 +279,15 @@ func (r *gormRepository) Students(ctx context.Context, j *Journal) ([]StudentRow
 	// Hanya status presensi; selfie, koordinat, IP, dan data perangkat tidak dibaca.
 	rows := []StudentRow{}
 	err := r.conn(ctx).Raw(`
-		SELECT s.id AS student_id, s.nis, u.name, ar.status, ar.source, ar.checked_in_at, ar.late_minutes
+		SELECT s.id AS student_id, s.nis, u.name, ar.status, ar.source, ar.checked_in_at, ar.late_minutes,
+		       ?::date < `+enrolment.RequiredSince+` AS not_required
 		FROM class_students cs
 		JOIN students s ON s.id = cs.student_id AND s.status = 'active' AND s.deleted_at IS NULL
+		JOIN schools sc ON sc.id = s.school_id
 		JOIN users u    ON u.id = s.user_id
 		LEFT JOIN attendance_records ar ON ar.student_id = s.id AND ar.attendance_date = ?::date
 		WHERE cs.class_id = ? AND cs.semester_id = ?
-		ORDER BY u.name`, j.JournalDate, j.ClassID, j.SemesterID).Scan(&rows).Error
+		ORDER BY u.name`, j.JournalDate, j.JournalDate, j.ClassID, j.SemesterID).Scan(&rows).Error
 	return rows, err
 }
 

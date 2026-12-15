@@ -255,6 +255,13 @@ func TestStudentsAttendanceAndAccess(t *testing.T) {
 	assert.Equal(t, AttendanceSummary{Total: 3, Present: 1, Late: 1, Absent: 1}, res.Summary, "hari lampau tanpa baris = alpa")
 	assert.Equal(t, "absent", *res.Students[2].Status)
 
+	f.repo.students[2].NotRequired = true
+	res, err = f.svc.Students(ctx, f.teacher, nil, past.ID)
+	require.NoError(t, err)
+	assert.Nil(t, res.Students[2].Status, "belum terdaftar pada tanggal jurnal: bukan alpa")
+	assert.Equal(t, AttendanceSummary{Total: 3, Present: 1, Late: 1, NotYet: 1}, res.Summary)
+	f.repo.students[2].NotRequired = false
+
 	today, err := f.svc.Create(ctx, f.teacher, "", "", f.req("2026-10-19", 1, 2))
 	require.NoError(t, err)
 	res, err = f.svc.Students(ctx, f.admin, nil, today.ID)

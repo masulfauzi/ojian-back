@@ -80,6 +80,8 @@ type StudentRow struct {
 	Source      *string
 	CheckedInAt *time.Time
 	LateMinutes *int16
+	// NotRequired: siswa belum wajib presensi pada tanggal jurnal (lihat enrolment.RequiredSince).
+	NotRequired bool
 }
 
 // SummaryRow adalah agregat jurnal (per bulan atau per kelas+mapel).

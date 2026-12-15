@@ -38,7 +38,8 @@ func openDB(t *testing.T) *gorm.DB {
 }
 
 // world adalah satu sekolah uji: tahun 2026/2027 (semester 1: 13 Jul–19 Des, semester 2: 4 Jan–30 Jun),
-// kelas X-1 berisi dua siswa aktif, satu siswa tanpa kelas, dan satu siswa nonaktif berkelas.
+// kelas X-1 berisi dua siswa aktif, satu siswa tanpa kelas, dan satu siswa nonaktif berkelas. Sekolah,
+// siswa, dan keanggotaan kelas terdaftar sebelum semester 1 (lihat registeredAt).
 type world struct {
 	db                   *gorm.DB
 	school, admin        uuid.UUID
@@ -87,7 +88,16 @@ func newWorld(t *testing.T, db *gorm.DB, tz string) *world {
 		return sid
 	}
 	w.s1, w.s2, w.noClass, w.out = mk(1, true, true), mk(2, true, true), mk(3, true, false), mk(4, false, true)
+	w.registeredAt(t, "2026-07-01T01:00:00Z")
 	return w
+}
+
+// registeredAt mengatur waktu pendaftaran sekolah beserta seluruh siswa dan keanggotaan kelasnya.
+func (w *world) registeredAt(t *testing.T, at string) {
+	t.Helper()
+	exec(t, w.db, `UPDATE schools SET created_at = ? WHERE id = ?`, at, w.school)
+	exec(t, w.db, `UPDATE students SET created_at = ? WHERE school_id = ?`, at, w.school)
+	exec(t, w.db, `UPDATE class_students SET created_at = ? WHERE school_id = ?`, at, w.school)
 }
 
 func d(s string) date.Date { return date.MustParse(s) }

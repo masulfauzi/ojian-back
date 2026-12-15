@@ -469,7 +469,10 @@ func (s *Service) Students(ctx context.Context, actor identity.Identity, schoolP
 	}
 	res := &StudentsResponse{Journal: toResponse(row, w, admin), Students: make([]StudentItem, 0, len(rows))}
 	for _, r := range rows {
-		status := StatusOf(r.Status, row.JournalDate, w.Today)
+		status := r.Status
+		if !r.NotRequired { // siswa yang saat itu belum terdaftar tetap null, bukan alpa
+			status = StatusOf(r.Status, row.JournalDate, w.Today)
+		}
 		res.Students = append(res.Students, StudentItem{StudentID: r.StudentID, NIS: r.NIS, Name: r.Name, Status: status,
 			Source: r.Source, CheckedInAt: inLoc(r.CheckedInAt, w.Loc), LateMinutes: r.LateMinutes})
 		res.Summary.Total++

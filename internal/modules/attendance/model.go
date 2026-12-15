@@ -134,6 +134,9 @@ type DayRow struct {
 	Source      *string
 	CheckedInAt *time.Time
 	LateMinutes *int16
+	// NotRequired: siswa belum wajib presensi hari itu (lihat enrolment.RequiredSince); tanpa baris
+	// presensi, hari itu bukan alpa.
+	NotRequired bool
 }
 
 // DailyRow adalah satu siswa pada daftar presensi harian (query 9.7).

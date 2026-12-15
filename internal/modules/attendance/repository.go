@@ -10,6 +10,7 @@ import (
 
 	"github.com/masulfauzi/ojian-back/internal/database"
 	"github.com/masulfauzi/ojian-back/internal/shared/date"
+	"github.com/masulfauzi/ojian-back/internal/shared/enrolment"
 )
 
 var (
@@ -224,13 +225,18 @@ func (r *gormRepository) CheckIn(ctx context.Context, in CheckInRow) (*Record, e
 }
 
 func (r *gormRepository) Monthly(ctx context.Context, schoolID, studentID uuid.UUID, from, to date.Date) ([]DayRow, error) {
-	// Query 9.6 tanpa penurunan status; status hari lalu tanpa baris dihitung di service.
+	// Query 9.6 tanpa penurunan status; status hari lalu tanpa baris dihitung di service. not_required:
+	// siswa belum wajib presensi (atau tidak berkelas) pada hari itu.
 	rows := []DayRow{}
 	err := r.conn(ctx).Raw(`
-		SELECT sd.school_date AS date, ar.status, ar.source, ar.checked_in_at, ar.late_minutes
+		SELECT sd.school_date AS date, ar.status, ar.source, ar.checked_in_at, ar.late_minutes,
+		       NOT COALESCE(cs.student_id IS NOT NULL AND sd.school_date >= `+enrolment.RequiredSince+`, false) AS not_required
 		FROM school_days(?, ?::date, ?::date) sd
+		JOIN students s ON s.id = ?
+		JOIN schools sc ON sc.id = s.school_id
+		LEFT JOIN class_students cs ON cs.student_id = s.id AND cs.semester_id = sd.sem_id
 		LEFT JOIN attendance_records ar
-		       ON ar.student_id = ? AND ar.attendance_date = sd.school_date
+		       ON ar.student_id = s.id AND ar.attendance_date = sd.school_date
 		ORDER BY sd.school_date`, schoolID, from, to, studentID).Scan(&rows).Error
 	return rows, err
 }
@@ -362,7 +368,8 @@ func (r *gormRepository) ClassSummary(ctx context.Context, schoolID, semesterID 
 
 func (r *gormRepository) ClassReport(ctx context.Context, schoolID, semesterID, classID uuid.UUID, from, to, today date.Date) ([]ClassReportRow, error) {
 	// Query 9.9. Penyesuaian: tanggal hari ini sebagai parameter, dan hari sekolah dibatasi pada
-	// semester kelas itu (sd.sem_id) agar hari dari semester lain tidak terhitung alpa.
+	// semester kelas itu (sd.sem_id) agar hari dari semester lain tidak terhitung alpa. Hari tanpa baris
+	// sebelum siswa wajib presensi tidak dihitung, sehingga school_days bisa berbeda antar siswa.
 	rows := []ClassReportRow{}
 	err := r.conn(ctx).Raw(`
 		WITH days AS (
@@ -374,18 +381,22 @@ func (r *gormRepository) ClassReport(ctx context.Context, schoolID, semesterID, 
 		                      WHERE x.class_id = @class AND x.attendance_date = sd.school_date))
 		)
 		SELECT s.id AS student_id, s.nis, u.name,
-		       count(d.school_date) FILTER (WHERE COALESCE(ar.status, 'absent') = 'present') AS present,
-		       count(d.school_date) FILTER (WHERE COALESCE(ar.status, 'absent') = 'late')    AS late,
-		       count(d.school_date) FILTER (WHERE COALESCE(ar.status, 'absent') = 'excused') AS excused,
-		       count(d.school_date) FILTER (WHERE COALESCE(ar.status, 'absent') = 'sick')    AS sick,
-		       count(d.school_date) FILTER (WHERE COALESCE(ar.status, 'absent') = 'absent')  AS absent,
-		       (SELECT count(*) FROM days)                                                   AS school_days
+		       count(*) FILTER (WHERE st.status = 'present') AS present,
+		       count(*) FILTER (WHERE st.status = 'late')    AS late,
+		       count(*) FILTER (WHERE st.status = 'excused') AS excused,
+		       count(*) FILTER (WHERE st.status = 'sick')    AS sick,
+		       count(*) FILTER (WHERE st.status = 'absent')  AS absent,
+		       count(st.status)                              AS school_days
 		FROM class_students cs
 		JOIN students s ON s.id = cs.student_id AND s.status = 'active' AND s.deleted_at IS NULL
+		JOIN schools sc ON sc.id = s.school_id
 		JOIN users u    ON u.id = s.user_id
 		LEFT JOIN days d ON true
 		LEFT JOIN attendance_records ar
 		       ON ar.student_id = s.id AND ar.attendance_date = d.school_date
+		CROSS JOIN LATERAL (
+		    SELECT COALESCE(ar.status, CASE WHEN d.school_date >= `+enrolment.RequiredSince+` THEN 'absent' END) AS status
+		) st
 		WHERE cs.class_id = @class AND cs.semester_id = @semester
 		GROUP BY s.id, s.nis, u.name
 		ORDER BY u.name`, map[string]any{"school": schoolID, "from": from, "to": to, "semester": semesterID,
@@ -407,7 +418,9 @@ func (r *gormRepository) HomeroomClasses(ctx context.Context, schoolID, userID, 
 }
 
 func (r *gormRepository) CloseTargets(ctx context.Context, now time.Time, grace time.Duration) ([]CloseTarget, error) {
-	// Query job penutupan dari issue, dengan now dari Clock (parameter) menggantikan now().
+	// Query job penutupan dari issue, dengan now dari Clock (parameter) menggantikan now(). Hanya hari
+	// setelah tanggal pendaftaran sekolah (zona waktu sekolah): hari pendaftaran sendiri tidak ditutup
+	// karena sekolah bisa mendaftar saat jendela presensi sudah berjalan atau lewat.
 	rows := []CloseTarget{}
 	err := r.conn(ctx).Raw(`
 		SELECT s.id AS school_id, d.day::date AS attendance_date
@@ -418,6 +431,7 @@ func (r *gormRepository) CloseTargets(ctx context.Context, now time.Time, grace 
 		        (CAST(@now AS timestamptz) AT TIME ZONE s.timezone)::date::timestamp,
 		        interval '1 day') AS d(day)
 		WHERE s.is_active AND s.deleted_at IS NULL
+		  AND d.day::date > (s.created_at AT TIME ZONE s.timezone)::date
 		  AND (d.day::date < (CAST(@now AS timestamptz) AT TIME ZONE s.timezone)::date
 		       OR (CAST(@now AS timestamptz) AT TIME ZONE s.timezone)::time
 		          >= a.closes_at + make_interval(secs => @grace))
@@ -448,17 +462,19 @@ func (r *gormRepository) CloseDay(ctx context.Context, schoolID uuid.UUID, d dat
 		if len(day) == 0 {
 			return nil
 		}
-		// Query 9.5.
+		// Query 9.5, hanya siswa yang sudah wajib presensi pada tanggal itu.
 		res := tx.Exec(`
 			INSERT INTO attendance_records
 			    (school_id, student_id, attendance_date, semester_id, class_id, status, source)
 			SELECT s.school_id, s.id, ?::date, cs.semester_id, cs.class_id, 'absent', 'system'
 			FROM students s
+			JOIN schools sc ON sc.id = s.school_id
 			JOIN class_students cs ON cs.student_id = s.id AND cs.semester_id = ?
 			WHERE s.school_id = ?
 			  AND s.status = 'active'
 			  AND s.deleted_at IS NULL
-			ON CONFLICT (student_id, attendance_date) DO NOTHING`, d, day[0].SemesterID, schoolID)
+			  AND ?::date >= `+enrolment.RequiredSince+`
+			ON CONFLICT (student_id, attendance_date) DO NOTHING`, d, day[0].SemesterID, schoolID, d)
 		if res.Error != nil {
 			return res.Error
 		}

@@ -346,6 +346,9 @@ func (s *Service) monthlyFor(ctx context.Context, st *StudentRef, month string, 
 		}
 		status := r.Status
 		if status == nil && r.Date.Before(sc.Today) {
+			if r.NotRequired {
+				continue // sebelum sekolah/siswa terdaftar: bukan alpa dan tidak dihitung
+			}
 			a := StatusAbsent // hari lalu tanpa baris dihitung alpa
 			status = &a
 		}

@@ -28,6 +28,7 @@ type fakeRepo struct {
 	classes    map[uuid.UUID]*ClassRef   // per siswa
 	records    map[recKey]*Record
 	closed     map[string]bool
+	required   string // hari sebelum tanggal ini belum wajib presensi (kosong = semua wajib)
 	logs       []Log
 }
 
@@ -112,7 +113,7 @@ func (r *fakeRepo) Monthly(_ context.Context, _, studentID uuid.UUID, from, to d
 	days, _ := r.SchoolDays(context.Background(), uuid.Nil, from, to)
 	out := []DayRow{}
 	for _, d := range days {
-		row := DayRow{Date: d.Date}
+		row := DayRow{Date: d.Date, NotRequired: d.Date.String() < r.required}
 		if rec, ok := r.records[recKey{studentID, d.Date.String()}]; ok {
 			row.Status, row.Source = &rec.Status, &rec.Source
 		}
@@ -409,6 +410,21 @@ func TestMonthlySummary(t *testing.T) {
 
 	_, err = f.svc.Monthly(context.Background(), f.student, "10-2026")
 	assert.True(t, apperror.HasCode(err, apperror.CodeValidation))
+}
+
+// Hari sebelum siswa wajib presensi bukan alpa, tetapi presensi yang ada tetap dihitung.
+func TestMonthlySkipsDaysBeforeEnrolment(t *testing.T) {
+	f := newFixture()
+	f.repo.required = "2026-10-15"
+	f.repo.records[recKey{f.stID, "2026-10-14"}] = &Record{StudentID: f.stID, Status: StatusPresent, Source: SourceSelfie}
+	res, err := f.svc.Monthly(context.Background(), f.student, "2026-10")
+	require.NoError(t, err)
+	dates := []string{}
+	for _, d := range res.Days {
+		dates = append(dates, d.Date.String())
+	}
+	assert.Equal(t, []string{"2026-10-14", "2026-10-15", "2026-10-16", "2026-10-19"}, dates)
+	assert.Equal(t, MonthlySummary{SchoolDays: 3, Present: 1, Absent: 2, AttendancePercent: 33.3}, res.Summary)
 }
 
 func TestReportsHomeroomRestriction(t *testing.T) {
