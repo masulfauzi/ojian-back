@@ -266,3 +266,11 @@ func TestAccess_CachedAndInvalidatedPerRole(t *testing.T) {
 	assert.False(t, ok)
 	assert.Equal(t, 2, f.repo.permsCalls)
 }
+
+func TestCreate_LeadershipCodesReserved(t *testing.T) {
+	f := newFixture()
+	for _, code := range []string{identity.RolePrincipal, identity.RoleVicePrincipalCurriculum} {
+		_, err := f.svc.Create(context.Background(), f.schoolAdminActor(), RoleRequest{Code: code, Name: "Pimpinan"})
+		requireCode(t, err, apperror.CodeConflict)
+	}
+}
