@@ -95,6 +95,11 @@ type Repository interface {
 	ActiveSemester(ctx context.Context, schoolID uuid.UUID) (*SemesterRef, error)
 	SchoolExists(ctx context.Context, schoolID uuid.UUID) (bool, error)
 	ActiveStudentCount(ctx context.Context, schoolID uuid.UUID) (int, error)
+
+	// Instruksi pembayaran manual (baris tunggal payment_instructions).
+	PaymentInstructions(ctx context.Context) (*PaymentInstructions, error)
+	LockPaymentInstructions(ctx context.Context) (*PaymentInstructions, error)
+	UpdatePaymentInstructions(ctx context.Context, p *PaymentInstructions) error
 }
 
 type gormRepository struct{ db *gorm.DB }

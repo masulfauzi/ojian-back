@@ -644,3 +644,80 @@ func platformOnly(c *fiber.Ctx) error {
 	}
 	return nil
 }
+
+// ---- instruksi pembayaran ----
+
+// PaymentInstructions godoc
+//
+//	@Summary		Instruksi pembayaran
+//	@Description	Rekening tujuan transfer manual dan kontak konfirmasi pembayaran (diatur pengelola platform). Izin: billing.view.
+//	@Tags			Langganan & Tagihan
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Success		200	{object}	response.SuccessBody{data=PaymentInstructionsResponse}
+//	@Failure		401	{object}	response.ErrorBody
+//	@Failure		403	{object}	response.ErrorBody
+//	@Failure		404	{object}	response.ErrorBody
+//	@Router			/billing/payment-instructions [get]
+func (h *Handler) PaymentInstructions(c *fiber.Ctx) error {
+	res, err := h.service.PaymentInstructions(c.UserContext())
+	if err != nil {
+		return err
+	}
+	return response.OK(c, "OK", res)
+}
+
+// PlatformPaymentInstructions godoc
+//
+//	@Summary		Lihat pengaturan pembayaran
+//	@Description	Instruksi pembayaran manual beserta pengubah terakhir. Hanya pengguna platform; ditolak selama impersonasi. Izin: platform_payment_settings.view.
+//	@Tags			Platform: Penagihan
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Success		200	{object}	response.SuccessBody{data=PaymentInstructionsResponse}
+//	@Failure		401	{object}	response.ErrorBody
+//	@Failure		403	{object}	response.ErrorBody
+//	@Failure		404	{object}	response.ErrorBody
+//	@Router			/platform/payment-instructions [get]
+func (h *Handler) PlatformPaymentInstructions(c *fiber.Ctx) error {
+	actor, err := middleware.MustCurrentUser(c)
+	if err != nil {
+		return err
+	}
+	res, err := h.service.PlatformPaymentInstructions(c.UserContext(), actor)
+	if err != nil {
+		return err
+	}
+	return response.OK(c, "OK", res)
+}
+
+// UpdatePaymentInstructions godoc
+//
+//	@Summary		Ubah pengaturan pembayaran
+//	@Description	Mengganti rekening tujuan transfer dan kontak konfirmasi (WhatsApp/telepon 8–15 digit, email opsional). Berlaku langsung untuk halaman tagihan dan PDF invoice belum lunas; tercatat di audit log (payment_instructions.update). Hanya pengguna platform; ditolak selama impersonasi. Izin: platform_payment_settings.update.
+//	@Tags			Platform: Penagihan
+//	@Accept			json
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			body	body		PaymentInstructionsRequest	true	"Instruksi pembayaran"
+//	@Success		200		{object}	response.SuccessBody{data=PaymentInstructionsResponse}
+//	@Failure		400		{object}	response.ErrorBody
+//	@Failure		401		{object}	response.ErrorBody
+//	@Failure		403		{object}	response.ErrorBody
+//	@Failure		404		{object}	response.ErrorBody
+//	@Router			/platform/payment-instructions [put]
+func (h *Handler) UpdatePaymentInstructions(c *fiber.Ctx) error {
+	actor, err := middleware.MustCurrentUser(c)
+	if err != nil {
+		return err
+	}
+	var req PaymentInstructionsRequest
+	if err := h.validate.BindBody(c, &req); err != nil {
+		return err
+	}
+	res, err := h.service.UpdatePaymentInstructions(c.UserContext(), actor, req)
+	if err != nil {
+		return err
+	}
+	return response.OK(c, "Pengaturan pembayaran berhasil diperbarui", res)
+}

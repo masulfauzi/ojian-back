@@ -199,3 +199,25 @@ type AddonInvoiceInput struct {
 	PricePerParticipant float64
 	Students            []AddonStudent
 }
+
+// PaymentInstructionsRequest mengganti instruksi pembayaran manual (transfer bank).
+type PaymentInstructionsRequest struct {
+	BankName            string  `json:"bank_name" validate:"required,max=100" example:"BANK BRI"`
+	AccountNumber       string  `json:"account_number" validate:"required,max=50" example:"0123-01-000123-30-1"`
+	AccountHolder       string  `json:"account_holder" validate:"required,max=150" example:"PT Mulang Indonesia"`
+	ConfirmationContact string  `json:"confirmation_contact" validate:"required,max=50" example:"0812-3456-7890"`
+	ConfirmationEmail   *string `json:"confirmation_email" validate:"omitempty,max=150" example:"tagihan@mulang.id"`
+	Notes               *string `json:"notes" validate:"omitempty,max=2000" example:"Cantumkan nomor invoice pada berita transfer."`
+}
+
+// PaymentInstructionsResponse adalah instruksi pembayaran manual. updated_by hanya untuk pengguna platform.
+type PaymentInstructionsResponse struct {
+	BankName            string     `json:"bank_name" example:"BANK BRI"`
+	AccountNumber       string     `json:"account_number" example:"0123-01-000123-30-1"`
+	AccountHolder       string     `json:"account_holder" example:"PT Mulang Indonesia"`
+	ConfirmationContact string     `json:"confirmation_contact" example:"0812-3456-7890"`
+	ConfirmationEmail   *string    `json:"confirmation_email" example:"tagihan@mulang.id"`
+	Notes               *string    `json:"notes" example:"Cantumkan nomor invoice pada berita transfer."`
+	UpdatedBy           *uuid.UUID `json:"updated_by,omitempty" example:"7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	UpdatedAt           time.Time  `json:"updated_at" example:"2026-12-14T08:00:00Z"`
+}

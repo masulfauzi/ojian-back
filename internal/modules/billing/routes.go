@@ -12,6 +12,7 @@ const (
 	menuPlans        = "platform_plans"
 	menuInvoices     = "platform_invoices"
 	menuEntitlements = "platform_entitlements"
+	menuPaymentSet   = "platform_payment_settings"
 )
 
 func (m *Module) RegisterRoutes(router fiber.Router) {
@@ -26,6 +27,7 @@ func (m *Module) RegisterRoutes(router fiber.Router) {
 	anyView := m.guard.CanAny(middleware.ActionView, menuBilling, menuInvoices)
 	b.Get("/invoices/:id", anyView, m.handler.Invoice)
 	b.Get("/invoices/:id/pdf", anyView, m.handler.InvoicePDF)
+	b.Get("/payment-instructions", can(menuBilling, middleware.ActionView), m.handler.PaymentInstructions)
 
 	// Platform: paket, invoice, dan langganan semua sekolah. Service juga mewajibkan pengguna platform.
 	p := router.Group("/platform", m.guard.Authenticated())
@@ -42,4 +44,7 @@ func (m *Module) RegisterRoutes(router fiber.Router) {
 	p.Get("/entitlements", can(menuEntitlements, middleware.ActionView), m.handler.PlatformEntitlements)
 	p.Post("/entitlements", can(menuEntitlements, middleware.ActionCreate), m.handler.Grant)
 	p.Post("/entitlements/:id/cancel", can(menuEntitlements, middleware.ActionUpdate), m.handler.CancelEntitlement)
+
+	p.Get("/payment-instructions", can(menuPaymentSet, middleware.ActionView), m.handler.PlatformPaymentInstructions)
+	p.Put("/payment-instructions", can(menuPaymentSet, middleware.ActionUpdate), m.handler.UpdatePaymentInstructions)
 }
