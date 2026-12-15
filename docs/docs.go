@@ -3385,6 +3385,61 @@ const docTemplate = `{
                 }
             }
         },
+        "/billing/payment-instructions": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Rekening tujuan transfer manual dan kontak konfirmasi pembayaran (diatur pengelola platform). Izin: billing.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Langganan \u0026 Tagihan"
+                ],
+                "summary": "Instruksi pembayaran",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.PaymentInstructionsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/billing/products": {
             "get": {
                 "security": [
@@ -13995,6 +14050,134 @@ const docTemplate = `{
                 }
             }
         },
+        "/platform/payment-instructions": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Instruksi pembayaran manual beserta pengubah terakhir. Hanya pengguna platform; ditolak selama impersonasi. Izin: platform_payment_settings.view.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Lihat pengaturan pembayaran",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.PaymentInstructionsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            },
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Mengganti rekening tujuan transfer dan kontak konfirmasi (WhatsApp/telepon 8–15 digit, email opsional). Berlaku langsung untuk halaman tagihan dan PDF invoice belum lunas; tercatat di audit log (payment_instructions.update). Hanya pengguna platform; ditolak selama impersonasi. Izin: platform_payment_settings.update.",
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Platform: Penagihan"
+                ],
+                "summary": "Ubah pengaturan pembayaran",
+                "parameters": [
+                    {
+                        "description": "Instruksi pembayaran",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/internal_modules_billing.PaymentInstructionsRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/internal_modules_billing.PaymentInstructionsResponse"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
         "/platform/plans": {
             "get": {
                 "security": [
@@ -24014,6 +24197,84 @@ const docTemplate = `{
                     "type": "string",
                     "maxLength": 100,
                     "example": "TRF-20261203-001"
+                }
+            }
+        },
+        "internal_modules_billing.PaymentInstructionsRequest": {
+            "type": "object",
+            "required": [
+                "account_holder",
+                "account_number",
+                "bank_name",
+                "confirmation_contact"
+            ],
+            "properties": {
+                "account_holder": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "example": "PT Mulang Indonesia"
+                },
+                "account_number": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "0123-01-000123-30-1"
+                },
+                "bank_name": {
+                    "type": "string",
+                    "maxLength": 100,
+                    "example": "BANK BRI"
+                },
+                "confirmation_contact": {
+                    "type": "string",
+                    "maxLength": 50,
+                    "example": "0812-3456-7890"
+                },
+                "confirmation_email": {
+                    "type": "string",
+                    "maxLength": 150,
+                    "example": "tagihan@mulang.id"
+                },
+                "notes": {
+                    "type": "string",
+                    "maxLength": 2000,
+                    "example": "Cantumkan nomor invoice pada berita transfer."
+                }
+            }
+        },
+        "internal_modules_billing.PaymentInstructionsResponse": {
+            "type": "object",
+            "properties": {
+                "account_holder": {
+                    "type": "string",
+                    "example": "PT Mulang Indonesia"
+                },
+                "account_number": {
+                    "type": "string",
+                    "example": "0123-01-000123-30-1"
+                },
+                "bank_name": {
+                    "type": "string",
+                    "example": "BANK BRI"
+                },
+                "confirmation_contact": {
+                    "type": "string",
+                    "example": "0812-3456-7890"
+                },
+                "confirmation_email": {
+                    "type": "string",
+                    "example": "tagihan@mulang.id"
+                },
+                "notes": {
+                    "type": "string",
+                    "example": "Cantumkan nomor invoice pada berita transfer."
+                },
+                "updated_at": {
+                    "type": "string",
+                    "example": "2026-12-14T08:00:00Z"
+                },
+                "updated_by": {
+                    "type": "string",
+                    "example": "7c1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
                 }
             }
         },
