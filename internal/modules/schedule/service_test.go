@@ -564,3 +564,26 @@ func TestScheduleEventRules(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, int64(2), sync.Unregistered)
 }
+
+// Kepala Sekolah melihat semua jadwal, tetapi tidak dapat mengubah, termasuk jadwal buatannya sendiri
+// saat berperan sebagai guru.
+func TestSchedulePrincipalReadOnly(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+	res, err := f.svc.Create(ctx, f.teacher, f.request())
+	require.NoError(t, err)
+	assert.True(t, res.CanEdit)
+
+	same, other := f.teacher, f.teacher
+	same.RoleCode, other.RoleCode, other.UserID = identity.RolePrincipal, identity.RolePrincipal, uuid.New()
+	for _, p := range []identity.Identity{same, other} {
+		got, err := f.svc.Get(ctx, p, nil, res.ID)
+		require.NoError(t, err)
+		assert.False(t, got.CanEdit)
+		_, err = f.svc.Update(ctx, p, nil, res.ID, f.request())
+		assert.True(t, apperror.HasCode(err, apperror.CodeForbidden))
+		_, err = f.svc.Publish(ctx, p, nil, res.ID)
+		assert.True(t, apperror.HasCode(err, apperror.CodeForbidden))
+		assert.True(t, apperror.HasCode(f.svc.Delete(ctx, p, nil, res.ID), apperror.CodeForbidden))
+	}
+}

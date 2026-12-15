@@ -30,7 +30,9 @@ func (m *Module) RegisterRoutes(router fiber.Router) {
 	a.Post("/:id/void", can(menuMonitor, middleware.ActionUpdate), m.handler.Void)
 	a.Patch("/:id/extra-time", can(menuMonitor, middleware.ActionUpdate), m.handler.ExtraTime)
 
-	router.Get("/grading/queue", auth, can(menuResults, middleware.ActionView), m.handler.Queue)
+	// Antrian memuat isi soal dan kunci, jadi hanya untuk penilai (update); pemegang hak lihat saja
+	// (mis. Kepala Sekolah) cukup dengan rekap nilai.
+	router.Get("/grading/queue", auth, can(menuResults, middleware.ActionUpdate), m.handler.Queue)
 	router.Put("/answers/:attemptId/:examQuestionId/score", auth, can(menuResults, middleware.ActionUpdate), m.handler.Score)
 	router.Post("/exam-questions/:id/regrade", auth, can(menuResults, middleware.ActionUpdate), m.handler.Regrade)
 	router.Get("/exam-questions/:id/analysis", auth, can(menuResults, middleware.ActionView), m.handler.Analysis)

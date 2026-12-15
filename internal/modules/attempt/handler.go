@@ -300,7 +300,7 @@ func (h *Handler) ExtraTime(c *fiber.Ctx) error {
 // Queue godoc
 //
 //	@Summary		Antrian penilaian
-//	@Description	Jawaban berstatus pending atau needs_review pada pengerjaan yang sudah dikumpulkan, beserta soal dan kunci. Wajib schedule_id atau exam_question_id. Izin: exam_results.view.
+//	@Description	Jawaban berstatus pending atau needs_review pada pengerjaan yang sudah dikumpulkan, beserta soal dan kunci. Wajib schedule_id atau exam_question_id. Hanya untuk penilai karena memuat kunci. Izin: exam_results.update.
 //	@Tags			Penilaian
 //	@Produce		json
 //	@Security		BearerAuth

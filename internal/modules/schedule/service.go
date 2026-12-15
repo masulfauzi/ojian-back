@@ -91,12 +91,19 @@ func (s *Service) record(ctx context.Context, sc *Schedule, action string, chang
 		EntityType: "exam_schedule", EntityID: audit.ID(sc.ID), Changes: changes})
 }
 
+// Melihat dan mengelola dipisah: semua pemegang exam_schedules.view/exam_results.view (termasuk Kepala
+// Sekolah) melihat seluruh jadwal dan hasil sekolahnya; aturan di bawah hanya untuk mengubah.
+
 // manageAll: admin sekolah/platform mengelola semua jadwal; guru hanya jadwal buatannya.
 func manageAll(actor identity.Identity) bool {
 	return actor.RoleCode == identity.RoleSchoolAdmin || actor.RoleCode == identity.RoleSuperAdmin
 }
 
+// canEdit: Kepala Sekolah selalu baca saja, juga untuk jadwal yang dulu dibuatnya sebagai guru.
 func canEdit(actor identity.Identity, s *Schedule) bool {
+	if actor.IsPrincipal() {
+		return false
+	}
 	return manageAll(actor) || s.CreatedBy == actor.UserID
 }
 
@@ -859,7 +866,7 @@ func (s *Service) findEditable(ctx context.Context, actor identity.Identity, sch
 		return nil, err
 	}
 	if !canEdit(actor, &row.Schedule) {
-		return nil, apperror.Forbidden("Jadwal milik guru lain hanya dapat dilihat")
+		return nil, apperror.Forbidden("Jadwal ini hanya dapat dilihat")
 	}
 	return row, nil
 }
