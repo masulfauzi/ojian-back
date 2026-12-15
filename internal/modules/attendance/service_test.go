@@ -28,7 +28,8 @@ type fakeRepo struct {
 	classes    map[uuid.UUID]*ClassRef   // per siswa
 	records    map[recKey]*Record
 	closed     map[string]bool
-	required   string // hari sebelum tanggal ini belum wajib presensi (kosong = semua wajib)
+	required   string     // hari sebelum tanggal ini belum wajib presensi (kosong = semua wajib)
+	revoked    []LeaveDay // hasil RevokeLeave
 	logs       []Log
 }
 
@@ -178,10 +179,13 @@ func (r *fakeRepo) SemesterAt(_ context.Context, _ uuid.UUID, d date.Date) (*uui
 func (r *fakeRepo) SemesterForMonth(ctx context.Context, s uuid.UUID, _ *uuid.UUID, from, _ date.Date) (*uuid.UUID, error) {
 	return r.SemesterAt(ctx, s, from)
 }
-func (r *fakeRepo) ResetToAbsent(_ context.Context, studentID uuid.UUID, d date.Date) error {
+func (r *fakeRepo) ResetToAbsent(_ context.Context, studentID uuid.UUID, d date.Date) (bool, error) {
+	if d.String() < r.required {
+		return false, nil
+	}
 	rec := r.records[recKey{studentID, d.String()}]
 	rec.Status, rec.Source = StatusAbsent, SourceSystem
-	return nil
+	return true, nil
 }
 func (r *fakeRepo) CloseTargets(context.Context, time.Time, time.Duration) ([]CloseTarget, error) {
 	return nil, nil
@@ -211,7 +215,9 @@ func (r *fakeRepo) ApplyLeave(_ context.Context, in ApplyLeaveInput, status stri
 	}
 	return out, nil
 }
-func (r *fakeRepo) RevokeLeave(context.Context, uuid.UUID) ([]LeaveDay, error) { return nil, nil }
+func (r *fakeRepo) RevokeLeave(context.Context, uuid.UUID) ([]LeaveDay, error) {
+	return r.revoked, nil
+}
 
 func contains(ids []uuid.UUID, id uuid.UUID) bool {
 	for _, x := range ids {
@@ -495,6 +501,39 @@ func TestManualCorrectionAndDelete(t *testing.T) {
 	updOnly := identity.Identity{UserID: uuid.New(), RoleID: uuid.New(), SchoolID: &f.school}
 	_, err = f.svc.Correct(ctx, updOnly, nil, f.stID, "2026-10-15", CorrectionRequest{Status: StatusPresent, Reason: "x"})
 	assert.True(t, apperror.HasCode(err, apperror.CodeForbidden))
+}
+
+// TestDeleteBeforeRequired: hari sudah ditutup tetapi siswa belum wajib presensi → baris dihapus.
+func TestDeleteBeforeRequired(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+	f.repo.required = "2026-10-15"
+	for _, day := range []string{"2026-10-14", "2026-10-15"} {
+		f.repo.closed[day] = true
+		f.repo.records[recKey{f.stID, day}] = &Record{StudentID: f.stID, Status: StatusPresent, Source: SourceAdmin}
+		require.NoError(t, f.svc.Delete(ctx, f.admin, nil, f.stID, day, DeleteRequest{Reason: "salah input"}))
+	}
+	assert.NotContains(t, f.repo.records, recKey{f.stID, "2026-10-14"})
+	assert.Equal(t, StatusAbsent, f.repo.records[recKey{f.stID, "2026-10-15"}].Status)
+	require.Len(t, f.repo.logs, 2)
+	assert.Nil(t, f.repo.logs[0].NewStatus)
+	assert.Equal(t, StatusAbsent, *f.repo.logs[1].NewStatus)
+}
+
+func TestRevokeLeaveLogs(t *testing.T) {
+	f := newFixture()
+	f.repo.revoked = []LeaveDay{
+		{AttendanceDate: date.MustParse("2026-10-14"), Closed: true},
+		{AttendanceDate: date.MustParse("2026-10-15"), Closed: true, Required: true},
+		{AttendanceDate: date.MustParse("2026-10-16"), Required: true},
+	}
+	n, err := f.svc.RevokeLeave(context.Background(), RevokeLeaveInput{SchoolID: f.school, StudentID: f.stID, Reason: "x"})
+	require.NoError(t, err)
+	assert.Equal(t, 3, n)
+	require.Len(t, f.repo.logs, 3)
+	assert.Nil(t, f.repo.logs[0].NewStatus, "belum wajib presensi")
+	assert.Equal(t, StatusAbsent, *f.repo.logs[1].NewStatus)
+	assert.Nil(t, f.repo.logs[2].NewStatus, "belum ditutup")
 }
 
 func TestApplyLeaveLogs(t *testing.T) {

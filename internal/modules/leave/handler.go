@@ -252,7 +252,7 @@ func (h *Handler) Reject(c *fiber.Ctx) error {
 // Revoke godoc
 //
 //	@Summary		Batalkan izin yang sudah disetujui
-//	@Description	note wajib. Hari yang sudah ditutup menjadi alpa, hari yang belum ditutup dihapus. Izin: attendance_leaves.update.
+//	@Description	note wajib. Hari yang sudah ditutup menjadi alpa, hari yang belum ditutup atau sebelum siswa wajib presensi dihapus. Izin: attendance_leaves.update.
 //	@Tags			Persetujuan Izin
 //	@Accept			json
 //	@Produce		json

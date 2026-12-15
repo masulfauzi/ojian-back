@@ -76,8 +76,9 @@ type Repository interface {
 	// SemesterForMonth: semester (opsional dalam satu tahun pelajaran) yang beririsan dengan rentang;
 	// bila dua, dipilih yang mulai paling akhir.
 	SemesterForMonth(ctx context.Context, schoolID uuid.UUID, academicYearID *uuid.UUID, from, to date.Date) (*uuid.UUID, error)
-	// ResetToAbsent mengganti baris menjadi alpa sistem (hapus pada hari yang sudah ditutup).
-	ResetToAbsent(ctx context.Context, studentID uuid.UUID, d date.Date) error
+	// ResetToAbsent mengganti baris menjadi alpa sistem (hapus pada hari yang sudah ditutup). false bila
+	// siswa belum wajib presensi hari itu: baris tidak diubah dan harus dihapus oleh pemanggil.
+	ResetToAbsent(ctx context.Context, studentID uuid.UUID, d date.Date) (bool, error)
 
 	// CloseTargets: pasangan (sekolah, tanggal) yang perlu ditutup pada waktu now (susulan 14 hari).
 	CloseTargets(ctx context.Context, now time.Time, grace time.Duration) ([]CloseTarget, error)
@@ -516,20 +517,24 @@ func (r *gormRepository) ApplyLeave(ctx context.Context, in ApplyLeaveInput, sta
 func (r *gormRepository) RevokeLeave(ctx context.Context, leaveID uuid.UUID) ([]LeaveDay, error) {
 	db := r.conn(ctx)
 	rows := []LeaveDay{}
-	// Catat keadaan sebelum diubah: status lama dan apakah hari sudah ditutup.
+	// Catat keadaan sebelum diubah: status lama, apakah hari sudah ditutup, dan apakah siswa wajib
+	// presensi hari itu.
 	if err := db.Raw(`
 		SELECT ar.attendance_date, ar.status AS old_status,
 		       EXISTS (SELECT 1 FROM attendance_day_closures c
-		               WHERE c.school_id = ar.school_id AND c.attendance_date = ar.attendance_date) AS closed
+		               WHERE c.school_id = ar.school_id AND c.attendance_date = ar.attendance_date) AS closed,
+		       `+enrolment.RecordRequired+` AS required
 		FROM attendance_records ar WHERE ar.leave_request_id = ?
 		ORDER BY ar.attendance_date`, leaveID).Scan(&rows).Error; err != nil {
 		return nil, err
 	}
-	// Query 9.4: hari yang sudah ditutup menjadi alpa, lalu sisanya (belum ditutup) dihapus.
+	// Query 9.4: hari yang sudah ditutup menjadi alpa, lalu sisanya (belum ditutup, atau siswa belum
+	// wajib presensi) dihapus.
 	if err := db.Exec(`
 		UPDATE attendance_records ar
 		SET status = 'absent', source = 'system', leave_request_id = NULL
 		WHERE ar.leave_request_id = ?
+		  AND `+enrolment.RecordRequired+`
 		  AND EXISTS (
 		      SELECT 1 FROM attendance_day_closures c
 		      WHERE c.school_id = ar.school_id AND c.attendance_date = ar.attendance_date
@@ -565,10 +570,12 @@ func (r *gormRepository) SemesterForMonth(ctx context.Context, schoolID uuid.UUI
 	return &rows[0].ID, nil
 }
 
-func (r *gormRepository) ResetToAbsent(ctx context.Context, studentID uuid.UUID, d date.Date) error {
-	return r.conn(ctx).Exec(`
-		UPDATE attendance_records
+func (r *gormRepository) ResetToAbsent(ctx context.Context, studentID uuid.UUID, d date.Date) (bool, error) {
+	res := r.conn(ctx).Exec(`
+		UPDATE attendance_records ar
 		SET status = 'absent', source = 'system', leave_request_id = NULL, checked_in_at = NULL,
 		    late_minutes = NULL, note = NULL
-		WHERE student_id = ? AND attendance_date = ?::date`, studentID, d).Error
+		WHERE ar.student_id = ? AND ar.attendance_date = ?::date
+		  AND `+enrolment.RecordRequired, studentID, d)
+	return res.RowsAffected > 0, res.Error
 }

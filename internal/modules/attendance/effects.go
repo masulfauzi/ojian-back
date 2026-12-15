@@ -36,8 +36,8 @@ func (s *Service) ApplyLeave(ctx context.Context, in ApplyLeaveInput) (int, erro
 	return len(days), nil
 }
 
-// RevokeLeave membatalkan dampak izin (query 9.4): hari yang sudah ditutup menjadi alpa, hari yang
-// belum ditutup dihapus. Dipanggil di dalam transaksi pembatalan.
+// RevokeLeave membatalkan dampak izin (query 9.4): hari yang sudah ditutup menjadi alpa; hari yang
+// belum ditutup, atau sebelum siswa wajib presensi, dihapus. Dipanggil di dalam transaksi pembatalan.
 func (s *Service) RevokeLeave(ctx context.Context, in RevokeLeaveInput) (int, error) {
 	days, err := s.repo.RevokeLeave(ctx, in.LeaveID)
 	if err != nil {
@@ -47,7 +47,7 @@ func (s *Service) RevokeLeave(ctx context.Context, in RevokeLeaveInput) (int, er
 	logs := make([]Log, 0, len(days))
 	for _, d := range days {
 		var newStatus *string
-		if d.Closed {
+		if d.Closed && d.Required {
 			newStatus = strPtr(StatusAbsent)
 		}
 		logs = append(logs, Log{SchoolID: in.SchoolID, StudentID: in.StudentID, AttendanceDate: d.AttendanceDate,

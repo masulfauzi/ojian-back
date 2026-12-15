@@ -200,4 +200,6 @@ type LeaveDay struct {
 	Inserted       bool
 	OldStatus      *string
 	Closed         bool
+	// Required: siswa wajib presensi hari itu (lihat enrolment.RecordRequired); hanya diisi RevokeLeave.
+	Required bool
 }

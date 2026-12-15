@@ -173,7 +173,8 @@ func (s *Service) Correct(ctx context.Context, actor identity.Identity, schoolPa
 }
 
 // Delete menghapus presensi. Pada hari yang sudah ditutup baris diganti alpa sistem (hari tetap
-// punya baris); pada hari yang belum ditutup baris benar-benar dihapus.
+// punya baris); pada hari yang belum ditutup, atau sebelum siswa wajib presensi, baris benar-benar
+// dihapus.
 func (s *Service) Delete(ctx context.Context, actor identity.Identity, schoolParam *uuid.UUID, studentID uuid.UUID, rawDate string, req DeleteRequest) error {
 	sc, d, _, _, err := s.correctionTarget(ctx, actor, schoolParam, studentID, rawDate)
 	if err != nil {
@@ -192,11 +193,15 @@ func (s *Service) Delete(ctx context.Context, actor identity.Identity, schoolPar
 	}
 	err = s.tx.Do(ctx, func(ctx context.Context) error {
 		var newStatus *string
+		absent := false
 		if closed {
-			newStatus = strPtr(StatusAbsent)
-			if err := s.repo.ResetToAbsent(ctx, studentID, d); err != nil {
+			var err error
+			if absent, err = s.repo.ResetToAbsent(ctx, studentID, d); err != nil {
 				return err
 			}
+		}
+		if absent {
+			newStatus = strPtr(StatusAbsent)
 		} else if err := s.repo.DeleteRecord(ctx, studentID, d); err != nil {
 			return err
 		}
