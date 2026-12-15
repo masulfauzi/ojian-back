@@ -37,12 +37,13 @@ type InvoiceFilter struct {
 	SchoolID *uuid.UUID
 	Status   string
 	Kind     string
-	RefID    *uuid.UUID
-	Search   string
-	From     *time.Time
-	To       *time.Time
-	Offset   int
-	Limit    int
+	// ExamEventID: invoice awal dan peserta tambahan milik satu event ujian.
+	ExamEventID *uuid.UUID
+	Search      string
+	From        *time.Time
+	To          *time.Time
+	Offset      int
+	Limit       int
 }
 
 // EntitlementRow adalah entitlement beserta nama sekolah, paket, dan semester.
@@ -330,8 +331,8 @@ func (r *gormRepository) ListInvoices(ctx context.Context, f InvoiceFilter) ([]I
 	if f.Kind != "" {
 		q = q.Where("i.kind = ?", f.Kind)
 	}
-	if f.RefID != nil {
-		q = q.Where("i.ref_id = ?", *f.RefID)
+	if f.ExamEventID != nil {
+		q = q.Where("i.ref_id = ? AND i.kind IN ?", *f.ExamEventID, []string{KindExamEvent, KindExamAddon})
 	}
 	if f.Search != "" {
 		p := pagination.ContainsPattern(f.Search)

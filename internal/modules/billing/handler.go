@@ -123,6 +123,7 @@ func (h *Handler) RequestSubscription(c *fiber.Ctx) error {
 //	@Param			school_id	query		string	false	"Sekolah (wajib untuk pengguna platform)"
 //	@Param			status		query		string	false	"unpaid | paid | void"
 //	@Param			kind		query		string	false	"subscription | exam_event | exam_event_addon"
+//	@Param			exam_event_id	query		string	false	"Event ujian: invoice awal dan peserta tambahannya"
 //	@Param			page		query		int		false	"Nomor halaman"					default(1)
 //	@Param			limit		query		int		false	"Jumlah per halaman (maks 100)"	default(10)
 //	@Success		200			{object}	response.SuccessBody{data=[]InvoiceResponse,meta=pagination.Meta}
@@ -367,6 +368,7 @@ func (h *Handler) DeletePlan(c *fiber.Ctx) error {
 //	@Param			school_id	query		string	false	"Sekolah"
 //	@Param			status		query		string	false	"unpaid | paid | void"
 //	@Param			kind		query		string	false	"subscription | exam_event | exam_event_addon"
+//	@Param			exam_event_id	query		string	false	"Event ujian: invoice awal dan peserta tambahannya"
 //	@Param			search		query		string	false	"Nomor invoice atau nama sekolah"
 //	@Param			from		query		string	false	"Terbit sejak (YYYY-MM-DD)"
 //	@Param			to			query		string	false	"Terbit sampai (YYYY-MM-DD)"
@@ -603,7 +605,11 @@ func invoiceQuery(c *fiber.Ctx) (InvoiceQuery, error) {
 	if err != nil {
 		return InvoiceQuery{}, err
 	}
-	q := InvoiceQuery{SchoolID: school, Status: c.Query("status"), Kind: c.Query("kind")}
+	event, err := validator.QueryUUID(c, "exam_event_id")
+	if err != nil {
+		return InvoiceQuery{}, err
+	}
+	q := InvoiceQuery{SchoolID: school, ExamEventID: event, Status: c.Query("status"), Kind: c.Query("kind")}
 	if q.Status != "" && !slices.Contains(invoiceStatuses, q.Status) {
 		return q, apperror.Validation([]apperror.FieldError{{Field: "status", Message: "harus unpaid, paid, atau void"}})
 	}

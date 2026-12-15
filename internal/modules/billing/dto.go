@@ -152,9 +152,11 @@ type InvoiceQuery struct {
 	SchoolID *uuid.UUID
 	Status   string
 	Kind     string
-	Search   string
-	From     string
-	To       string
+	// ExamEventID: hanya invoice event ujian ini (awal dan peserta tambahan).
+	ExamEventID *uuid.UUID
+	Search      string
+	From        string
+	To          string
 }
 
 type EntitlementQuery struct {

@@ -394,3 +394,39 @@ func TestPDFRenders(t *testing.T) {
 	assert.True(t, len(data) > 1000)
 	assert.Equal(t, "%PDF", string(data[:4]))
 }
+
+// listRepo mencatat filter yang dikirim service ke repository.
+type listRepo struct {
+	Repository
+	got InvoiceFilter
+}
+
+func (r *listRepo) ListInvoices(_ context.Context, f InvoiceFilter) ([]InvoiceRow, int64, error) {
+	r.got = f
+	return []InvoiceRow{}, 0, nil
+}
+
+// TestInvoicesEventFilter: filter event diteruskan dan pengguna sekolah tetap dibatasi ke sekolahnya.
+func TestInvoicesEventFilter(t *testing.T) {
+	repo := &listRepo{}
+	svc := NewService(repo, nil, nil, clock.NewFake(time.Now()), Options{})
+	school, other, event := uuid.New(), uuid.New(), uuid.New()
+	admin := identity.Identity{UserID: uuid.New(), SchoolID: &school, RoleCode: identity.RoleSchoolAdmin}
+
+	_, _, err := svc.Invoices(context.Background(), admin, InvoiceQuery{ExamEventID: &event})
+	require.NoError(t, err)
+	require.NotNil(t, repo.got.SchoolID)
+	assert.Equal(t, school, *repo.got.SchoolID)
+	assert.Equal(t, &event, repo.got.ExamEventID)
+
+	// school_id sekolah lain tidak pernah melebarkan cakupan.
+	if _, _, err = svc.Invoices(context.Background(), admin, InvoiceQuery{SchoolID: &other, ExamEventID: &event}); err == nil {
+		assert.Equal(t, school, *repo.got.SchoolID)
+	}
+
+	platform := identity.Identity{UserID: uuid.New(), RoleCode: identity.RoleSuperAdmin}
+	_, _, err = svc.Invoices(context.Background(), platform, InvoiceQuery{ExamEventID: &event})
+	require.NoError(t, err)
+	assert.Nil(t, repo.got.SchoolID)
+	assert.Equal(t, &event, repo.got.ExamEventID)
+}

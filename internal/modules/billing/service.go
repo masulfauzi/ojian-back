@@ -377,7 +377,8 @@ func (s *Service) Invoices(ctx context.Context, actor identity.Identity, q Invoi
 		}
 		q.SchoolID = &schoolID
 	}
-	f := InvoiceFilter{SchoolID: q.SchoolID, Status: q.Status, Kind: q.Kind, Search: strings.TrimSpace(q.Search)}
+	f := InvoiceFilter{SchoolID: q.SchoolID, Status: q.Status, Kind: q.Kind, ExamEventID: q.ExamEventID,
+		Search: strings.TrimSpace(q.Search)}
 	if q.From != "" {
 		d, err := date.Parse(q.From)
 		if err != nil {
