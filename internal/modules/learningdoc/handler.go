@@ -590,7 +590,7 @@ func (h *Handler) review(c *fiber.Ctx, action, msg string) error {
 // Approve godoc
 //
 //	@Summary		Terima perangkat
-//	@Description	submitted → approved (catatan opsional). Status lain 409 LEARNING_DOC_STATUS_INVALID. Izin: learning_doc_review.update.
+//	@Description	submitted → approved (catatan opsional). Status lain 409 LEARNING_DOC_STATUS_INVALID. Perangkat milik sendiri 403 LEARNING_DOC_SELF_REVIEW (berlaku untuk semua role; pemilik = teacher.id). Izin: learning_doc_review.update.
 //	@Tags			Perangkat Pembelajaran
 //	@Accept			json
 //	@Produce		json
@@ -599,7 +599,7 @@ func (h *Handler) review(c *fiber.Ctx, action, msg string) error {
 //	@Param			body	body		NoteRequest	false	"Catatan"
 //	@Success		200		{object}	response.SuccessBody{data=SubmissionDetail}
 //	@Failure		401		{object}	response.ErrorBody
-//	@Failure		403		{object}	response.ErrorBody	"Termasuk PRODUCT_INACTIVE"
+//	@Failure		403		{object}	response.ErrorBody	"Termasuk PRODUCT_INACTIVE dan LEARNING_DOC_SELF_REVIEW"
 //	@Failure		404		{object}	response.ErrorBody
 //	@Failure		409		{object}	response.ErrorBody
 //	@Router			/learning-docs/submissions/{id}/approve [post]
@@ -610,7 +610,7 @@ func (h *Handler) Approve(c *fiber.Ctx) error {
 // RequestRevision godoc
 //
 //	@Summary		Minta revisi perangkat
-//	@Description	submitted → revision; catatan wajib. Guru dapat mengganti berkas lalu mengajukan ulang. Izin: learning_doc_review.update.
+//	@Description	submitted → revision; catatan wajib. Guru dapat mengganti berkas lalu mengajukan ulang. Perangkat milik sendiri 403 LEARNING_DOC_SELF_REVIEW (berlaku untuk semua role; pemilik = teacher.id). Izin: learning_doc_review.update.
 //	@Tags			Perangkat Pembelajaran
 //	@Accept			json
 //	@Produce		json
@@ -620,7 +620,7 @@ func (h *Handler) Approve(c *fiber.Ctx) error {
 //	@Success		200		{object}	response.SuccessBody{data=SubmissionDetail}
 //	@Failure		400		{object}	response.ErrorBody
 //	@Failure		401		{object}	response.ErrorBody
-//	@Failure		403		{object}	response.ErrorBody	"Termasuk PRODUCT_INACTIVE"
+//	@Failure		403		{object}	response.ErrorBody	"Termasuk PRODUCT_INACTIVE dan LEARNING_DOC_SELF_REVIEW"
 //	@Failure		404		{object}	response.ErrorBody
 //	@Failure		409		{object}	response.ErrorBody
 //	@Router			/learning-docs/submissions/{id}/revision [post]
@@ -631,7 +631,7 @@ func (h *Handler) RequestRevision(c *fiber.Ctx) error {
 // Reopen godoc
 //
 //	@Summary		Buka ulang perangkat yang diterima
-//	@Description	approved → revision; catatan wajib. Setelah dibuka ulang guru dapat mengganti berkas. Izin: learning_doc_review.update.
+//	@Description	approved → revision; catatan wajib. Setelah dibuka ulang guru dapat mengganti berkas. Perangkat milik sendiri 403 LEARNING_DOC_SELF_REVIEW (berlaku untuk semua role; pemilik = teacher.id). Izin: learning_doc_review.update.
 //	@Tags			Perangkat Pembelajaran
 //	@Accept			json
 //	@Produce		json
@@ -641,7 +641,7 @@ func (h *Handler) RequestRevision(c *fiber.Ctx) error {
 //	@Success		200		{object}	response.SuccessBody{data=SubmissionDetail}
 //	@Failure		400		{object}	response.ErrorBody
 //	@Failure		401		{object}	response.ErrorBody
-//	@Failure		403		{object}	response.ErrorBody	"Termasuk PRODUCT_INACTIVE"
+//	@Failure		403		{object}	response.ErrorBody	"Termasuk PRODUCT_INACTIVE dan LEARNING_DOC_SELF_REVIEW"
 //	@Failure		404		{object}	response.ErrorBody
 //	@Failure		409		{object}	response.ErrorBody
 //	@Router			/learning-docs/submissions/{id}/reopen [post]

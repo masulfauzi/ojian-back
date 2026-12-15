@@ -17,9 +17,11 @@ import (
 
 // Kode error modul perangkat pembelajaran.
 const (
-	CodeLocked          apperror.Code = "LEARNING_DOC_LOCKED"
-	CodeInvalidStatus   apperror.Code = "LEARNING_DOC_STATUS_INVALID"
-	CodeEmpty           apperror.Code = "LEARNING_DOC_EMPTY"
+	CodeLocked        apperror.Code = "LEARNING_DOC_LOCKED"
+	CodeInvalidStatus apperror.Code = "LEARNING_DOC_STATUS_INVALID"
+	CodeEmpty         apperror.Code = "LEARNING_DOC_EMPTY"
+	// CodeSelfReview: peninjau adalah pemilik perangkat (403).
+	CodeSelfReview      apperror.Code = "LEARNING_DOC_SELF_REVIEW"
 	CodeNotObligation   apperror.Code = "LEARNING_DOC_NOT_REQUIRED"
 	CodeTooManyFiles    apperror.Code = "LEARNING_DOC_TOO_MANY_FILES"
 	CodeUnsupportedType apperror.Code = "UNSUPPORTED_FILE_TYPE"

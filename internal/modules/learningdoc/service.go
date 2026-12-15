@@ -726,7 +726,14 @@ func (s *Service) ReviewDetail(ctx context.Context, actor identity.Identity, sch
 	return s.detail(ctx, schoolID, id)
 }
 
+// selfReview: perangkat milik sendiri diverifikasi orang lain, apa pun role aktifnya.
+func selfReview() error {
+	return apperror.Coded(CodeSelfReview, http.StatusForbidden,
+		"Perangkat milik sendiri tidak dapat diverifikasi; minta peninjau lain")
+}
+
 // Review menjalankan aksi peninjau: approve (catatan opsional), revision dan reopen (catatan wajib).
+// Pemilik perangkat tidak boleh meninjau miliknya sendiri, termasuk admin sekolah.
 func (s *Service) Review(ctx context.Context, actor identity.Identity, id uuid.UUID, action, note string) (*SubmissionDetail, error) {
 	schoolID, err := schoolUser(actor, "Verifikasi perangkat")
 	if err != nil {
@@ -743,6 +750,9 @@ func (s *Service) Review(ctx context.Context, actor identity.Identity, id uuid.U
 		}
 		if err != nil {
 			return apperror.Internal(err)
+		}
+		if sub.TeacherID == actor.UserID {
+			return selfReview()
 		}
 		to, err := Next(sub.Status, action)
 		if err != nil {
