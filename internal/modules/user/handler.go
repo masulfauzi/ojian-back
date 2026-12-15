@@ -71,6 +71,36 @@ func (h *Handler) List(c *fiber.Ctx) error {
 	return response.Paginated(c, "OK", items, meta)
 }
 
+// TeacherOptions godoc
+//
+//	@Summary		Pilihan guru
+//	@Description	Semua guru aktif (pemegang role sistem teacher) di satu sekolah, urut nama, tanpa paginasi; hanya id, nama, dan username. Izin: view pada salah satu dari classes, teaching_assignments, additional_duties, teaching_schedules, atau journal_reports.
+//	@Tags			Users
+//	@Produce		json
+//	@Security		BearerAuth
+//	@Param			school_id	query		string	false	"Sekolah (wajib untuk pengguna platform)"
+//	@Success		200			{object}	response.SuccessBody{data=[]TeacherOption}
+//	@Failure		400			{object}	response.ErrorBody
+//	@Failure		401			{object}	response.ErrorBody
+//	@Failure		403			{object}	response.ErrorBody
+//	@Failure		404			{object}	response.ErrorBody	"school_id sekolah lain"
+//	@Router			/teachers/options [get]
+func (h *Handler) TeacherOptions(c *fiber.Ctx) error {
+	actor, err := middleware.MustCurrentUser(c)
+	if err != nil {
+		return err
+	}
+	school, err := queryUUID(c, "school_id")
+	if err != nil {
+		return err
+	}
+	res, err := h.service.TeacherOptions(c.UserContext(), actor, school)
+	if err != nil {
+		return err
+	}
+	return response.OK(c, "OK", res)
+}
+
 // Get godoc
 //
 //	@Summary	Detail user

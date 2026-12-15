@@ -55,6 +55,8 @@ type Repository interface {
 	RolesOf(ctx context.Context, userIDs []uuid.UUID) ([]UserRole, error)
 	CountBySchool(ctx context.Context, schoolID uuid.UUID) (int64, error)
 	CountActiveUsersWithRole(ctx context.Context, roleID uuid.UUID) (int64, error)
+	// ActiveWithRole: user aktif satu sekolah yang memegang role tertentu, urut nama.
+	ActiveWithRole(ctx context.Context, schoolID, roleID uuid.UUID) ([]TeacherOption, error)
 }
 
 type gormRepository struct {
@@ -249,6 +251,15 @@ func (r *gormRepository) CountActiveUsersWithRole(ctx context.Context, roleID uu
 		Where("EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = users.id AND ur.role_id = ?)", roleID).
 		Count(&n).Error
 	return n, err
+}
+
+func (r *gormRepository) ActiveWithRole(ctx context.Context, schoolID, roleID uuid.UUID) ([]TeacherOption, error) {
+	out := []TeacherOption{}
+	err := r.conn(ctx).Model(&User{}).Select("id", "name", "username").
+		Where("school_id = ? AND is_active", schoolID).
+		Where("EXISTS (SELECT 1 FROM user_roles ur WHERE ur.user_id = users.id AND ur.role_id = ?)", roleID).
+		Order("name").Order("id").Scan(&out).Error
+	return out, err
 }
 
 func insertRoles(tx *gorm.DB, userID uuid.UUID, roles []UserRole) error {

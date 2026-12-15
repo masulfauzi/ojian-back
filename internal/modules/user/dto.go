@@ -63,6 +63,13 @@ type ListQuery struct {
 	IsActive *bool
 }
 
+// TeacherOption adalah pilihan guru untuk form dan filter; sengaja tanpa email, telepon, dan role.
+type TeacherOption struct {
+	ID       uuid.UUID `json:"id" example:"3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
+	Name     string    `json:"name" example:"Budi Santoso"`
+	Username string    `json:"username" example:"198501012010012001"`
+}
+
 type UserRoleResponse struct {
 	ID        uuid.UUID `json:"id" example:"8a1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"`
 	Code      string    `json:"code" example:"student"`

@@ -147,6 +147,18 @@ func (f fakeRoles) FindSystemRole(_ context.Context, code string) (*RoleRef, err
 	return nil, ErrNotFound
 }
 
+func (r *fakeRepo) ActiveWithRole(_ context.Context, schoolID, roleID uuid.UUID) ([]TeacherOption, error) {
+	out := []TeacherOption{}
+	for id, u := range r.users {
+		for _, ur := range r.roles[id] {
+			if ur.RoleID == roleID && u.IsActive && u.SchoolID != nil && *u.SchoolID == schoolID {
+				out = append(out, TeacherOption{ID: id, Name: u.Name, Username: u.Username})
+			}
+		}
+	}
+	return out, nil
+}
+
 type fakeSchools struct{}
 
 func (fakeSchools) SchoolExists(context.Context, uuid.UUID) (bool, error) { return true, nil }
@@ -420,4 +432,30 @@ func TestStudentAccountLifecycle(t *testing.T) {
 
 	require.NoError(t, f.svc.DeleteAccount(ctx, id))
 	assert.NotContains(t, f.repo.users, id)
+}
+
+func TestTeacherOptions(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+	add := func(name string, school uuid.UUID, active bool, role RoleRef) {
+		f.repo.add(&User{Name: name, Username: name, SchoolID: &school, IsActive: active}, UserRole{RoleID: role.ID})
+	}
+	add("guru", f.school, true, f.teacher)
+	add("nonaktif", f.school, false, f.teacher)
+	add("staf", f.school, true, f.customRole)
+	add("guru-lain", f.otherSchool, true, f.teacher)
+
+	got, err := f.svc.TeacherOptions(ctx, f.schoolAdminActor(), nil)
+	require.NoError(t, err)
+	require.Len(t, got, 1)
+	assert.Equal(t, "guru", got[0].Name)
+
+	_, err = f.svc.TeacherOptions(ctx, f.schoolAdminActor(), &f.otherSchool)
+	requireCode(t, err, apperror.CodeNotFound)
+	_, err = f.svc.TeacherOptions(ctx, f.superAdminActor(), nil)
+	requireCode(t, err, apperror.CodeValidation)
+	got, err = f.svc.TeacherOptions(ctx, f.superAdminActor(), &f.otherSchool)
+	require.NoError(t, err)
+	require.Len(t, got, 1)
+	assert.Equal(t, "guru-lain", got[0].Name)
 }

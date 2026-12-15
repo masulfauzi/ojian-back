@@ -133,6 +133,27 @@ func (s *Service) List(ctx context.Context, actor identity.Identity, q ListQuery
 	return items, pagination.NewMeta(p, total), nil
 }
 
+// TeacherOptions mengembalikan seluruh guru aktif satu sekolah (user aktif dengan role sistem teacher).
+// Tanpa paginasi: barisnya kecil dan jumlahnya terbatas pada guru satu sekolah.
+func (s *Service) TeacherOptions(ctx context.Context, actor identity.Identity, schoolParam *uuid.UUID) ([]TeacherOption, error) {
+	schoolID, err := actor.SchoolScope(schoolParam)
+	if err != nil {
+		return nil, err
+	}
+	teacher, err := s.roles.FindSystemRole(ctx, identity.RoleTeacher)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	if !teacher.IsActive {
+		return []TeacherOption{}, nil
+	}
+	items, err := s.repo.ActiveWithRole(ctx, schoolID, teacher.ID)
+	if err != nil {
+		return nil, apperror.Internal(err)
+	}
+	return items, nil
+}
+
 func (s *Service) GetByID(ctx context.Context, actor identity.Identity, id uuid.UUID) (*UserResponse, error) {
 	u, err := s.find(ctx, actor, id)
 	if err != nil {
