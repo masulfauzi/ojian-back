@@ -47,7 +47,7 @@ func (h *Handler) MyExams(c *fiber.Ctx) error {
 // Start godoc
 //
 //	@Summary		Mulai mengerjakan
-//	@Description	Memulai pengerjaan (token wajib bila jadwal memakai token; 5 percobaan salah per menit, lalu 429). Bila ada pengerjaan berjalan, pengerjaan itu dikembalikan tanpa token. Pengerjaan baru hanya bila event ujian induk aktif. Izin: my_exams.view.
+//	@Description	Memulai pengerjaan (token wajib bila jadwal memakai token; 5 percobaan salah per menit, lalu 429). Bila ada pengerjaan berjalan, pengerjaan itu dikembalikan tanpa token. Pengerjaan baru hanya bila event ujian induk aktif (409 EXAM_EVENT_NOT_ACTIVE). Izin: my_exams.view.
 //	@Tags			Pengerjaan Ujian
 //	@Accept			json
 //	@Produce		json
@@ -59,6 +59,7 @@ func (h *Handler) MyExams(c *fiber.Ctx) error {
 //	@Failure		401		{object}	response.ErrorBody
 //	@Failure		403		{object}	response.ErrorBody
 //	@Failure		404		{object}	response.ErrorBody
+//	@Failure		409		{object}	response.ErrorBody
 //	@Failure		422		{object}	response.ErrorBody
 //	@Failure		429		{object}	response.ErrorBody
 //	@Router			/exam-schedules/{id}/start [post]

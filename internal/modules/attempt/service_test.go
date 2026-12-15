@@ -384,7 +384,11 @@ func TestStartRules(t *testing.T) {
 	for _, st := range []string{"closed", "awaiting_payment"} {
 		f.schedules.info.EventStatus = st
 		_, err := f.svc.Start(ctx, f.actor, sched, StartRequest{}, "", "")
-		assert.True(t, apperror.HasCode(err, apperror.CodeBadRequest), "event %s", st)
+		ae, ok := apperror.As(err)
+		require.True(t, ok, "event %s", st)
+		assert.Equal(t, apperror.CodeExamEventNotActive, ae.Code, "event %s", st)
+		assert.Equal(t, 409, ae.HTTPStatus())
+		assert.Equal(t, "EXAM_EVENT_NOT_ACTIVE", ae.PublicCode(), "kode dikirim ke klien")
 	}
 	f.schedules.info.EventStatus = "active"
 

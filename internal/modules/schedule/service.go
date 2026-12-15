@@ -47,7 +47,7 @@ type Events interface {
 // Kode error domain untuk frontend.
 const (
 	// CodeEventNotActive: event induk belum aktif (belum dibayar) atau sudah ditutup.
-	CodeEventNotActive apperror.Code = "EXAM_EVENT_NOT_ACTIVE"
+	CodeEventNotActive = apperror.CodeExamEventNotActive
 	// CodeParticipantNotRegistered: siswa belum termasuk peserta berbayar event; frontend
 	// menawarkan "Tambah peserta" (tagihan tambahan).
 	CodeParticipantNotRegistered apperror.Code = "PARTICIPANT_NOT_REGISTERED"

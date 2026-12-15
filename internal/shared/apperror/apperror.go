@@ -24,7 +24,9 @@ const (
 	CodeProductInactive Code = "PRODUCT_INACTIVE"
 	// CodeImpersonationForbidden: aksi tidak boleh dilakukan selama impersonasi (403).
 	CodeImpersonationForbidden Code = "IMPERSONATION_FORBIDDEN"
-	CodeInternal               Code = "INTERNAL_ERROR"
+	// CodeExamEventNotActive: event ujian belum aktif (belum dibayar) atau sudah ditutup/dibatalkan (409).
+	CodeExamEventNotActive Code = "EXAM_EVENT_NOT_ACTIVE"
+	CodeInternal           Code = "INTERNAL_ERROR"
 )
 
 // InternalMessage adalah pesan generik untuk error 500; detail asli hanya dicatat di log.

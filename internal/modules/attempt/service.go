@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"hash/fnv"
+	"net/http"
 	"strings"
 	"sync"
 	"time"
@@ -210,7 +211,8 @@ func (s *Service) Start(ctx context.Context, actor identity.Identity, scheduleID
 
 	// Event yang belum aktif atau sudah ditutup: hasil tetap bisa dilihat, tetapi tidak bisa mulai.
 	if info.EventStatus != "active" {
-		return nil, apperror.BadRequest("Event ujian tidak aktif; pengerjaan tidak dapat dimulai")
+		return nil, apperror.Coded(apperror.CodeExamEventNotActive, http.StatusConflict,
+			"Event ujian tidak aktif; pengerjaan tidak dapat dimulai")
 	}
 
 	p, err := s.repo.Participant(ctx, scheduleID, st.ID)
