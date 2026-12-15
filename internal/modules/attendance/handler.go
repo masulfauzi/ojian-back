@@ -304,7 +304,7 @@ func (h *Handler) Unassigned(c *fiber.Ctx) error {
 // SummaryToday godoc
 //
 //	@Summary		Ringkasan presensi hari ini
-//	@Description	Per kelas: hadir, terlambat, izin, sakit, alpa, belum presensi. Guru (tanpa attendance_records.view) hanya melihat kelas perwaliannya. Izin: attendance_reports.view.
+//	@Description	Per kelas: hadir, terlambat, izin, sakit, alpa, belum presensi. Kepala Sekolah dan pemegang attendance_records.view melihat semua kelas; guru hanya kelas perwaliannya. Izin: attendance_reports.view.
 //	@Tags			Rekap Presensi
 //	@Produce		json
 //	@Security		BearerAuth
@@ -329,7 +329,7 @@ func (h *Handler) SummaryToday(c *fiber.Ctx) error {
 // ClassReport godoc
 //
 //	@Summary		Rekap bulanan kelas
-//	@Description	Per siswa: jumlah hadir, terlambat, izin, sakit, alpa, dan persentase. Guru hanya untuk kelas perwaliannya (lainnya 403). Izin: attendance_reports.view.
+//	@Description	Per siswa: jumlah hadir, terlambat, izin, sakit, alpa, dan persentase. Kepala Sekolah dan pemegang attendance_records.view: semua kelas; guru hanya kelas perwaliannya (lainnya 403). Izin: attendance_reports.view.
 //	@Tags			Rekap Presensi
 //	@Produce		json
 //	@Security		BearerAuth
@@ -364,7 +364,7 @@ func (h *Handler) ClassReport(c *fiber.Ctx) error {
 // StudentReport godoc
 //
 //	@Summary		Rekap bulanan satu siswa
-//	@Description	Sama dengan rekap siswa sendiri. Guru hanya untuk siswa di kelas perwaliannya. Izin: attendance_reports.view.
+//	@Description	Sama dengan rekap siswa sendiri. Kepala Sekolah dan pemegang attendance_records.view: semua siswa; guru hanya siswa di kelas perwaliannya. Tanpa selfie dan lokasi. Izin: attendance_reports.view.
 //	@Tags			Rekap Presensi
 //	@Produce		json
 //	@Security		BearerAuth

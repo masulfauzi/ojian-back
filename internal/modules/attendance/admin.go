@@ -13,9 +13,13 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/shared/pagination"
 )
 
-// canViewAll: pemegang attendance_records.view (admin presensi, admin sekolah) melihat seluruh
-// sekolah. Selain itu (guru dengan attendance_reports.view) dibatasi kelas perwaliannya.
+// canViewAll menentukan cakupan REKAP: pemegang attendance_records.view (admin presensi, admin
+// sekolah) dan Kepala Sekolah melihat seluruh sekolah. Selain itu (guru dengan attendance_reports.view)
+// dibatasi kelas perwaliannya. Data harian, selfie, dan lokasi tetap butuh attendance_records.view.
 func (s *Service) canViewAll(ctx context.Context, actor identity.Identity) (bool, error) {
+	if actor.IsPrincipal() {
+		return true, nil
+	}
 	ok, err := s.perms.HasPermission(ctx, actor.RoleID, menuRecords, "view")
 	if err != nil {
 		return false, apperror.Internal(err)
@@ -396,7 +400,7 @@ func (s *Service) requireHomeroom(ctx context.Context, actor identity.Identity, 
 }
 
 func forbiddenHomeroom() error {
-	return apperror.Forbidden("Rekap hanya dapat dilihat oleh wali kelas siswa tersebut atau admin presensi")
+	return apperror.Forbidden("Rekap hanya dapat dilihat oleh wali kelas siswa tersebut, Kepala Sekolah, atau admin presensi")
 }
 
 // ---- pengaturan ----

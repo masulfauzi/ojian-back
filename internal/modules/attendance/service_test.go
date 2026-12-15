@@ -578,3 +578,26 @@ func TestUpdateSettingsValidation(t *testing.T) {
 	assert.Equal(t, []int16{1, 2, 3, 4, 5, 6}, res.WorkDays)
 	assert.Equal(t, "Asia/Makassar", res.Timezone)
 }
+
+// Kepala Sekolah melihat rekap semua kelas walau rolenya tidak punya attendance_records; Wakasek tidak.
+func TestReportsPrincipalSeesAllClasses(t *testing.T) {
+	f := newFixture()
+	ctx := context.Background()
+	principal := identity.Identity{UserID: uuid.New(), RoleID: f.teacher.RoleID, SchoolID: &f.school, RoleCode: identity.RolePrincipal}
+	_, err := f.svc.ClassReport(ctx, principal, nil, f.class.ID, "2026-10")
+	require.NoError(t, err)
+	_, err = f.svc.StudentReport(ctx, principal, nil, f.stID, "2026-10")
+	require.NoError(t, err)
+	sum, err := f.svc.SummaryToday(ctx, principal, nil)
+	require.NoError(t, err)
+	assert.Len(t, sum.Classes, 1)
+
+	other := uuid.New()
+	_, err = f.svc.ClassReport(ctx, principal, &other, f.class.ID, "2026-10")
+	assert.True(t, apperror.HasCode(err, apperror.CodeNotFound), "sekolah lain")
+
+	vice := principal
+	vice.RoleCode = identity.RoleVicePrincipalCurriculum
+	_, err = f.svc.ClassReport(ctx, vice, nil, f.class.ID, "2026-10")
+	assert.True(t, apperror.HasCode(err, apperror.CodeForbidden))
+}
