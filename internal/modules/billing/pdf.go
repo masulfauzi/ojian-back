@@ -28,15 +28,20 @@ func (s *Service) InvoicePDF(ctx context.Context, actor identity.Identity, id uu
 	if err != nil {
 		return nil, "", err
 	}
-	data, err := RenderInvoicePDF(row)
+	instr, err := s.invoiceInstructions(ctx, row)
+	if err != nil {
+		return nil, "", apperror.Internal(err)
+	}
+	data, err := RenderInvoicePDF(row, instr)
 	if err != nil {
 		return nil, "", apperror.Internal(err)
 	}
 	return data, strings.ReplaceAll(row.Number, "/", "-") + ".pdf", nil
 }
 
-// RenderInvoicePDF menggambar invoice A4.
-func RenderInvoicePDF(row *InvoiceRow) ([]byte, error) {
+// RenderInvoicePDF menggambar invoice A4. instr (boleh nil) dicetak di bagian "Cara Pembayaran" untuk
+// invoice belum lunas.
+func RenderInvoicePDF(row *InvoiceRow, instr *PaymentInstructions) ([]byte, error) {
 	loc := location(row.Timezone)
 	var items []Item
 	if err := json.Unmarshal(row.Items, &items); err != nil {
@@ -144,8 +149,7 @@ func RenderInvoicePDF(row *InvoiceRow) ([]byte, error) {
 	pdf.SetFont("Helvetica", "", 9)
 	switch row.Status {
 	case InvoiceUnpaid:
-		pdf.MultiCell(0, 5, tr("Pembayaran melalui transfer bank. Cantumkan nomor invoice "+row.Number+
-			" pada berita transfer dan kirim bukti transfer ke pengelola platform. Layanan aktif setelah pembayaran dikonfirmasi."), "", "L", false)
+		writePaymentInstructions(pdf, tr, row.Number, instr)
 	case InvoiceVoid:
 		reason := ""
 		if row.VoidReason != nil {
@@ -163,6 +167,41 @@ func RenderInvoicePDF(row *InvoiceRow) ([]byte, error) {
 		return nil, err
 	}
 	return buf.Bytes(), nil
+}
+
+// writePaymentInstructions menulis bagian "Cara Pembayaran" (rekening tujuan dan kontak konfirmasi).
+func writePaymentInstructions(pdf *fpdf.Fpdf, tr func(string) string, number string, instr *PaymentInstructions) {
+	pdf.SetFont("Helvetica", "B", 11)
+	pdf.CellFormat(0, 6, "Cara Pembayaran", "", 1, "L", false, 0, "")
+	pdf.SetFont("Helvetica", "", 9)
+	if instr == nil {
+		pdf.MultiCell(0, 5, tr("Pembayaran melalui transfer bank. Cantumkan nomor invoice "+number+
+			" pada berita transfer dan kirim bukti transfer ke pengelola platform. Layanan aktif setelah pembayaran dikonfirmasi."), "", "L", false)
+		return
+	}
+	pdf.MultiCell(0, 5, tr("Transfer sesuai TOTAL ke rekening berikut:"), "", "L", false)
+	rows := [][2]string{
+		{"Bank", instr.BankName},
+		{"Nomor rekening", instr.AccountNumber},
+		{"Atas nama", instr.AccountHolder},
+		{"Berita transfer", number},
+	}
+	for _, r := range rows {
+		pdf.SetFont("Helvetica", "", 9)
+		pdf.CellFormat(35, 5, tr(r[0]), "", 0, "L", false, 0, "")
+		pdf.SetFont("Helvetica", "B", 9)
+		pdf.MultiCell(0, 5, tr(r[1]), "", "L", false)
+	}
+	pdf.SetFont("Helvetica", "", 9)
+	contact := "Kirim bukti transfer ke WhatsApp/telepon " + instr.ConfirmationContact
+	if instr.ConfirmationEmail != nil && *instr.ConfirmationEmail != "" {
+		contact += " atau email " + *instr.ConfirmationEmail
+	}
+	pdf.Ln(1)
+	pdf.MultiCell(0, 5, tr(contact+". Layanan aktif setelah pembayaran dikonfirmasi."), "", "L", false)
+	if instr.Notes != nil && *instr.Notes != "" {
+		pdf.MultiCell(0, 5, tr(*instr.Notes), "", "L", false)
+	}
 }
 
 // Rupiah memformat angka sebagai Rp1.234.567 (sen ditampilkan bila ada: Rp1.234,50).

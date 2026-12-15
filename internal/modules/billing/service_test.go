@@ -389,7 +389,7 @@ func TestPDFRenders(t *testing.T) {
 		UnitPrice: 4000, Amount: 1648000, Status: InvoicePaid, IssuedAt: ts("2026-12-01T01:00:00Z"),
 		DueAt: ts("2026-12-15T01:00:00Z"), PaidAt: &paid, ProviderRef: &ref, Items: database.JSON(items)},
 		SchoolName: "SMA Negeri 1 Contoh", SchoolAddress: &addr, Timezone: "Asia/Jakarta"}
-	data, err := RenderInvoicePDF(row)
+	data, err := RenderInvoicePDF(row, nil)
 	require.NoError(t, err)
 	assert.True(t, len(data) > 1000)
 	assert.Equal(t, "%PDF", string(data[:4]))
