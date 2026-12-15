@@ -36,7 +36,7 @@ func TestSummarize(t *testing.T) {
 	assert.Equal(t, "trial", products[0].Source)
 	assert.Equal(t, 10, *products[0].DaysLeft)
 	assert.Equal(t, "learning", products[1].Product)
-	assert.Equal(t, "payment", products[1].Source, "masa berlaku terpanjang yang aktif dipilih; pending diabaikan")
+	assert.Equal(t, "payment", products[1].Source, "berbayar mengalahkan trial; pending diabaikan")
 	assert.Equal(t, 40, *products[1].DaysLeft)
 	assert.Equal(t, loc, products[1].ValidFrom.Location())
 	assert.Equal(t, "active", trial.Status)
@@ -54,6 +54,43 @@ func TestSummarize(t *testing.T) {
 	assert.Equal(t, "expired", trial.Status)
 	assert.Nil(t, trial.EndsAt)
 	assert.False(t, trial.ExamTrialAvailable)
+}
+
+func TestSummarizePaidBeatsLongerTrial(t *testing.T) {
+	loc := time.FixedZone("WIB", 7*3600)
+	now := time.Date(2026, 12, 15, 3, 0, 0, 0, time.UTC)
+	day := 24 * time.Hour
+	mk := func(prod, source string, days int) EntitlementRow {
+		until := now.Add(time.Duration(days) * day)
+		return EntitlementRow{Product: prod, Source: source, Status: "active", ValidFrom: now.Add(-day), ValidUntil: &until}
+	}
+	admin, learning := mk("admin", "trial", 25), mk("learning", "trial", 29)
+	paidAdmin, paidLearning := mk("admin", "manual", 4), mk("learning", "payment", 4)
+
+	for name, ents := range map[string][]EntitlementRow{
+		"trial dulu":    {admin, learning, paidAdmin, paidLearning},
+		"berbayar dulu": {paidLearning, paidAdmin, learning, admin},
+	} {
+		products, trial := Summarize(ents, now, loc)
+		require.Len(t, products, 2, name)
+		assert.Equal(t, "manual", products[0].Source, name)
+		assert.Equal(t, "payment", products[1].Source, name)
+		assert.Equal(t, 4, *products[1].DaysLeft, name)
+		assert.Equal(t, "expired", trial.Status, "semua produk berbayar (%s)", name)
+		assert.Nil(t, trial.EndsAt, name)
+
+		// Langganan habis, trial masih berjalan: kembali trial.
+		products, trial = Summarize(ents, now.Add(5*day), loc)
+		require.Len(t, products, 2, name)
+		assert.Equal(t, "trial", products[0].Source, name)
+		assert.Equal(t, "active", trial.Status, name)
+		assert.True(t, trial.EndsAt.Equal(now.Add(29*day)), name)
+	}
+
+	// Hanya pembelajaran yang berbayar: trial administrasi masih berjalan dan menentukan ends_at.
+	_, trial := Summarize([]EntitlementRow{learning, admin, paidLearning}, now, loc)
+	assert.Equal(t, "active", trial.Status)
+	assert.True(t, trial.EndsAt.Equal(now.Add(25*day)), "trial pembelajaran yang tertutup langganan tidak dihitung")
 }
 
 func TestPeriodStarts(t *testing.T) {

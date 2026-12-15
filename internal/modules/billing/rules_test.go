@@ -81,6 +81,37 @@ func TestEvaluateTrial(t *testing.T) {
 	assert.Equal(t, StateExpired, st.State)
 }
 
+// Langganan berbayar/manual mengalahkan trial apa pun urutan dan tanggal akhirnya; akses tidak
+// terputus saat langganan habis sementara trial masih berjalan.
+func TestEvaluatePaidBeatsLongerTrial(t *testing.T) {
+	trial := ent(StatusActive, SourceTrial, "2026-12-15T00:00:00Z", "2027-01-14T00:00:00Z")
+	for _, source := range []string{SourcePayment, SourceManual} {
+		short := ent(StatusActive, source, "2026-07-12T17:00:00Z", "2026-12-18T17:00:00Z")
+		paid := ent(StatusActive, source, "2026-07-12T17:00:00Z", "2026-12-19T17:00:00Z")
+		for name, ents := range map[string][]Entitlement{
+			"trial dulu":    {trial, short, paid},
+			"berbayar dulu": {paid, short, trial},
+			"trial tengah":  {short, trial, paid},
+		} {
+			st := Evaluate(ts("2026-12-16T00:00:00Z"), ents, nil, 0)
+			assert.Equal(t, StateActive, st.State, "%s %s", source, name)
+			require.NotNil(t, st.Current)
+			assert.Equal(t, source, st.Current.Source, "%s %s", source, name)
+			assert.Equal(t, *paid.ValidUntil, *st.Current.ValidUntil, "sesama berbayar: akhir paling lambat (%s)", name)
+
+			// Tepat saat langganan habis: kembali trial, tetap boleh menulis.
+			st = Evaluate(ts("2026-12-19T17:00:00Z"), ents, nil, 0)
+			assert.True(t, st.Active, name)
+			assert.Equal(t, StateTrial, st.State, name)
+			assert.Equal(t, *trial.ValidUntil, *st.Current.ValidUntil, name)
+		}
+	}
+	// Langganan yang belum mulai tidak mengalahkan trial yang berjalan.
+	next := ent(StatusActive, SourcePayment, "2027-01-03T17:00:00Z", "2027-06-30T17:00:00Z")
+	st := Evaluate(ts("2026-12-16T00:00:00Z"), []Entitlement{next, trial}, nil, 0)
+	assert.Equal(t, StateTrial, st.State)
+}
+
 func TestEvaluateGrace(t *testing.T) {
 	grace := 14 * 24 * time.Hour
 	start := ts("2027-01-03T17:00:00Z") // 4 Jan 2027 00:00 WIB

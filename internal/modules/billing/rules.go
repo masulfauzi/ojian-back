@@ -29,7 +29,10 @@ type ProductState struct {
 // pending dan cancelled diabaikan).
 //
 // Aturan:
-//   - Berlaku bila ada entitlement status active dengan valid_from <= now < valid_until.
+//   - Berlaku bila ada entitlement status active dengan valid_from <= now < valid_until. Bila ada
+//     beberapa: berbayar/manual selalu mengalahkan trial (urutan dan tanggal akhir tidak berpengaruh),
+//     lalu yang berakhir paling akhir. Bila yang berbayar habis dan trial masih berjalan, status
+//     kembali trial sehingga akses tidak hilang.
 //   - Masa tenggang: bila tidak ada yang berlaku, now berada di [awal semester aktif, awal + grace),
 //     dan sekolah punya entitlement non-trial (berbayar/manual) untuk produk ini yang berakhir paling
 //     lama GraceLookback sebelum awal semester (langganan semester sebelumnya), produk tetap aktif.
@@ -52,8 +55,7 @@ func Evaluate(now time.Time, ents []Entitlement, semesterStart *time.Time, grace
 		if e.Status != StatusActive || e.ValidFrom.After(now) || (e.ValidUntil != nil && !now.Before(*e.ValidUntil)) {
 			continue
 		}
-		if current == nil || later(e.ValidUntil, current.ValidUntil) ||
-			(current.Source == SourceTrial && e.Source != SourceTrial) {
+		if current == nil || outranks(e, current) {
 			current = e
 		}
 	}
@@ -80,6 +82,14 @@ func Evaluate(now time.Time, ents []Entitlement, semesterStart *time.Time, grace
 // GraceLookback: langganan yang berakhir paling lama selama ini sebelum awal semester dianggap
 // langganan semester sebelumnya (dasar masa tenggang).
 const GraceLookback = 120 * 24 * time.Hour
+
+// outranks: a lebih diutamakan daripada b di antara entitlement yang sama-sama berlaku.
+func outranks(a, b *Entitlement) bool {
+	if aTrial, bTrial := a.Source == SourceTrial, b.Source == SourceTrial; aTrial != bTrial {
+		return bTrial
+	}
+	return later(a.ValidUntil, b.ValidUntil)
+}
 
 // later: a berakhir lebih lambat dari b (nil = tanpa batas).
 func later(a, b *time.Time) bool {

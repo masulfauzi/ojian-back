@@ -151,6 +151,16 @@ func (r *gormRepository) conn(ctx context.Context) *gorm.DB { return database.Co
 // Entitlement aktif pada :now (status active dan dalam masa berlaku; jatah trial ujian tanpa akhir).
 const activeEntitlement = `e.status = 'active' AND e.valid_from <= @now AND (e.valid_until IS NULL OR e.valid_until > @now)`
 
+// notSuperseded: e bukan trial yang tertutup entitlement berbayar/manual yang sedang berlaku untuk
+// produk yang sama.
+const notSuperseded = `NOT (e.source = 'trial' AND EXISTS (SELECT 1 FROM entitlements p
+	WHERE p.school_id = e.school_id AND p.product = e.product AND p.source <> 'trial'
+	  AND p.status = 'active' AND p.valid_from <= @now AND (p.valid_until IS NULL OR p.valid_until > @now)))`
+
+// effectiveTrial: trial administrasi/pembelajaran yang sedang menentukan status produk (padanan SQL
+// dari TrialStatus active di Summarize).
+const effectiveTrial = `e.source = 'trial' AND e.product <> 'exam' AND ` + activeEntitlement + ` AND ` + notSuperseded
+
 const schoolSelect = `sc.id, sc.code, sc.npsn, sc.name, sc.education_level, sc.city, sc.province, sc.timezone,
 	sc.is_active, sc.created_at,
 	(SELECT count(*) FROM students st WHERE st.school_id = sc.id AND st.status = 'active' AND st.deleted_at IS NULL) AS students,
@@ -188,8 +198,7 @@ func (r *gormRepository) ListSchools(ctx context.Context, f SchoolFilter) ([]Sch
 			activeEntitlement+` AND NOT (e.product = 'exam' AND e.source = 'trial'))`,
 			map[string]any{"product": f.Product, "now": f.Now})
 	}
-	trialActive := `EXISTS (SELECT 1 FROM entitlements e WHERE e.school_id = sc.id AND e.source = 'trial'
-		AND e.product <> 'exam' AND ` + activeEntitlement + `)`
+	trialActive := `EXISTS (SELECT 1 FROM entitlements e WHERE e.school_id = sc.id AND ` + effectiveTrial + `)`
 	trialAny := `EXISTS (SELECT 1 FROM entitlements e WHERE e.school_id = sc.id AND e.source = 'trial' AND e.product <> 'exam')`
 	switch f.Trial {
 	case "active":
@@ -351,8 +360,7 @@ func (r *gormRepository) Dashboard(ctx context.Context, now, monthStart, semStar
 		SELECT
 		  (SELECT count(*) FROM schools WHERE deleted_at IS NULL) AS schools_total,
 		  (SELECT count(*) FROM schools WHERE deleted_at IS NULL AND is_active) AS schools_active,
-		  (SELECT count(DISTINCT e.school_id) FROM entitlements e WHERE e.source = 'trial' AND e.product <> 'exam'
-		     AND `+activeEntitlement+`) AS trial_schools,
+		  (SELECT count(DISTINCT e.school_id) FROM entitlements e WHERE `+effectiveTrial+`) AS trial_schools,
 		  (SELECT count(DISTINCT e.school_id) FROM entitlements e WHERE e.product = 'admin' AND e.source = 'payment'
 		     AND `+activeEntitlement+`) AS paying_admin,
 		  (SELECT count(DISTINCT e.school_id) FROM entitlements e WHERE e.product = 'learning' AND e.source = 'payment'
@@ -394,9 +402,9 @@ func (r *gormRepository) Expiring(ctx context.Context, now, until time.Time, lim
 		JOIN schools sc ON sc.id = e.school_id AND sc.deleted_at IS NULL
 		LEFT JOIN plans p ON p.id = e.plan_id
 		LEFT JOIN invoices i ON i.id = e.invoice_id
-		WHERE e.status = 'active' AND e.valid_until > ? AND e.valid_until <= ?
+		WHERE e.status = 'active' AND e.valid_until > @now AND e.valid_until <= @until AND `+notSuperseded+`
 		ORDER BY e.valid_until, sc.name
-		LIMIT ?`, now, until, limit).Scan(&rows).Error
+		LIMIT @limit`, map[string]any{"now": now, "until": until, "limit": limit}).Scan(&rows).Error
 	return rows, err
 }
 

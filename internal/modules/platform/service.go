@@ -28,6 +28,7 @@ const (
 	detailInvoices = 50
 	detailEvents   = 10
 	expiringLimit  = 100
+	sourceTrial    = "trial"
 )
 
 // Transactor menjalankan beberapa operasi dalam satu transaksi.
@@ -125,35 +126,37 @@ func (s *Service) summary(r *SchoolRow, ents []EntitlementRow, now time.Time) Sc
 }
 
 // Summarize menurunkan produk aktif dan status trial dari entitlement sebuah sekolah pada saat now.
-// Satu baris per produk (yang berakhir paling akhir bila ada beberapa); jatah trial ujian tidak
-// dihitung sebagai produk aktif melainkan ExamTrialAvailable.
+// Satu baris per produk: berbayar/manual selalu mengalahkan trial, lalu yang berakhir paling akhir.
+// Trial berstatus active hanya bila masih menentukan status suatu produk; trial yang tertutup
+// langganan berbayar/manual dilaporkan expired (sama dengan filter dan dasbor, lihat effectiveTrial).
+// Jatah trial ujian tidak dihitung sebagai produk aktif melainkan ExamTrialAvailable.
 func Summarize(ents []EntitlementRow, now time.Time, loc *time.Location) ([]ProductStatus, TrialStatus) {
 	trial := TrialStatus{Status: "none"}
 	best := map[string]*EntitlementRow{}
 	for i := range ents {
 		e := &ents[i]
-		if e.Product == product.Exam && e.Source == "trial" {
+		if e.Product == product.Exam && e.Source == sourceTrial {
 			trial.ExamTrialAvailable = e.Status == "active"
 			continue
 		}
-		active := e.Status == "active" && !e.ValidFrom.After(now) && (e.ValidUntil == nil || e.ValidUntil.After(now))
-		if e.Source == "trial" {
-			if active {
-				if trial.Status != "active" || (e.ValidUntil != nil && trial.EndsAt != nil && e.ValidUntil.After(*trial.EndsAt)) {
-					trial.EndsAt = inLoc(e.ValidUntil, loc)
-				}
-				trial.Status = "active"
-			} else if trial.Status == "none" {
-				trial.Status = "expired"
-			}
+		if e.Source == sourceTrial {
+			trial.Status = "expired"
 		}
-		if !active {
+		if e.Status != "active" || e.ValidFrom.After(now) || (e.ValidUntil != nil && !e.ValidUntil.After(now)) {
 			continue
 		}
-		cur, ok := best[e.Product]
-		if !ok || later(e.ValidUntil, cur.ValidUntil) {
+		if cur, ok := best[e.Product]; !ok || outranks(e, cur) {
 			best[e.Product] = e
 		}
+	}
+	for _, e := range best {
+		if e.Source != sourceTrial {
+			continue
+		}
+		if trial.Status != "active" || (trial.EndsAt != nil && later(e.ValidUntil, trial.EndsAt)) {
+			trial.EndsAt = inLoc(e.ValidUntil, loc)
+		}
+		trial.Status = "active"
 	}
 	products := make([]ProductStatus, 0, len(best))
 	for _, p := range paidProducts {
@@ -169,6 +172,15 @@ func Summarize(ents []EntitlementRow, now time.Time, loc *time.Location) ([]Prod
 		products = append(products, ps)
 	}
 	return products, trial
+}
+
+// outranks: a lebih diutamakan daripada b di antara entitlement yang sama-sama berlaku (aturan yang
+// sama dengan billing.Evaluate).
+func outranks(a, b *EntitlementRow) bool {
+	if aTrial, bTrial := a.Source == sourceTrial, b.Source == sourceTrial; aTrial != bTrial {
+		return bTrial
+	}
+	return later(a.ValidUntil, b.ValidUntil)
 }
 
 func later(a, b *time.Time) bool {
