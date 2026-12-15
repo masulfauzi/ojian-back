@@ -9482,6 +9482,10 @@ paths:
         in: query
         name: kind
         type: string
+      - description: 'Event ujian: invoice awal dan peserta tambahannya'
+        in: query
+        name: exam_event_id
+        type: string
       - default: 1
         description: Nomor halaman
         in: query
@@ -12208,7 +12212,8 @@ paths:
       - application/json
       description: 'Memulai pengerjaan (token wajib bila jadwal memakai token; 5 percobaan
         salah per menit, lalu 429). Bila ada pengerjaan berjalan, pengerjaan itu dikembalikan
-        tanpa token. Pengerjaan baru hanya bila event ujian induk aktif. Izin: my_exams.view.'
+        tanpa token. Pengerjaan baru hanya bila event ujian induk aktif (409 EXAM_EVENT_NOT_ACTIVE).
+        Izin: my_exams.view.'
       parameters:
       - description: Schedule ID (UUID)
         in: path
@@ -12246,6 +12251,10 @@ paths:
             $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
         "404":
           description: Not Found
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "409":
+          description: Conflict
           schema:
             $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
         "422":
@@ -16204,6 +16213,10 @@ paths:
       - description: subscription | exam_event | exam_event_addon
         in: query
         name: kind
+        type: string
+      - description: 'Event ujian: invoice awal dan peserta tambahannya'
+        in: query
+        name: exam_event_id
         type: string
       - description: Nomor invoice atau nama sekolah
         in: query

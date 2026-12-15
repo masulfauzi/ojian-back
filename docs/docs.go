@@ -3197,6 +3197,12 @@ const docTemplate = `{
                         "in": "query"
                     },
                     {
+                        "type": "string",
+                        "description": "Event ujian: invoice awal dan peserta tambahannya",
+                        "name": "exam_event_id",
+                        "in": "query"
+                    },
+                    {
                         "type": "integer",
                         "default": 1,
                         "description": "Nomor halaman",
@@ -7489,7 +7495,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Memulai pengerjaan (token wajib bila jadwal memakai token; 5 percobaan salah per menit, lalu 429). Bila ada pengerjaan berjalan, pengerjaan itu dikembalikan tanpa token. Pengerjaan baru hanya bila event ujian induk aktif. Izin: my_exams.view.",
+                "description": "Memulai pengerjaan (token wajib bila jadwal memakai token; 5 percobaan salah per menit, lalu 429). Bila ada pengerjaan berjalan, pengerjaan itu dikembalikan tanpa token. Pengerjaan baru hanya bila event ujian induk aktif (409 EXAM_EVENT_NOT_ACTIVE). Izin: my_exams.view.",
                 "consumes": [
                     "application/json"
                 ],
@@ -7556,6 +7562,12 @@ const docTemplate = `{
                     },
                     "404": {
                         "description": "Not Found",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "409": {
+                        "description": "Conflict",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -13794,6 +13806,12 @@ const docTemplate = `{
                         "type": "string",
                         "description": "subscription | exam_event | exam_event_addon",
                         "name": "kind",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "Event ujian: invoice awal dan peserta tambahannya",
+                        "name": "exam_event_id",
                         "in": "query"
                     },
                     {
