@@ -8427,8 +8427,10 @@ paths:
   /attendance/me/monthly:
     get:
       description: 'Setiap hari sekolah pada bulan itu (status null = hari ini dan
-        belum presensi; hari lalu tanpa data dihitung alpa) beserta ringkasan dan
-        persentase kehadiran. Izin: my_attendance.view.'
+        belum presensi; hari lalu tanpa data dihitung alpa sejak siswa wajib presensi,
+        yaitu sehari setelah sekolah terdaftar, siswa didata, dan siswa masuk kelas,
+        mana yang paling akhir; hari lalu sebelum itu tanpa data tidak ditampilkan
+        dan tidak dihitung) beserta ringkasan dan persentase kehadiran. Izin: my_attendance.view.'
       parameters:
       - description: 'YYYY-MM (bawaan: bulan berjalan)'
         in: query
@@ -8536,7 +8538,8 @@ paths:
       consumes:
       - application/json
       description: 'Hari yang sudah ditutup: baris diganti alpa (sistem). Hari yang
-        belum ditutup: baris dihapus. reason wajib. Izin: attendance_records.delete.'
+        belum ditutup, atau sebelum siswa wajib presensi: baris dihapus. reason wajib.
+        Izin: attendance_records.delete.'
       parameters:
       - description: Student ID (UUID)
         in: path
@@ -15230,7 +15233,7 @@ paths:
       consumes:
       - application/json
       description: 'note wajib. Hari yang sudah ditutup menjadi alpa, hari yang belum
-        ditutup dihapus. Izin: attendance_leaves.update.'
+        ditutup atau sebelum siswa wajib presensi dihapus. Izin: attendance_leaves.update.'
       parameters:
       - description: Leave ID (UUID)
         in: path

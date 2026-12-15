@@ -1513,7 +1513,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Setiap hari sekolah pada bulan itu (status null = hari ini dan belum presensi; hari lalu tanpa data dihitung alpa) beserta ringkasan dan persentase kehadiran. Izin: my_attendance.view.",
+                "description": "Setiap hari sekolah pada bulan itu (status null = hari ini dan belum presensi; hari lalu tanpa data dihitung alpa sejak siswa wajib presensi, yaitu sehari setelah sekolah terdaftar, siswa didata, dan siswa masuk kelas, mana yang paling akhir; hari lalu sebelum itu tanpa data tidak ditampilkan dan tidak dihitung) beserta ringkasan dan persentase kehadiran. Izin: my_attendance.view.",
                 "produces": [
                     "application/json"
                 ],
@@ -1782,7 +1782,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Hari yang sudah ditutup: baris diganti alpa (sistem). Hari yang belum ditutup: baris dihapus. reason wajib. Izin: attendance_records.delete.",
+                "description": "Hari yang sudah ditutup: baris diganti alpa (sistem). Hari yang belum ditutup, atau sebelum siswa wajib presensi: baris dihapus. reason wajib. Izin: attendance_records.delete.",
                 "consumes": [
                     "application/json"
                 ],
@@ -12324,7 +12324,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "note wajib. Hari yang sudah ditutup menjadi alpa, hari yang belum ditutup dihapus. Izin: attendance_leaves.update.",
+                "description": "note wajib. Hari yang sudah ditutup menjadi alpa, hari yang belum ditutup atau sebelum siswa wajib presensi dihapus. Izin: attendance_leaves.update.",
                 "consumes": [
                     "application/json"
                 ],
