@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"slices"
 	"time"
 
 	"github.com/google/uuid"
@@ -103,7 +104,17 @@ func (a activeRoleChecker) ActiveRoleCode(ctx context.Context, userID, roleID uu
 	if !info.IsActive {
 		return "", notActive
 	}
-	return info.Code, nil
+	return effectiveCode(info), nil
+}
+
+// effectiveCode adalah kode role untuk aturan data. Role kustom yang kodenya sama dengan role sistem
+// (mis. dibuat sebelum kode itu menjadi kode sistem) diberi awalan agar tidak mewarisi aturannya; hak
+// menunya tetap berlaku.
+func effectiveCode(info role.RoleInfo) string {
+	if info.SchoolID != nil && slices.Contains(identity.SystemRoleCodes, info.Code) {
+		return "custom:" + info.Code
+	}
+	return info.Code
 }
 
 // authUserFinder memenuhi auth.UserFinder.

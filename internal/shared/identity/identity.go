@@ -8,16 +8,20 @@ import (
 	"github.com/masulfauzi/ojian-back/internal/shared/apperror"
 )
 
-// Kode role sistem (dibuat oleh migrasi 000008). Dipakai lintas modul untuk aturan hak akses.
+// Kode role sistem (dibuat oleh migrasi 000008 dan 000055). Dipakai lintas modul untuk aturan hak akses.
 const (
 	RoleSuperAdmin  = "super_admin"
 	RoleSchoolAdmin = "school_admin"
 	RoleTeacher     = "teacher"
 	RoleStudent     = "student"
+	// RolePrincipal (Kepala Sekolah) dan RoleVicePrincipalCurriculum (Wakasek Kurikulum).
+	RolePrincipal               = "principal"
+	RoleVicePrincipalCurriculum = "vice_principal_curriculum"
 )
 
-// SystemRoleCodes berisi semua kode role sistem.
-var SystemRoleCodes = []string{RoleSuperAdmin, RoleSchoolAdmin, RoleTeacher, RoleStudent}
+// SystemRoleCodes berisi kode role sistem yang tidak boleh dipakai role kustom sekolah.
+var SystemRoleCodes = []string{RoleSuperAdmin, RoleSchoolAdmin, RoleTeacher, RoleStudent, RolePrincipal,
+	RoleVicePrincipalCurriculum}
 
 // Identity adalah user yang sudah terautentikasi beserta role aktifnya.
 type Identity struct {
@@ -40,6 +44,10 @@ func (i Identity) IsPlatform() bool { return i.SchoolID == nil }
 
 // IsSuperAdmin bernilai true bila role aktif adalah super_admin.
 func (i Identity) IsSuperAdmin() bool { return i.RoleCode == RoleSuperAdmin }
+
+// IsPrincipal bernilai true bila role aktif adalah Kepala Sekolah: melihat data seluruh sekolah tanpa
+// hak mengelolanya.
+func (i Identity) IsPrincipal() bool { return i.RoleCode == RolePrincipal }
 
 // CanAccessSchool memeriksa apakah user boleh mengakses data milik sekolah tertentu.
 // User platform boleh mengakses semua sekolah; user sekolah hanya sekolahnya sendiri.
