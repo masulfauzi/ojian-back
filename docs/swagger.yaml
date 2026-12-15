@@ -7373,6 +7373,18 @@ definitions:
     - role_ids
     - username
     type: object
+  internal_modules_user.TeacherOption:
+    properties:
+      id:
+        example: 3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10
+        type: string
+      name:
+        example: Budi Santoso
+        type: string
+      username:
+        example: "198501012010012001"
+        type: string
+    type: object
   internal_modules_user.UpdateUserRequest:
     properties:
       avatar_url:
@@ -8712,7 +8724,8 @@ paths:
   /attendance/reports/class:
     get:
       description: 'Per siswa: jumlah hadir, terlambat, izin, sakit, alpa, dan persentase.
-        Guru hanya untuk kelas perwaliannya (lainnya 403). Izin: attendance_reports.view.'
+        Kepala Sekolah dan pemegang attendance_records.view: semua kelas; guru hanya
+        kelas perwaliannya (lainnya 403). Izin: attendance_reports.view.'
       parameters:
       - description: Class ID (UUID)
         in: query
@@ -8762,8 +8775,9 @@ paths:
       - Rekap Presensi
   /attendance/reports/students/{id}:
     get:
-      description: 'Sama dengan rekap siswa sendiri. Guru hanya untuk siswa di kelas
-        perwaliannya. Izin: attendance_reports.view.'
+      description: 'Sama dengan rekap siswa sendiri. Kepala Sekolah dan pemegang attendance_records.view:
+        semua siswa; guru hanya siswa di kelas perwaliannya. Tanpa selfie dan lokasi.
+        Izin: attendance_reports.view.'
       parameters:
       - description: Student ID (UUID)
         in: path
@@ -8894,8 +8908,8 @@ paths:
   /attendance/summary/today:
     get:
       description: 'Per kelas: hadir, terlambat, izin, sakit, alpa, belum presensi.
-        Guru (tanpa attendance_records.view) hanya melihat kelas perwaliannya. Izin:
-        attendance_reports.view.'
+        Kepala Sekolah dan pemegang attendance_records.view melihat semua kelas; guru
+        hanya kelas perwaliannya. Izin: attendance_reports.view.'
       parameters:
       - description: Sekolah (wajib untuk pengguna platform)
         in: query
@@ -12851,7 +12865,7 @@ paths:
     get:
       description: 'Jawaban berstatus pending atau needs_review pada pengerjaan yang
         sudah dikumpulkan, beserta soal dan kunci. Wajib schedule_id atau exam_question_id.
-        Izin: exam_results.view.'
+        Hanya untuk penilai karena memuat kunci. Izin: exam_results.update.'
       parameters:
       - description: Sekolah (wajib untuk pengguna platform)
         in: query
@@ -14640,7 +14654,8 @@ paths:
       consumes:
       - application/json
       description: 'submitted → approved (catatan opsional). Status lain 409 LEARNING_DOC_STATUS_INVALID.
-        Izin: learning_doc_review.update.'
+        Perangkat milik sendiri 403 LEARNING_DOC_SELF_REVIEW (berlaku untuk semua
+        role; pemilik = teacher.id). Izin: learning_doc_review.update.'
       parameters:
       - description: ID pengumpulan
         in: path
@@ -14669,7 +14684,7 @@ paths:
           schema:
             $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
         "403":
-          description: Termasuk PRODUCT_INACTIVE
+          description: Termasuk PRODUCT_INACTIVE dan LEARNING_DOC_SELF_REVIEW
           schema:
             $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
         "404":
@@ -14739,7 +14754,8 @@ paths:
       consumes:
       - application/json
       description: 'approved → revision; catatan wajib. Setelah dibuka ulang guru
-        dapat mengganti berkas. Izin: learning_doc_review.update.'
+        dapat mengganti berkas. Perangkat milik sendiri 403 LEARNING_DOC_SELF_REVIEW
+        (berlaku untuk semua role; pemilik = teacher.id). Izin: learning_doc_review.update.'
       parameters:
       - description: ID pengumpulan
         in: path
@@ -14773,7 +14789,7 @@ paths:
           schema:
             $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
         "403":
-          description: Termasuk PRODUCT_INACTIVE
+          description: Termasuk PRODUCT_INACTIVE dan LEARNING_DOC_SELF_REVIEW
           schema:
             $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
         "404":
@@ -14794,7 +14810,8 @@ paths:
       consumes:
       - application/json
       description: 'submitted → revision; catatan wajib. Guru dapat mengganti berkas
-        lalu mengajukan ulang. Izin: learning_doc_review.update.'
+        lalu mengajukan ulang. Perangkat milik sendiri 403 LEARNING_DOC_SELF_REVIEW
+        (berlaku untuk semua role; pemilik = teacher.id). Izin: learning_doc_review.update.'
       parameters:
       - description: ID pengumpulan
         in: path
@@ -14828,7 +14845,7 @@ paths:
           schema:
             $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
         "403":
-          description: Termasuk PRODUCT_INACTIVE
+          description: Termasuk PRODUCT_INACTIVE dan LEARNING_DOC_SELF_REVIEW
           schema:
             $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
         "404":
@@ -19927,6 +19944,52 @@ paths:
       summary: Ubah mata pelajaran
       tags:
       - Mata Pelajaran
+  /teachers/options:
+    get:
+      description: 'Semua guru aktif (pemegang role sistem teacher) di satu sekolah,
+        urut nama, tanpa paginasi; hanya id, nama, dan username. Izin: view pada salah
+        satu dari classes, teaching_assignments, additional_duties, teaching_schedules,
+        atau journal_reports.'
+      parameters:
+      - description: Sekolah (wajib untuk pengguna platform)
+        in: query
+        name: school_id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/internal_modules_user.TeacherOption'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+        "404":
+          description: school_id sekolah lain
+          schema:
+            $ref: '#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody'
+      security:
+      - BearerAuth: []
+      summary: Pilihan guru
+      tags:
+      - Users
   /teaching-assignments:
     get:
       description: 'Tugas mengajar semester kerja, filter teacher_id, class_id, subject_id,

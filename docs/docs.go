@@ -1954,7 +1954,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Per siswa: jumlah hadir, terlambat, izin, sakit, alpa, dan persentase. Guru hanya untuk kelas perwaliannya (lainnya 403). Izin: attendance_reports.view.",
+                "description": "Per siswa: jumlah hadir, terlambat, izin, sakit, alpa, dan persentase. Kepala Sekolah dan pemegang attendance_records.view: semua kelas; guru hanya kelas perwaliannya (lainnya 403). Izin: attendance_reports.view.",
                 "produces": [
                     "application/json"
                 ],
@@ -2036,7 +2036,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Sama dengan rekap siswa sendiri. Guru hanya untuk siswa di kelas perwaliannya. Izin: attendance_reports.view.",
+                "description": "Sama dengan rekap siswa sendiri. Kepala Sekolah dan pemegang attendance_records.view: semua siswa; guru hanya siswa di kelas perwaliannya. Tanpa selfie dan lokasi. Izin: attendance_reports.view.",
                 "produces": [
                     "application/json"
                 ],
@@ -2248,7 +2248,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Per kelas: hadir, terlambat, izin, sakit, alpa, belum presensi. Guru (tanpa attendance_records.view) hanya melihat kelas perwaliannya. Izin: attendance_reports.view.",
+                "description": "Per kelas: hadir, terlambat, izin, sakit, alpa, belum presensi. Kepala Sekolah dan pemegang attendance_records.view melihat semua kelas; guru hanya kelas perwaliannya. Izin: attendance_reports.view.",
                 "produces": [
                     "application/json"
                 ],
@@ -8514,7 +8514,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "Jawaban berstatus pending atau needs_review pada pengerjaan yang sudah dikumpulkan, beserta soal dan kunci. Wajib schedule_id atau exam_question_id. Izin: exam_results.view.",
+                "description": "Jawaban berstatus pending atau needs_review pada pengerjaan yang sudah dikumpulkan, beserta soal dan kunci. Wajib schedule_id atau exam_question_id. Hanya untuk penilai karena memuat kunci. Izin: exam_results.update.",
                 "produces": [
                     "application/json"
                 ],
@@ -11311,7 +11311,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "submitted → approved (catatan opsional). Status lain 409 LEARNING_DOC_STATUS_INVALID. Izin: learning_doc_review.update.",
+                "description": "submitted → approved (catatan opsional). Status lain 409 LEARNING_DOC_STATUS_INVALID. Perangkat milik sendiri 403 LEARNING_DOC_SELF_REVIEW (berlaku untuk semua role; pemilik = teacher.id). Izin: learning_doc_review.update.",
                 "consumes": [
                     "application/json"
                 ],
@@ -11365,7 +11365,7 @@ const docTemplate = `{
                         }
                     },
                     "403": {
-                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "description": "Termasuk PRODUCT_INACTIVE dan LEARNING_DOC_SELF_REVIEW",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -11469,7 +11469,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "approved → revision; catatan wajib. Setelah dibuka ulang guru dapat mengganti berkas. Izin: learning_doc_review.update.",
+                "description": "approved → revision; catatan wajib. Setelah dibuka ulang guru dapat mengganti berkas. Perangkat milik sendiri 403 LEARNING_DOC_SELF_REVIEW (berlaku untuk semua role; pemilik = teacher.id). Izin: learning_doc_review.update.",
                 "consumes": [
                     "application/json"
                 ],
@@ -11530,7 +11530,7 @@ const docTemplate = `{
                         }
                     },
                     "403": {
-                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "description": "Termasuk PRODUCT_INACTIVE dan LEARNING_DOC_SELF_REVIEW",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -11557,7 +11557,7 @@ const docTemplate = `{
                         "BearerAuth": []
                     }
                 ],
-                "description": "submitted → revision; catatan wajib. Guru dapat mengganti berkas lalu mengajukan ulang. Izin: learning_doc_review.update.",
+                "description": "submitted → revision; catatan wajib. Guru dapat mengganti berkas lalu mengajukan ulang. Perangkat milik sendiri 403 LEARNING_DOC_SELF_REVIEW (berlaku untuk semua role; pemilik = teacher.id). Izin: learning_doc_review.update.",
                 "consumes": [
                     "application/json"
                 ],
@@ -11618,7 +11618,7 @@ const docTemplate = `{
                         }
                     },
                     "403": {
-                        "description": "Termasuk PRODUCT_INACTIVE",
+                        "description": "Termasuk PRODUCT_INACTIVE dan LEARNING_DOC_SELF_REVIEW",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -19694,6 +19694,78 @@ const docTemplate = `{
                     },
                     "409": {
                         "description": "Conflict",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    }
+                }
+            }
+        },
+        "/teachers/options": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "description": "Semua guru aktif (pemegang role sistem teacher) di satu sekolah, urut nama, tanpa paginasi; hanya id, nama, dan username. Izin: view pada salah satu dari classes, teaching_assignments, additional_duties, teaching_schedules, atau journal_reports.",
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "Users"
+                ],
+                "summary": "Pilihan guru",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Sekolah (wajib untuk pengguna platform)",
+                        "name": "school_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.SuccessBody"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/internal_modules_user.TeacherOption"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "400": {
+                        "description": "Bad Request",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
+                        }
+                    },
+                    "404": {
+                        "description": "school_id sekolah lain",
                         "schema": {
                             "$ref": "#/definitions/github_com_masulfauzi_ojian-back_internal_shared_response.ErrorBody"
                         }
@@ -31752,6 +31824,23 @@ const docTemplate = `{
                     "maxLength": 50,
                     "minLength": 3,
                     "example": "0012345678"
+                }
+            }
+        },
+        "internal_modules_user.TeacherOption": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "example": "3f1c2a4e-8b7d-4c1e-9a2f-6d5e4c3b2a10"
+                },
+                "name": {
+                    "type": "string",
+                    "example": "Budi Santoso"
+                },
+                "username": {
+                    "type": "string",
+                    "example": "198501012010012001"
                 }
             }
         },
